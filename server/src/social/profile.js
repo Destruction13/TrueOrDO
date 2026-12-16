@@ -13,6 +13,8 @@
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
 const { getFriendshipStatus } = require("./friends");
+const { serializeAchievement } = require("../game/achievements/progression");
+const { formatActivityRecord, formatCurrentActivity } = require("./activity-model");
 
 // ============================================
 // Константы
@@ -69,18 +71,42 @@ function formatProfileGames(games) {
 /**
  * Форматирует активность для клиента
  */
-function formatActivity(activity) {
-  return {
-    id: activity.id,
-    activityType: activity.activityType,
-    gameType: activity.gameType,
-    name: activity.gameName,
-    roomCode: activity.roomCode,
-    duration: activity.duration,
-    scheduledEvent: activity.scheduledEvent,
-    playedAt: activity.createdAt.toISOString(),
-    details: JSON.parse(activity.details || "{}"),
-  };
+function formatActivity(activity) { return formatActivityRecord(activity); }
+
+/** One earned achievement per slug, retaining the highest level and saved order. */
+function formatProfileAchievements(achievements, statsRows = [], user = {}, catalog = []) {
+  const unique = new Map();
+  for (const earned of achievements) {
+    const key = earned.achievement.slug || earned.achievement.id;
+    const previous = unique.get(key);
+    const featuredOrder = earned.isFeatured && Number.isInteger(earned.featuredOrder)
+      ? earned.featuredOrder : null;
+    if (!previous) {
+      unique.set(key, { earned, isFeatured: !!earned.isFeatured, featuredOrder });
+      continue;
+    }
+    if ((earned.level || 1) > (previous.earned.level || 1)) previous.earned = earned;
+    previous.isFeatured ||= !!earned.isFeatured;
+    if (featuredOrder !== null && (previous.featuredOrder === null || featuredOrder < previous.featuredOrder)) {
+      previous.featuredOrder = featuredOrder;
+    }
+  }
+
+  const all = Array.from(unique.values()).map(({ earned, isFeatured, featuredOrder }) => {
+    return serializeAchievement(earned.achievement, {...earned,isFeatured,featuredOrder}, statsRows, user);
+
+  });
+  all.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured) ||
+    (a.isFeatured ? (a.featuredOrder ?? Infinity) - (b.featuredOrder ?? Infinity) : 0) ||
+    (Date.parse(b.unlockedAt) || 0) - (Date.parse(a.unlockedAt) || 0));
+  const featured = all.filter(achievement => achievement.isFeatured).slice(0, 9);
+  const catalogRows = catalog.map(achievement => {
+    const owner = unique.get(achievement.slug || achievement.id);
+    const earned = owner ? {...owner.earned,isFeatured:owner.isFeatured,featuredOrder:owner.featuredOrder} : null;
+    return serializeAchievement(achievement,earned,statsRows,user,{hideSecret:true});
+  });
+  return { total: all.length, featured, miniFeatured:featured.slice(0,3), all, catalog:catalogRows };
+
 }
 
 // ============================================
@@ -116,7 +142,7 @@ async function getFullProfile(targetUserId, currentUserId) {
   const user = await prisma.user.findUnique({
     where: { id: resolvedUserId },
     include: {
-      customization: true,
+      customization: { include: { nicknameGradient: true, nicknameGlow: true, nicknameEffect: true } },
       subscription: true,
       profileGames: {
         orderBy: { sortOrder: "asc" },
@@ -129,6 +155,7 @@ async function getFullProfile(targetUserId, currentUserId) {
         include: { achievement: true },
         orderBy: [
           { isFeatured: "desc" },
+          { featuredOrder: "asc" },
           { unlockedAt: "desc" },
         ],
       },
@@ -138,6 +165,12 @@ async function getFullProfile(targetUserId, currentUserId) {
   if (!user) {
     return { success: false, error: "Пользователь не найден" };
   }
+
+  if (currentUserId && currentUserId !== resolvedUserId) {
+    const blocked = await prisma.blockedUser.findFirst({ where: { OR: [{ userId: currentUserId, blockedId: resolvedUserId }, { userId: resolvedUserId, blockedId: currentUserId }] } });
+    if (blocked) return { success: false, error: "Профиль недоступен." };
+  }
+  const hidesPresence = user.onlineStatus === "invisible" && currentUserId !== resolvedUserId;
 
   // Получаем заметку текущего пользователя о целевом (если есть)
   let userNote = null;
@@ -182,16 +215,13 @@ async function getFullProfile(targetUserId, currentUserId) {
   const wishlistGames = user.profileGames.filter(g => g.listType === "wishlist");
   const featuredGames = user.profileGames.filter(g => g.listType === "featured");
 
-  // Получаем текущую активность (если пользователь в игре)
-  let currentActivity = null;
-  if (user.currentGameType && user.currentRoomCode) {
-    currentActivity = {
-      type: "playing",
-      gameType: user.currentGameType,
-      roomCode: user.currentRoomCode,
-      isLive: user.onlineStatus === "in_game",
-    };
+  // Session start is read from the actual saved session; never invent a timer.
+  let startedAt = null;
+  if (!hidesPresence && user.currentSessionId && prisma.userSession?.findUnique) {
+    const session = await prisma.userSession.findUnique({where:{id:user.currentSessionId},select:{startedAt:true}});
+    startedAt = session?.startedAt || null;
   }
+  const currentActivity = hidesPresence ? null : formatCurrentActivity(user,{startedAt});
 
   // Получаем недавнюю активность
   const thirtyDaysAgo = new Date();
@@ -206,6 +236,9 @@ async function getFullProfile(targetUserId, currentUserId) {
     take: 10,
   });
 
+  // Reading a public profile does not seed or mutate the catalogue.
+  const achievementCatalog = prisma.achievement?.findMany ? await prisma.achievement.findMany({where:{isActive:true},orderBy:[{sortOrder:"asc"}]}) : [];
+
   // Форматируем ответ
   return {
     success: true,
@@ -215,11 +248,22 @@ async function getFullProfile(targetUserId, currentUserId) {
       nickname: user.nickname,
       tag: user.tag,
       avatarUrl: user.avatarUrl,
+      frameSlug: user.customization?.frameAll || null,
+      nicknameStyle: user.customization ? {
+        nicknameColorType: user.customization.nicknameColorType,
+        nicknameCustomColor: user.customization.nicknameCustomColor,
+        nicknameGradient: user.customization.nicknameGradient,
+        nicknameGlow: user.customization.nicknameGlow,
+        nicknameEffect: user.customization.nicknameEffect,
+      } : null,
+      isSelf: currentUserId === resolvedUserId,
+      currentGameType: hidesPresence ? null : user.currentGameType,
+      currentRoomCode: hidesPresence ? null : user.currentRoomCode,
       bio: user.bio,
       biography: user.biography,
       discordId: user.discordId,
       discordUsername: user.discordUsername,
-      onlineStatus: user.onlineStatus,
+      onlineStatus: hidesPresence ? "offline" : user.onlineStatus,
       lastSeenAt: user.lastSeenAt?.toISOString(),
       memberSince: user.createdAt.toISOString(),
       
@@ -243,6 +287,9 @@ async function getFullProfile(targetUserId, currentUserId) {
         nicknameGradientId: user.customization.nicknameGradientId,
         nicknameGlowId: user.customization.nicknameGlowId,
         nicknameEffectId: user.customization.nicknameEffectId,
+        nicknameGradient: user.customization.nicknameGradient,
+        nicknameGlow: user.customization.nicknameGlow,
+        nicknameEffect: user.customization.nicknameEffect,
       } : null,
       
       // Игры
@@ -260,33 +307,11 @@ async function getFullProfile(targetUserId, currentUserId) {
       })),
       
       // Активность
-      currentActivity,
+      currentActivity: hidesPresence ? null : currentActivity,
       recentActivities: recentActivities.map(formatActivity),
       
       // Достижения (формат как в getPublicProfile)
-      achievements: {
-        total: user.achievements.length,
-        featured: user.achievements.filter(ua => ua.isFeatured).map(ua => ({
-          id: ua.achievement.id,
-          slug: ua.achievement.slug,
-          name: ua.achievement.name,
-          description: ua.achievement.description,
-          icon: ua.achievement.icon,
-          rarity: ua.achievement.rarity,
-          level: ua.level || 1,
-          unlockedAt: ua.unlockedAt?.toISOString(),
-        })),
-        all: user.achievements.map(ua => ({
-          id: ua.achievement.id,
-          slug: ua.achievement.slug,
-          name: ua.achievement.name,
-          description: ua.achievement.description,
-          icon: ua.achievement.icon,
-          rarity: ua.achievement.rarity,
-          level: ua.level || 1,
-          unlockedAt: ua.unlockedAt?.toISOString(),
-        })),
-      },
+      achievements: formatProfileAchievements(user.achievements, user.gameStats, user, achievementCatalog),
       
       // Статистика (формат как в getPublicProfile)
       stats: {
@@ -332,53 +357,75 @@ async function getFullProfile(targetUserId, currentUserId) {
  * Обновить игры в профиле
  */
 async function updateProfileGames(userId, listType, games) {
-  // Валидация
-  const maxGames = {
+  const limits = {
     favorite: MAX_FAVORITE_GAMES,
     current: MAX_CURRENT_GAMES,
     wishlist: MAX_WISHLIST_GAMES,
     featured: 1, // Одна любимая игра
-  }[listType];
+  };
 
-  if (!maxGames) {
+  if (typeof listType !== "string" || !Object.hasOwn(limits, listType)) {
     return { success: false, error: "Неверный тип списка" };
   }
 
-  // Проверка на массив
   if (!Array.isArray(games)) {
-    games = games ? [games] : [];
+    return { success: false, error: "Игры должны быть переданы списком" };
   }
 
+  const maxGames = limits[listType];
   if (games.length > maxGames) {
     return { success: false, error: `Максимум ${maxGames} игр в списке "${listType}"` };
   }
 
-  try {
-    // Удаляем старые записи
-    await prisma.userProfileGame.deleteMany({
-      where: { userId, listType },
-    });
-
-    // Создаём новые
-    if (games.length > 0) {
-      await prisma.userProfileGame.createMany({
-        data: games.map((game, index) => ({
-          userId,
-          gameId: String(game.id),
-          name: game.name,
-          coverUrl: game.coverUrl || null,
-          listType,
-          sortOrder: index,
-          experienceTag: game.gameTags?.experience || null,
-          ratingTag: Array.isArray(game.gameTags?.rating) 
-            ? JSON.stringify(game.gameTags.rating) 
-            : (game.gameTags?.rating || null),
-          searchTags: JSON.stringify(game.gameTags?.search || []),
-          extraData: JSON.stringify({ icon: game.icon, color: game.color }),
-          comment: game.comment || null, // Комментарий для featured игры
-        })),
-      });
+  // Подготавливаем весь список до удаления сохранённых игр.
+  const ids = new Set();
+  const data = [];
+  for (const game of games) {
+    if (!game || typeof game !== "object" || Array.isArray(game) ||
+        !((typeof game.id === "string" && game.id.trim()) ||
+          (typeof game.id === "number" && Number.isFinite(game.id))) ||
+        typeof game.name !== "string" || !game.name.trim()) {
+      return { success: false, error: "У каждой игры должны быть ID и название" };
     }
+    const gameId = String(game.id).trim();
+    if (ids.has(gameId)) {
+      return { success: false, error: "Одна игра не может повторяться в списке" };
+    }
+    ids.add(gameId);
+
+    const tags = game.gameTags ?? {};
+    if (typeof tags !== "object" || Array.isArray(tags) ||
+        [game.coverUrl, game.icon, game.color, game.comment, tags.experience]
+          .some(value => value != null && typeof value !== "string") ||
+        (tags.rating != null && typeof tags.rating !== "string" &&
+          !(Array.isArray(tags.rating) && tags.rating.every(tag => typeof tag === "string"))) ||
+        (tags.search != null &&
+          !(Array.isArray(tags.search) && tags.search.every(tag => typeof tag === "string")))) {
+      return { success: false, error: "Проверьте данные и теги игры" };
+    }
+
+    data.push({
+      userId,
+      gameId,
+      name: game.name.trim(),
+      coverUrl: game.coverUrl || null,
+      listType,
+      sortOrder: data.length,
+      experienceTag: tags.experience || null,
+      ratingTag: Array.isArray(tags.rating) ? JSON.stringify(tags.rating) : (tags.rating || null),
+      searchTags: JSON.stringify(tags.search || []),
+      extraData: JSON.stringify({ icon: game.icon, color: game.color }),
+      comment: game.comment || null,
+    });
+  }
+
+  try {
+    await prisma.$transaction(async tx => {
+      await tx.userProfileGame.deleteMany({ where: { userId, listType } });
+      if (data.length > 0) {
+        await tx.userProfileGame.createMany({ data });
+      }
+    });
 
     return { success: true };
   } catch (error) {
@@ -391,24 +438,59 @@ async function updateProfileGames(userId, listType, games) {
  * Обновить виджеты профиля
  */
 async function updateProfileWidgets(userId, widgets) {
-  try {
-    // Удаляем старые виджеты
-    await prisma.userProfileWidget.deleteMany({
-      where: { userId },
-    });
+  const allowedTypes = new Set([
+    "favorite_games", "current_games", "favorite_game", "wishlist", "achievements", "stats",
+  ]);
+  if (!Array.isArray(widgets)) {
+    return { success: false, error: "Виджеты должны быть переданы списком" };
+  }
+  if (widgets.length > allowedTypes.size) {
+    return { success: false, error: "На доске может быть не больше 6 виджетов" };
+  }
 
-    // Создаём новые
-    if (widgets.length > 0) {
-      await prisma.userProfileWidget.createMany({
-        data: widgets.map((widget, index) => ({
-          userId,
-          widgetType: widget.type,
-          isVisible: widget.isVisible !== false,
-          sortOrder: index,
-          settings: JSON.stringify(widget.settings || {}),
-        })),
-      });
+  const types = new Set();
+  const data = [];
+  for (const widget of widgets) {
+    if (!widget || typeof widget !== "object" || Array.isArray(widget) ||
+        !allowedTypes.has(widget.type)) {
+      return { success: false, error: "Неизвестный тип виджета" };
     }
+    if (types.has(widget.type)) {
+      return { success: false, error: "Каждый виджет можно добавить только один раз" };
+    }
+    types.add(widget.type);
+    if (widget.isVisible !== undefined && typeof widget.isVisible !== "boolean") {
+      return { success: false, error: "Проверьте видимость виджета" };
+    }
+    const settings = widget.settings ?? {};
+    if (typeof settings !== "object" || Array.isArray(settings)) {
+      return { success: false, error: "Проверьте настройки виджета" };
+    }
+    let serializedSettings;
+    try {
+      serializedSettings = JSON.stringify(settings);
+    } catch {
+      return { success: false, error: "Проверьте настройки виджета" };
+    }
+    if (typeof serializedSettings !== "string") {
+      return { success: false, error: "Проверьте настройки виджета" };
+    }
+    data.push({
+      userId,
+      widgetType: widget.type,
+      isVisible: widget.isVisible !== false,
+      sortOrder: data.length,
+      settings: serializedSettings,
+    });
+  }
+
+  try {
+    await prisma.$transaction(async tx => {
+      await tx.userProfileWidget.deleteMany({ where: { userId } });
+      if (data.length > 0) {
+        await tx.userProfileWidget.createMany({ data });
+      }
+    });
 
     return { success: true };
   } catch (error) {

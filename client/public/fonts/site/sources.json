@@ -1,0 +1,91 @@
+{
+  "source": "https://fonts.google.com/",
+  "families": [
+    "Orbitron",
+    "Oswald",
+    "Roboto Condensed",
+    "Space Grotesk"
+  ],
+  "files": [
+    {
+      "source": "https://fonts.gstatic.com/s/orbitron/v35/yMJRMIlzdpvBhQQL_Qq7dy0.woff2",
+      "file": "c25a9f9da5d9f3db1bf2.woff2",
+      "bytes": 11800
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/oswald/v57/TK3IWkUHHAIjg75cFRf3bXL8LICs1_Fv40pKlN4NNSeSASz7FmlSHYjedg.woff2",
+      "file": "95c3d8d1db01b5ecd85b.woff2",
+      "bytes": 11748
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/oswald/v57/TK3IWkUHHAIjg75cFRf3bXL8LICs1_Fv40pKlN4NNSeSASz7FmlWHYg.woff2",
+      "file": "571f3457dab507b6f2ce.woff2",
+      "bytes": 21472
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/oswald/v57/TK3IWkUHHAIjg75cFRf3bXL8LICs1_Fv40pKlN4NNSeSASz7FmlYHYjedg.woff2",
+      "file": "99016932b273efa7d55b.woff2",
+      "bytes": 19104
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/oswald/v57/TK3IWkUHHAIjg75cFRf3bXL8LICs1_Fv40pKlN4NNSeSASz7FmlZHYjedg.woff2",
+      "file": "0e6ae07493c5ebae5e81.woff2",
+      "bytes": 6204
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/oswald/v57/TK3IWkUHHAIjg75cFRf3bXL8LICs1_Fv40pKlN4NNSeSASz7FmlbHYjedg.woff2",
+      "file": "fd48ff70d399cc905ec8.woff2",
+      "bytes": 13964
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-19-7DRs5.woff2",
+      "file": "4bacbfd65e1f0e09dd29.woff2",
+      "bytes": 45804
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-1927DRs5.woff2",
+      "file": "fc5715a6f3f5b1174aa3.woff2",
+      "bytes": 16156
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-1967DRs5.woff2",
+      "file": "417b8c81b16ce4afa972.woff2",
+      "bytes": 4628
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-19G7DRs5.woff2",
+      "file": "dc1e84d37376e275e44c.woff2",
+      "bytes": 21940
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-19K7DQ.woff2",
+      "file": "8d230115e58faa2ed303.woff2",
+      "bytes": 51412
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-19a7DRs5.woff2",
+      "file": "952fba48c212d73793dd.woff2",
+      "bytes": 28864
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/robotocondensed/v31/ieVl2ZhZI2eCN5jzbjEETS9weq8-19y7DRs5.woff2",
+      "file": "4a44e6b11ccc88bc6a1c.woff2",
+      "bytes": 33964
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb54C-s0.woff2",
+      "file": "8895e3d49825128bfa52.woff2",
+      "bytes": 6712
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPb94C-s0.woff2",
+      "file": "952dddb45d2f96f71cbf.woff2",
+      "bytes": 18940
+    },
+    {
+      "source": "https://fonts.gstatic.com/s/spacegrotesk/v22/V8mDoQDjQSkFtoMM3T6r8E7mPbF4Cw.woff2",
+      "file": "0640890476fc1198ab4d.woff2",
+      "bytes": 22288
+    }
+  ]
+}

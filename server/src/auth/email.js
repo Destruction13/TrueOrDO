@@ -1,15 +1,20 @@
 const nodemailer = require("nodemailer");
+const { isEmailConfigured } = require("./config");
 
 // Создаём transporter
 let transporter = null;
 
 function getTransporter() {
+  if (!isEmailConfigured()) throw new Error("Email delivery is not configured");
   if (transporter) return transporter;
   
   transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST || "smtp.gmail.com",
     port: parseInt(process.env.SMTP_PORT, 10) || 587,
-    secure: false, // true for 465, false for other ports
+    secure: process.env.SMTP_SECURE === "true" || Number(process.env.SMTP_PORT) === 465,
+    connectionTimeout: 10000,
+    greetingTimeout: 10000,
+    socketTimeout: 15000,
     auth: {
       user: process.env.SMTP_USER,
       pass: process.env.SMTP_PASS
@@ -66,7 +71,7 @@ async function sendVerificationEmail(email, token) {
     </head>
     <body>
       <div class="container">
-        <h1>🎮 Добро пожаловать в True or Do!</h1>
+        <h1>🎮 Добро пожаловать в PartyChaos!</h1>
         <p>Спасибо за регистрацию! Пожалуйста, подтвердите ваш email, нажав на кнопку ниже:</p>
         <p style="text-align: center; margin: 30px 0;">
           <a href="${verifyUrl}" class="button">Подтвердить Email</a>
@@ -75,7 +80,7 @@ async function sendVerificationEmail(email, token) {
         <p style="word-break: break-all; color: #2ee6ff;">${verifyUrl}</p>
         <p class="footer">
           Ссылка действительна 24 часа.<br>
-          Если вы не регистрировались в True or Do, просто проигнорируйте это письмо.
+          Если вы не регистрировались в PartyChaos, просто проигнорируйте это письмо.
         </p>
       </div>
     </body>
@@ -83,7 +88,7 @@ async function sendVerificationEmail(email, token) {
   `;
   
   const text = `
-    Добро пожаловать в True or Do!
+    Добро пожаловать в PartyChaos!
     
     Подтвердите ваш email, перейдя по ссылке:
     ${verifyUrl}
@@ -93,7 +98,7 @@ async function sendVerificationEmail(email, token) {
   
   return sendEmail({
     to: email,
-    subject: "🎮 Подтвердите email для True or Do",
+    subject: "🎮 Подтвердите email для PartyChaos",
     html,
     text
   });
@@ -129,7 +134,7 @@ async function sendPasswordResetEmail(email, token) {
     <body>
       <div class="container">
         <h1>🔐 Сброс пароля</h1>
-        <p>Вы запросили сброс пароля для вашего аккаунта True or Do.</p>
+        <p>Вы запросили сброс пароля для вашего аккаунта PartyChaos.</p>
         <p style="text-align: center; margin: 30px 0;">
           <a href="${resetUrl}" class="button">Сбросить пароль</a>
         </p>
@@ -145,7 +150,7 @@ async function sendPasswordResetEmail(email, token) {
   `;
   
   const text = `
-    Сброс пароля True or Do
+    Сброс пароля PartyChaos
     
     Перейдите по ссылке для сброса пароля:
     ${resetUrl}
@@ -155,7 +160,7 @@ async function sendPasswordResetEmail(email, token) {
   
   return sendEmail({
     to: email,
-    subject: "🔐 Сброс пароля True or Do",
+    subject: "🔐 Сброс пароля PartyChaos",
     html,
     text
   });

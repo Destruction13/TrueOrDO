@@ -18,6 +18,7 @@ model User {
   emailVerifiedAt DateTime?
   nickname        String?   // Отображаемое имя (может повторяться)
   tag             String?   // Уникальный 4-значный тег (#0001-#9999)
+  friendCode      String?   @unique // Persistent shareable friend code; generated on first use
   avatarUrl       String?
   bio             String?
   biography       String?   // Длинная биография для профиля (до 500 символов)
@@ -44,6 +45,8 @@ model User {
   sessions                Session[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
+  security                UserSecurity?
+  cosmeticWishlist        UserCosmeticWishlist[]
   customization           UserCustomization?
   subscription            Subscription?
   payments                Payment[]
@@ -138,6 +141,33 @@ model EmailVerificationToken {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([expiresAt])
+}
+
+model UserSecurity {
+  userId String @id
+  totpSecret String?
+  totpEnabled Boolean @default(false)
+  pendingSecret String?
+  pendingExpiresAt DateTime?
+  lastTotpStep Int @default(-1)
+  recoveryHashes String @default("[]")
+  version Int @default(0)
+  failedAttempts Int @default(0)
+  lockedUntil DateTime?
+  pendingEmail String?
+  emailTokenHash String? @unique
+  emailExpiresAt DateTime?
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserCosmeticWishlist {
+  id String @id @default(cuid())
+  userId String
+  itemType String
+  itemId String
+  createdAt DateTime @default(now())
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, itemType, itemId])
 }
 
 model PasswordResetToken {
@@ -604,6 +634,10 @@ model Message {
   type           String    @default("text") // "text" | "game_invite" | "system"
   metadata       String?   // JSON для доп. данных (например, данные приглашения в игру)
   readAt         DateTime? // Время прочтения получателем
+  editedAt       DateTime?
+  deletedAt      DateTime?
+  replyToId      String?
+  forwardedFrom  String?
   seq            Int       @default(0) // Порядковый номер в рамках диалога (для partial read cursor)
   createdAt      DateTime  @default(now())
   
@@ -647,6 +681,7 @@ model ClanMember {
   userId    String
   role      String   @default("member") // "leader" | "moderator" | "member"
   joinedAt  DateTime @default(now())
+  lastReadAt DateTime?
   
   clan      Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)
   user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -680,6 +715,12 @@ model ClanMessage {
   clanId    String
   senderId  String
   content   String
+  type      String   @default("text")
+  metadata  String?
+  editedAt  DateTime?
+  deletedAt DateTime?
+  replyToId String?
+  forwardedFrom String?
   createdAt DateTime @default(now())
   
   clan      Clan @relation(fields: [clanId], references: [id], onDelete: Cascade)

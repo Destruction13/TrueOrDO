@@ -15,7 +15,16 @@ const {
   generateUniqueTag
 } = require("./utils");
 const { sendVerificationEmail, sendPasswordResetEmail } = require("./email");
+const { isEmailConfigured } = require("./config");
+const { establishSession } = require("./session");
+const { registerSecurityRoutes } = require('./security-routes');
+const { registerWishlistRoutes } = require('./cosmetic-wishlist');
+const { beginChallenge, consumeFactor } = require('./totp');
+const { profileDetails } = require("./profile-fields");
+const { FeaturedAchievementsValidationError, setFeaturedAchievements } = require("./featured-achievements");
 const { unlockAchievementByEvent } = require("../game/stats");
+const { ensureAchievementCatalog } = require("../game/achievements/catalog");
+const { serializeAchievement } = require("../game/achievements/progression");
 
 // Rate limiters
 const authLimiter = rateLimit({
@@ -89,6 +98,8 @@ function createAuthRouter(prisma, sessionStore, io) {
     }
     next();
   };
+  registerSecurityRoutes(router, prisma, requireAuth, sessionStore, io);
+  registerWishlistRoutes(router, prisma, requireAuth);
 
   // ═══════════════════════════════════════════════════════════════════════════
   // РЕГИСТРАЦИЯ
@@ -98,7 +109,7 @@ function createAuthRouter(prisma, sessionStore, io) {
       const { email, password, nickname } = req.body;
       
       // Валидация
-      if (!email || !isValidEmail(email)) {
+      if (typeof email !== "string" || !isValidEmail(email.trim())) {
         return res.status(400).json({ error: "Некорректный email" });
       }
       if (!password || !isValidPassword(password)) {
@@ -151,9 +162,13 @@ function createAuthRouter(prisma, sessionStore, io) {
         }
       });
 
-      // Отправка письма
+      // Не обещаем письмо, если SMTP недоступен.
+      let verificationEmailSent = false;
       try {
-        await sendVerificationEmail(normalizedEmail, token);
+        if (isEmailConfigured()) {
+          await sendVerificationEmail(normalizedEmail, token);
+          verificationEmailSent = true;
+        }
       } catch (emailError) {
         console.error("Failed to send verification email:", emailError);
         // Не блокируем регистрацию, пользователь может запросить повторно
@@ -167,10 +182,7 @@ function createAuthRouter(prisma, sessionStore, io) {
       }
 
       // Создание сессии
-      req.session.userId = user.id;
-      req.session.save((err) => {
-        if (err) console.error("Session save error:", err);
-      });
+      await establishSession(req, user.id);
 
       res.status(201).json({
         ok: true,
@@ -180,7 +192,10 @@ function createAuthRouter(prisma, sessionStore, io) {
           nickname: user.nickname,
           emailVerified: false
         },
-        message: "Регистрация успешна. Проверьте email для подтверждения."
+        verificationEmailSent,
+        message: verificationEmailSent
+          ? "Регистрация успешна. Проверьте email для подтверждения."
+          : "Аккаунт создан. Подтверждение email временно недоступно."
       });
     } catch (error) {
       console.error("Register error:", error);
@@ -195,7 +210,7 @@ function createAuthRouter(prisma, sessionStore, io) {
     try {
       const { email, password } = req.body;
 
-      if (!email || !password) {
+      if (typeof email !== "string" || typeof password !== "string" || !email || !password) {
         return res.status(400).json({ error: "Email и пароль обязательны" });
       }
 
@@ -210,11 +225,11 @@ function createAuthRouter(prisma, sessionStore, io) {
         return res.status(401).json({ error: "Неверный email или пароль" });
       }
 
+      const security = await prisma.userSecurity.findUnique({ where: { userId: user.id } });
+      if (security?.totpEnabled) { beginChallenge(res, user.id, security.version); return res.json({ mfaRequired: true }); }
+
       // Создание сессии
-      req.session.userId = user.id;
-      req.session.save((err) => {
-        if (err) console.error("Session save error:", err);
-      });
+      await establishSession(req, user.id);
 
       // Обновляем loginStreak
       try {
@@ -382,6 +397,9 @@ function createAuthRouter(prisma, sessionStore, io) {
   // ═══════════════════════════════════════════════════════════════════════════
   router.post("/auth/resend-verification", emailLimiter, requireAuth, async (req, res) => {
     try {
+      if (!isEmailConfigured()) {
+        return res.status(503).json({ error: "Отправка писем временно недоступна. Попробуйте позже." });
+      }
       const user = await prisma.user.findUnique({
         where: { id: req.session.userId }
       });
@@ -425,6 +443,9 @@ function createAuthRouter(prisma, sessionStore, io) {
   // ═══════════════════════════════════════════════════════════════════════════
   router.post("/auth/forgot-password", emailLimiter, async (req, res) => {
     try {
+      if (!isEmailConfigured()) {
+        return res.status(503).json({ error: "Восстановление пароля временно недоступно. Попробуйте позже." });
+      }
       const { email } = req.body;
 
       // Всегда возвращаем успех (безопасность)
@@ -505,21 +526,21 @@ function createAuthRouter(prisma, sessionStore, io) {
         return res.status(400).json({ error: "Токен истёк" });
       }
 
+      if (!(await consumeFactor(prisma, tokenRecord.userId, req.body.code))) return res.status(403).json({ error: 'Введите код из приложения-аутентификатора или резервный код.', mfaRequired: true });
       // Обновляем пароль
       const passwordHash = await hashPassword(password);
-      await prisma.$transaction([
-        prisma.user.update({
-          where: { id: tokenRecord.userId },
-          data: { passwordHash }
-        }),
-        prisma.passwordResetToken.update({
-          where: { id: tokenRecord.id },
-          data: { usedAt: new Date() }
-        })
-      ]);
+      const reset = await prisma.$transaction(async tx => {
+        const consumed = await tx.passwordResetToken.updateMany({where:{id:tokenRecord.id,usedAt:null,expiresAt:{gt:new Date()}},data:{usedAt:new Date()}});
+        if(!consumed.count) return false;
+        await tx.user.update({where:{id:tokenRecord.userId},data:{passwordHash}});
+        await tx.userSecurity.updateMany({where:{userId:tokenRecord.userId},data:{version:{increment:1}}});
+        return true;
+      });
+      if(!reset) return res.status(400).json({error:'Токен уже использован или истёк.'});
 
       // Инвалидируем все сессии пользователя
       await sessionStore.destroyUserSessions(tokenRecord.userId);
+      for (const socket of io?.sockets?.sockets?.values() || []) if (socket.data.userId === tokenRecord.userId) socket.disconnect(true);
 
       res.json({ ok: true, message: "Пароль изменён. Войдите заново." });
     } catch (error) {
@@ -612,8 +633,10 @@ function createAuthRouter(prisma, sessionStore, io) {
   // ═══════════════════════════════════════════════════════════════════════════
   router.patch("/me", requireAuth, async (req, res) => {
     try {
-      const { nickname, bio } = req.body;
-      const updates = {};
+      const { nickname } = req.body;
+      let updates;
+      try { updates = profileDetails(req.body); }
+      catch (error) { return res.status(400).json({ error: error.message }); }
 
       if (nickname !== undefined) {
         if (nickname && !isValidNickname(nickname)) {
@@ -633,10 +656,6 @@ function createAuthRouter(prisma, sessionStore, io) {
         updates.nickname = nickname || null;
       }
 
-      if (bio !== undefined) {
-        updates.bio = sanitizeString(bio, 500);
-      }
-
       const user = await prisma.user.update({
         where: { id: req.session.userId },
         data: updates
@@ -648,6 +667,9 @@ function createAuthRouter(prisma, sessionStore, io) {
         nickname: user.nickname,
         avatarUrl: user.avatarUrl,
         bio: user.bio,
+        biography: user.biography,
+        discordId: user.discordId,
+        discordUsername: user.discordUsername,
         emailVerified: !!user.emailVerifiedAt
       };
 
@@ -837,315 +859,45 @@ function createAuthRouter(prisma, sessionStore, io) {
     }
   });
   
-  // Получить достижения текущего пользователя
+  // The catalogue and user endpoint share one server-owned progression contract.
   router.get("/me/achievements", requireAuth, async (req, res) => {
     try {
+      await ensureAchievementCatalog(prisma);
       const userId = req.session.userId;
-      console.log("[Achievements API] Getting achievements for userId:", userId);
-      
-      // Получаем разблокированные достижения пользователя
-      const userAchievements = await prisma.userAchievement.findMany({
-        where: { userId },
-        include: {
-          achievement: {
-            select: {
-              id: true,
-              slug: true,
-              name: true,
-              description: true,
-              icon: true,
-              category: true,
-              gameType: true,
-              rarity: true,
-              xpReward: true,
-              isSecret: true,
-              unlockCondition: true // Добавляем для вычисления прогресса
-            }
-          }
-        },
-        orderBy: { unlockedAt: "desc" }
-      });
-      
-      // Получаем статистику пользователя для вычисления прогресса
-      const userStats = await prisma.userGameStats.findMany({
-        where: { userId }
-      });
-      
-      // Собираем статистику по всем играм
-      const statsMap = {};
-      userStats.forEach(s => {
-        const customStats = JSON.parse(s.customStats || "{}");
-        Object.assign(statsMap, {
-          [`${s.gameType}GamesPlayed`]: s.gamesPlayed,
-          [`${s.gameType}GamesWon`]: s.gamesWon,
-          ...customStats
-        });
-      });
-      
-      // Считаем общее количество достижений
-      const totalAchievements = await prisma.achievement.count({
-        where: { isActive: true }
-      });
-      
-      // Функция для вычисления прогресса достижения
-      const getProgressInfo = (achievement, currentLevel) => {
-        try {
-          const condition = JSON.parse(achievement.unlockCondition || "{}");
-          const field = condition.field;
-          if (!field) return null;
-          
-          // Используем gameType из достижения или из условия
-          const gameType = achievement.gameType || condition.gameType;
-          
-          // Формируем ключ для statsMap с учётом gameType
-          let statsKey = field;
-          if (gameType && (field === 'gamesPlayed' || field === 'gamesWon')) {
-            // Для полей gamesPlayed, gamesWon добавляем префикс gameType
-            statsKey = field === 'gamesWon' 
-              ? `${gameType}GamesWon` 
-              : `${gameType}GamesPlayed`;
-          }
-          
-          const currentValue = statsMap[statsKey] || statsMap[field] || 0;
-          
-          // Прогрессивное достижение с уровнями
-          if (condition.levels && Array.isArray(condition.levels)) {
-            const maxLevel = Math.min(condition.levels.length, 5);
-            if (currentLevel >= maxLevel) return { current: 0, target: 0, maxLevel, isMaxed: true };
-            
-            const nextLevelThreshold = condition.levels[currentLevel]; // currentLevel это индекс следующего уровня
-            
-            return {
-              current: currentValue,
-              target: nextLevelThreshold,
-              maxLevel,
-              isMaxed: false
-            };
-          }
-          
-          // Обычное достижение с type: "count" - показываем прогресс до цели
-          if (condition.type === 'count' && condition.value) {
-            return {
-              current: currentValue,
-              target: condition.value,
-              maxLevel: 1,
-              isMaxed: currentLevel >= 1
-            };
-          }
-          
-          return null;
-        } catch (e) {
-          return null;
-        }
-      };
-      
-      // Группируем по категориям
-      const byCategory = {};
-      userAchievements.forEach(ua => {
-        const cat = ua.achievement.category;
-        if (!byCategory[cat]) byCategory[cat] = [];
-        
-        const progressInfo = getProgressInfo(ua.achievement, ua.level || 1);
-        
-        // Форматируем описание
-        let description = ua.achievement.description;
-        try {
-          const condition = JSON.parse(ua.achievement.unlockCondition || "{}");
-          const level = ua.level || 1;
-          if (condition.levels && Array.isArray(condition.levels) && level > 0) {
-            const targetValue = condition.levels[level - 1];
-            description = description.replace("{value}", targetValue);
-          } else if (condition.value) {
-            description = description.replace("{value}", condition.value);
-          }
-        } catch (e) {}
-        
-        byCategory[cat].push({
-          ...ua.achievement,
-          description,
-          unlockedAt: ua.unlockedAt,
-          isFeatured: ua.isFeatured,
-          featuredOrder: ua.featuredOrder,
-          level: ua.level || 1,
-          progress: progressInfo
-        });
-      });
-      
-      // Избранные достижения
-      // Дедуплицируем по названию достижения, оставляя версию с лучшей редкостью/уровнем
-      const RARITY_ORDER = { common: 0, rare: 1, epic: 2, heroic: 3, legendary: 4, secret: 5 };
-      const featuredMap = new Map();
-      userAchievements
-        .filter(ua => ua.isFeatured)
-        .forEach(ua => {
-          const name = ua.achievement.name;
-          const existing = featuredMap.get(name);
-          if (!existing) {
-            featuredMap.set(name, ua);
-          } else {
-            // Сравниваем по редкости, затем по уровню
-            const existingRarity = RARITY_ORDER[existing.achievement.rarity] || 0;
-            const newRarity = RARITY_ORDER[ua.achievement.rarity] || 0;
-            if (newRarity > existingRarity || (newRarity === existingRarity && (ua.level || 1) > (existing.level || 1))) {
-              featuredMap.set(name, ua);
-            }
-          }
-        });
-      const featured = Array.from(featuredMap.values())
-        .sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0))
-        .slice(0, 6)
-        .map(ua => {
-          const progressInfo = getProgressInfo(ua.achievement, ua.level || 1);
-          
-          // Форматируем описание
-          let description = ua.achievement.description;
-          try {
-            const condition = JSON.parse(ua.achievement.unlockCondition || "{}");
-            const level = ua.level || 1;
-            if (condition.levels && Array.isArray(condition.levels) && level > 0) {
-              const targetValue = condition.levels[level - 1];
-              description = description.replace("{value}", targetValue);
-            } else if (condition.value) {
-              description = description.replace("{value}", condition.value);
-            }
-          } catch (e) {}
-          
-          return {
-            ...ua.achievement,
-            description,
-            level: ua.level || 1,
-            progress: progressInfo
-          };
-        });
-      
-      const result = {
-        unlocked: userAchievements.length,
-        total: totalAchievements,
-        progress: totalAchievements > 0 ? Math.round((userAchievements.length / totalAchievements) * 100) : 0,
-        featured,
-        byCategory,
-        recent: userAchievements.slice(0, 5).map(ua => {
-          // Форматируем описание
-          let description = ua.achievement.description;
-          try {
-            const condition = JSON.parse(ua.achievement.unlockCondition || "{}");
-            const level = ua.level || 1;
-            if (condition.levels && Array.isArray(condition.levels) && level > 0) {
-              const targetValue = condition.levels[level - 1];
-              description = description.replace("{value}", targetValue);
-            } else if (condition.value) {
-              description = description.replace("{value}", condition.value);
-            }
-          } catch (e) {}
-          
-          return {
-            ...ua.achievement,
-            description,
-            unlockedAt: ua.unlockedAt,
-            level: ua.level || 1
-          };
-        })
-      };
-      console.log("[Achievements API] Returning:", result.unlocked, "/", result.total, "achievements, featured:", featured.length);
-      console.log("[Achievements API] StatsMap:", JSON.stringify(statsMap));
-      console.log("[Achievements API] Featured with progress:", featured.map(f => ({ name: f.name, level: f.level, progress: f.progress })));
-      res.json(result);
-    } catch (error) {
-      console.error("Get user achievements error:", error);
-      res.status(500).json({ error: "Ошибка сервера" });
-    }
+      const [catalog, earned, stats, user] = await Promise.all([
+        prisma.achievement.findMany({where:{isActive:true},orderBy:[{sortOrder:"asc"}]}),
+        prisma.userAchievement.findMany({where:{userId},include:{achievement:true},orderBy:{unlockedAt:"desc"}}),
+        prisma.userGameStats.findMany({where:{userId}}),
+        prisma.user.findUnique({where:{id:userId},select:{loginStreak:true}}),
+      ]);
+      const earnedMap = new Map();
+      for (const row of earned) if (!earnedMap.has(row.achievementId) || (earnedMap.get(row.achievementId).level||1) < (row.level||1)) earnedMap.set(row.achievementId,row);
+      const all = catalog.map(row=>serializeAchievement(row,earnedMap.get(row.id),stats,user||{},{hideSecret:true}));
+      const unlocked = all.filter(row=>!row.locked), byCategory={};
+      for (const row of unlocked) (byCategory[row.category] ||= []).push(row);
+      const featured = unlocked.filter(row=>row.isFeatured).sort((a,b)=>(a.featuredOrder??Infinity)-(b.featuredOrder??Infinity)).slice(0,9);
+      const recent = [...unlocked].sort((a,b)=>new Date(b.leveledUpAt||b.unlockedAt)-new Date(a.leveledUpAt||a.unlockedAt)).slice(0,5);
+      res.json({all,unlocked:unlocked.length,total:all.length,progress:all.length?Math.round(unlocked.length/all.length*100):0,featured,miniFeatured:featured.slice(0,3),byCategory,recent});
+    } catch(error) { console.error("Get user achievements error:",error);res.status(500).json({error:"Ошибка сервера"}); }
   });
-  
-  // Получить список всех достижений (для витрины)
+
   router.get("/achievements", async (req, res) => {
     try {
-      const achievements = await prisma.achievement.findMany({
-        where: { isActive: true },
-        select: {
-          id: true,
-          slug: true,
-          name: true,
-          description: true,
-          icon: true,
-          category: true,
-          gameType: true,
-          rarity: true,
-          xpReward: true,
-          isSecret: true
-        },
-        orderBy: [
-          { category: "asc" },
-          { sortOrder: "asc" }
-        ]
-      });
-      
-      // Скрываем описание секретных достижений
-      const publicAchievements = achievements.map(a => ({
-        ...a,
-        name: a.isSecret ? "???" : a.name,
-        description: a.isSecret ? "Секретное достижение" : a.description,
-        icon: a.isSecret ? "❓" : a.icon
-      }));
-      
-      res.json({ achievements: publicAchievements });
-    } catch (error) {
-      console.error("Get achievements error:", error);
-      res.status(500).json({ error: "Ошибка сервера" });
-    }
+      await ensureAchievementCatalog(prisma);
+      const catalog = await prisma.achievement.findMany({where:{isActive:true},orderBy:[{sortOrder:"asc"}]});
+      res.json({achievements:catalog.map(row=>serializeAchievement(row,null,[],{},{hideSecret:true,includeProgress:false}))});
+    } catch(error) { console.error("Get achievements error:",error);res.status(500).json({error:"Ошибка сервера"}); }
   });
-  
+
   // Установить избранные достижения
   router.patch("/me/achievements/featured", requireAuth, async (req, res) => {
     try {
-      const userId = req.session.userId;
-      const { achievementIds } = req.body; // массив slugs достижений (макс 6)
-      
-      console.log("[Featured API] Setting featured for userId:", userId, "slugs:", achievementIds);
-      
-      if (!Array.isArray(achievementIds) || achievementIds.length > 6) {
-        return res.status(400).json({ error: "Максимум 6 избранных достижений" });
-      }
-      
-      // Сбрасываем все текущие избранные
-      // Это также очистит старые дубликаты с isFeatured: true
-      await prisma.userAchievement.updateMany({
-        where: { userId, isFeatured: true },
-        data: { isFeatured: false, featuredOrder: null }
-      });
-      
-      // Получаем ID достижений по их slugs
-      const achievements = await prisma.achievement.findMany({
-        where: { slug: { in: achievementIds } },
-        select: { id: true, slug: true }
-      });
-      
-      const slugToId = new Map(achievements.map(a => [a.slug, a.id]));
-      
-      // Устанавливаем новые избранные
-      // Для каждого slug находим запись с максимальным уровнем и помечаем только её
-      for (let i = 0; i < achievementIds.length; i++) {
-        const slug = achievementIds[i];
-        const achievementId = slugToId.get(slug);
-        
-        if (achievementId) {
-          // Находим запись с максимальным уровнем для этого достижения
-          const maxLevelRecord = await prisma.userAchievement.findFirst({
-            where: { userId, achievementId },
-            orderBy: { level: 'desc' }
-          });
-          
-          if (maxLevelRecord) {
-            await prisma.userAchievement.update({
-              where: { id: maxLevelRecord.id },
-              data: { isFeatured: true, featuredOrder: i }
-            });
-          }
-        }
-      }
-      
-      console.log("[Featured API] Updated", achievementIds.length, "featured achievements");
-      res.json({ success: true });
+      const achievementIds = await setFeaturedAchievements(prisma, req.session.userId, req.body?.achievementIds);
+      res.json({ success: true, achievementIds });
     } catch (error) {
+      if (error instanceof FeaturedAchievementsValidationError) {
+        return res.status(400).json({ error: error.message });
+      }
       console.error("Update featured achievements error:", error);
       res.status(500).json({ error: "Ошибка сервера" });
     }

@@ -1,0 +1,336 @@
+.d10-game {
+  width: 100%;
+  min-width: 0;
+  container: d10-game / inline-size;
+  color: #eee5dc;
+  font-family: var(--d10-font-body, "Manrope", sans-serif);
+}
+.d10-game__field {
+  --hud-unit: clamp(.8px, .12136cqi, 1.165px);
+  --phase-width: 38.5922%;
+  --team-width: 27.9126%;
+  --spine-clearance: calc(62 * var(--hud-unit));
+  --card-left: max(4.9%, var(--spine-clearance));
+  --card-right: 7.1%;
+  --card-height: clamp(285px, 32.8125cqi, 315px);
+  --card-unit: clamp(.8px, .116cqi, 1.116px);
+  --action-gap: clamp(15px, 2.08cqi, 20px);
+  --action-inset: min(5.1cqi, 49px);
+  --action-height: 62px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: calc(103 * var(--hud-unit)) auto calc(47 * var(--hud-unit));
+  min-width: 0;
+  min-height: calc(414 * var(--hud-unit));
+}
+.d006-hud-art {
+  position: absolute;
+  display: block;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: -1;
+  pointer-events: none;
+}
+.d10-game__sky {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--phase-width) var(--team-width) minmax(0, 1fr);
+  grid-row: 1;
+  min-width: 0;
+}
+.d006-guide-bay {
+  container: guide-bay / inline-size;
+  grid-column: 3;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  min-width: 0;
+  margin-inline: calc(3 * var(--hud-unit)) calc(27 * var(--hud-unit));
+  /* The inside edge of the D006 top rail runs at y=48 in the original drawing. */
+  padding-top: calc(48 * var(--hud-unit));
+  pointer-events: none;
+}
+.d10-game .d006-guide-button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: min(100%, 182px);
+  min-width: 44px;
+  height: max(44px, calc(44 * var(--hud-unit)));
+  padding: 0 15px 15px 5px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f3e8e2;
+  font: 700 15px/1.2 var(--d10-font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.d006-guide-button svg { flex: none; color: #ff8394; }
+.d006-guide-help { display: none; }
+.d10-game__field:has(.d006-guide-button:is(:hover, :focus-visible)) .d006-guide-socket__face {
+  fill: #361e2a;
+}
+.d10-game__field:has(.d006-guide-button:is(:hover, :focus-visible)) .d006-guide-socket__crest { fill: #ff6480; }
+.d10-game .d006-guide-button:focus-visible { outline: 2px solid #fff2e7; outline-offset: 1px; }
+.d006-game--fitted .d006-guide-bay {
+  justify-self: end;
+  width: min(calc(100% - 45 * var(--hud-unit)), calc(185.23 * var(--hud-unit)));
+  padding-top: calc(44 * var(--hud-unit));
+  margin-inline-end: calc(42 * var(--hud-unit));
+}
+.d006-game--fitted .d006-guide-button {
+  display: grid;
+  grid-template-columns: 36% minmax(0,1fr);
+  gap: 0;
+  width: 100%;
+  padding: calc(9 * var(--hud-unit)) 4px 0 0;
+  color: #f1eee6;
+}
+.d006-game--fitted .d006-guide-button > :is(span, .d006-guide-help) { grid-column: 2; justify-self: center; }
+.d006-game--fitted .d006-guide-book { display: none; }
+.d006-game--fitted .d006-guide-help { width: 14px; height: 14px; color: currentColor; }
+.d006-game--fitted .d006-guide-button:is(:hover, :focus-visible) { color: #ff9aa9; }
+@container guide-bay (max-width: 10rem) {
+  .d10-game .d006-guide-button { width: min(100%, 129px); font-size: 14px; }
+  .d006-game--fitted .d006-guide-button { width: 100%; }
+  .d006-guide-game { display: none; }
+}
+@container guide-bay (max-width: 6.8rem) {
+  .d10-game .d006-guide-button { width: min(100%, 57px); padding-inline: 0 2px; }
+  .d006-game--fitted .d006-guide-button { padding: calc(7 * var(--hud-unit)) 2px 0 0; }
+  .d006-guide-button > span, .d006-guide-book { display: none; }
+  .d006-guide-help { display: block; }
+}
+@media (forced-colors: active) {
+  .d10-game .d006-guide-button { border: 1px solid ButtonText; }
+}
+.d10-game h2.d10-game__phase {
+  position: absolute;
+  left: calc(70 * var(--hud-unit));
+  top: 44.7%;
+  display: flex;
+  align-items: center;
+  gap: .39em;
+  max-width: calc(var(--phase-width) - 101 * var(--hud-unit));
+  height: 28.2%;
+  margin: 0;
+  padding: 0;
+  color: #e5ddd4;
+  font: 600 clamp(15px, 2.25cqi, 22px)/1.1 var(--d10-font-display, "Oswald", sans-serif);
+  letter-spacing: .065em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.d10-game__phase > span:first-child, .d10-game__phase em { overflow: hidden; text-overflow: ellipsis; }
+.d10-game__phase-dot { color: #c8c2bd; }
+.d10-game__phase em { color: #ff3152; font-style: normal; }
+.d006-turn-short { display: none; text-decoration: none; }
+.d006-game--fitted h2.d10-game__phase[data-next-turn]:has(em) {
+  font-size: clamp(13px, 1.83cqi, 18px);
+  letter-spacing: .015em;
+}
+@container d10-game (max-width: 750px) {
+  .d006-game--fitted h2.d10-game__phase[data-next-turn]:has(em) {
+    top: 39%;
+    height: 38%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+    font-size: clamp(10.5px, 1.8cqi, 13px);
+    line-height: 1.04;
+  }
+  .d006-game--fitted .d10-game__phase[data-next-turn] .d10-game__phase-dot { display: none; }
+}
+@container d10-game (max-width: 350px) {
+  .d006-turn-full { display: none; }
+  .d006-turn-short { display: inline; }
+}
+.d10-game__team {
+  position: absolute;
+  top: 35.5%;
+  left: calc(var(--phase-width) + 43 * var(--hud-unit));
+  display: block;
+  width: calc(var(--team-width) - 94 * var(--hud-unit));
+  height: calc(45 * var(--hud-unit));
+  overflow: hidden;
+  color: #eae2da;
+  font: 800 clamp(16px, 3.05cqi, 30px)/calc(45 * var(--hud-unit)) var(--d10-font-body, "Manrope", sans-serif);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.d006-hud__content {
+  position: relative;
+  min-width: 0;
+  grid-row: 2;
+  margin: 7px var(--card-right) 10px var(--card-left);
+}
+.d006-game--active .d006-hud__content {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: var(--card-height) var(--action-height);
+  gap: clamp(18px, 2.8cqi, 27px);
+}
+.d10-game__card { grid-row: 1; position: relative; isolation: isolate; min-width: 0; }
+.d10-game__timer {
+  position: absolute;
+  top: calc(2 * var(--card-unit));
+  right: calc(9 * var(--card-unit));
+  width: calc(78 * var(--card-unit));
+  height: calc(32 * var(--card-unit));
+  display: grid;
+  place-content: center;
+  color: #eee5d9;
+  font: 650 max(14px, calc(19 * var(--card-unit)))/1 var(--d10-font-body, "Manrope", sans-serif);
+  letter-spacing: .055em;
+  font-variant-numeric: tabular-nums;
+}
+.d10-game__timer[data-urgent="true"] { color: #ff7889; }
+.d10-game__copy {
+  position: absolute;
+  inset: 12.1% 6% 10.3%;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  grid-template-rows: 26% 51% 23%;
+  min-width: 0;
+  text-align: center;
+}
+.d10-game__prompt, .d10-game__rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px,3.2cqi,31px);
+  color: #ded6cf;
+}
+.d10-game__prompt {
+  grid-row: 1;
+  font: 600 clamp(14px,2cqi,19.5px)/1.35 var(--d10-font-body, "Manrope", sans-serif);
+  letter-spacing: .2em;
+  text-transform: uppercase;
+}
+.d10-game__rule {
+  grid-row: 3;
+  color: #c5bfba;
+  font: 400 clamp(14px,2.05cqi,20px)/1.35 var(--d10-font-body, "Manrope", sans-serif);
+  letter-spacing: .035em;
+}
+.d10-game__prompt span, .d10-game__rule span { min-width: 0; overflow-wrap: anywhere; }
+.d10-game__prompt span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.d10-game__prompt::before, .d10-game__prompt::after, .d10-game__rule::before, .d10-game__rule::after {
+  content: "";
+  flex: 0 1 calc(38 * var(--card-unit));
+  height: 1px;
+  background: #f22244;
+}
+.d10-game__word-box, .d10-game__message {
+  grid-row: 2;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.d10-game__word, .d10-game__message {
+  color: #eee5d9;
+  font: 700 clamp(47px,9.16cqi,88px)/1.16 var(--d10-font-display, "Oswald", sans-serif);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.d10-game__word { flex: none; white-space: nowrap; font-weight: 600; letter-spacing: .055em; }
+.d10-game__word--wrapped {
+  flex: 0 1 auto;
+  max-width: 100%;
+  line-height: 1.12;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+  text-wrap: balance;
+}
+.d10-game__message { margin: 0; padding-inline: 3%; font-size: clamp(23px,4.8cqi,44px); line-height: 1.14; text-wrap: balance; }
+.d10-game__actions {
+  grid-row: 2;
+  display: grid;
+  grid-template-columns: minmax(0,332fr) minmax(0,353fr);
+  gap: var(--action-gap);
+  margin-inline: var(--action-inset);
+}
+.d10-game button.d10-game__action {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: var(--action-height);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #f1e7df;
+  font: 800 clamp(16px,3cqi,29px)/1.12 var(--d10-font-body, "Manrope", sans-serif);
+  letter-spacing: .015em;
+  cursor: pointer;
+}
+.d10-game button.d10-game__action--correct { color: #f7eee3; }
+.d10-game button.d10-game__action:enabled:hover .d006-hud-art { filter: brightness(1.12); }
+.d10-game button.d10-game__action:enabled:active .d006-hud-art { filter: brightness(.85); }
+.d10-game button.d10-game__action:disabled { opacity: .5; cursor: default; }
+.d10-game button.d10-game__action:focus-visible { outline: 2px solid #f2eae3; outline-offset: 2px; }
+@container d10-game (max-width: 750px) {
+  .d10-game__field {
+    --hud-unit: .84px;
+    --phase-width: 40%;
+    --team-width: 32%;
+    --card-height: 286px;
+    --action-inset: 3cqi;
+    --action-gap: 16px;
+  }
+}
+@container d10-game (max-width: 555px) {
+  .d10-game__field {
+    --hud-unit: .66px;
+    --phase-width: 44%;
+    --team-width: min(43%,calc(100% - var(--phase-width) - 124 * var(--hud-unit)));
+    --card-right: calc(36 * var(--hud-unit));
+    --card-height: 254px;
+    --card-unit: .77px;
+    --action-height: 48px;
+    --action-gap: 9px;
+    --action-inset: 0px;
+  }
+  .d006-game--active .d006-hud__content { gap: 15px; }
+  .d10-game__copy { inset: 18% 7.5% 11%; }
+  .d10-game__prompt, .d10-game__rule { gap: 8px; }
+  .d10-game__prompt::before, .d10-game__prompt::after, .d10-game__rule::before, .d10-game__rule::after { flex-basis: 13px; }
+  .d10-game__team { left: calc(var(--phase-width) + 33 * var(--hud-unit)); width: calc(var(--team-width) - 76 * var(--hud-unit)); }
+  .d006-game--fitted .d10-game__team { max-width: calc(var(--team-width) - 83 * var(--hud-unit)); }
+  .d10-game button.d10-game__action--correct { color: #fff; }
+  .d10-game button.d10-game__action--correct .d006-hud-art { filter: brightness(.86); }
+  .d10-game button.d10-game__action--correct:enabled:hover .d006-hud-art { filter: brightness(.88); }
+}
+@container d10-game (max-width: 390px) {
+  .d10-game__field { --hud-unit: .54px; --phase-width: 41%; --card-unit: .67px; --action-gap: 7px; }
+  .d10-game h2.d10-game__phase {
+    top: 40%; height: 35%; flex-direction: column; align-items: flex-start; justify-content: center;
+    gap: 0; letter-spacing: .025em; font-size: 10.5px;
+  }
+  .d10-game__phase-dot { display: none; }
+  .d10-game__team { font-size: 15px; width: calc(var(--team-width) - 70 * var(--hud-unit)); }
+  .d10-game__prompt::before, .d10-game__prompt::after, .d10-game__rule::before, .d10-game__rule::after { display: none; }
+  .d10-game button.d10-game__action { font-size: 14px; }
+}
+@media (forced-colors: active) {
+  .d10-game .d10-game__word { color: CanvasText; background: none; }
+  .d10-game button.d10-game__action { border: 1px solid ButtonText; color: ButtonText; }
+}

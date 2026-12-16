@@ -1,0 +1,431 @@
+.pc-name-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+.pc-name-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border: 0;
+  border-radius: 8px;
+  color: #53645e;
+  background: #edf3ec;
+  font-size: 12px;
+  font-weight: 800;
+}
+.pc-name-actions > button:hover {
+  color: #54376f;
+  background: #e9e0f5;
+}
+.pc-identity__avatar-link {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+.pc-identity__avatar-link:hover {
+  box-shadow: inset 0 0 0 2px #9c7fbd;
+}
+.pc-identity__name-link {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  font: inherit !important;
+  color: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.pc-identity__name-link:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+}
+.pc-mini--social .pc-identity__body {
+  padding-bottom: 14px;
+}
+.pc-mini--social .pc-name-actions {
+  margin-bottom: 0;
+}
+.pc-mini--social .pc-name-actions > button {
+  flex: 1;
+  min-height: 44px;
+}
+.pc-mini--social .pc-status-select {
+  padding: 14px 4px;
+}
+.pc-mini--social .pc-status-select select {
+  min-height: 40px;
+}
+.pc-mini-contact-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+.pc-mini-contact-actions > .pc-button {
+  flex: 1;
+}
+.pc-mini-contact-actions > .pc-icon {
+  background: #edf3ec;
+}
+.pc-mini-mutual {
+  font-size: 12px;
+  margin: 12px 2px;
+  color: #53645e;
+}
+.pc-friendship {
+  min-width: 0;
+  margin-top: 12px;
+}
+.pc-friendship > .pc-button {
+  width: 100%;
+}
+.pc-friendship__status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  min-height: 28px;
+  color: #53645e;
+  font-size: 12px;
+  font-weight: 700;
+}
+.pc-friendship .pc-text-button {
+  font-size: 11px;
+  min-height: 36px;
+}
+.pc-friendship .pc-row {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.pc-friendship .pc-row > button {
+  flex: 1;
+}
+.pc-friendship .pc-error {
+  margin-top: 8px;
+}
+.pc-full__sidebar .pc-friendship {
+  margin-top: 10px;
+}
+.pc-full__sidebar .pc-friendship + .pc-profile-actions {
+  margin-top: 8px;
+}
+.pc-profile .pc-achievement-strip--showcase {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #354a41;
+  text-align: left;
+}
+.pc-achievement-strip__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+.pc-achievement-strip__heading > span {
+  font-size: 11px;
+  color: #53645e;
+}
+.pc-achievement-showcase {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.pc-achievement-tile,
+.pc-achievement-mark {
+  --pc-achievement-surface: #edf3e9;
+  --pc-achievement-ink: #38634a;
+  --pc-achievement-frame: #94b398;
+}
+.pc-achievement-tile--rare,
+.pc-achievement-mark--rare {
+  --pc-achievement-surface: #e7f0f6;
+  --pc-achievement-ink: #3e617a;
+  --pc-achievement-frame: #7297b3;
+}
+.pc-achievement-tile--epic,
+.pc-achievement-mark--epic {
+  --pc-achievement-surface: #f0eafa;
+  --pc-achievement-ink: #66458a;
+  --pc-achievement-frame: #a18aba;
+}
+.pc-achievement-tile--heroic,
+.pc-achievement-mark--heroic {
+  --pc-achievement-surface: #f9eae2;
+  --pc-achievement-ink: #814637;
+  --pc-achievement-frame: #c5907e;
+}
+.pc-achievement-tile--legendary,
+.pc-achievement-mark--legendary {
+  --pc-achievement-surface: #fbf2d8;
+  --pc-achievement-ink: #725c23;
+  --pc-achievement-frame: #b49a50;
+}
+.pc-achievement-tile--secret,
+.pc-achievement-mark--secret {
+  --pc-achievement-surface: #e9edf4;
+  --pc-achievement-ink: #4e5a73;
+  --pc-achievement-frame: #8494b0;
+}
+.pc-achievement-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+  padding: 9px 8px 8px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--pc-achievement-surface);
+  color: #263147;
+  text-align: center;
+}
+button.pc-achievement-tile:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pc-achievement-surface), var(--pc-achievement-frame) 12%);
+}
+.pc-achievement-tile__name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-height: 28px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  overflow-wrap: anywhere;
+}
+.pc-achievement-tile__rarity {
+  display: block;
+  margin-top: auto;
+  color: var(--pc-achievement-ink);
+  font-size: 10px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.pc-achievement-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--pc-achievement-surface);
+  color: var(--pc-achievement-ink);
+  overflow: hidden;
+}
+.pc-achievement-mark > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pc-achievement-tile .pc-achievement-tile__art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(100%, 96px);
+  height: auto;
+  aspect-ratio: 1;
+  margin: 0 auto 2px;
+  border: 2px solid var(--pc-achievement-frame);
+  border-radius: 12px;
+  background: #fffefa;
+  color: var(--pc-achievement-ink);
+  overflow: hidden;
+}
+.pc-achievement-tile__art > svg {
+  width: 52%;
+  height: 52%;
+}
+.pc-achievement-tile__art > img {
+  padding: 5px;
+}
+.pc-achievement-tile--empty {
+  background: #f2f5ee;
+  color: #53645e;
+}
+.pc-achievement-tile .pc-achievement-tile__placeholder {
+  border-style: dashed;
+  border-color: #b6cbbb;
+  background: transparent;
+  color: #687b6d;
+}
+.pc-achievement-hint__rarity,
+.pc-achievement-hint__description {
+  display: block;
+  margin-top: 4px;
+}
+.pc-achievement-hint__rarity {
+  font-size: 11px;
+}
+.pc-achievement-hint__description {
+  margin-top: 7px;
+  line-height: 1.5;
+}
+.pc-achievement-collection__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-bottom: 12px;
+}
+.pc-achievement-collection__head > p {
+  margin: 0;
+  font-size: 12px;
+  color: #53645e;
+}
+.pc-achievement-collection__head .pc-text-button {
+  min-height: 36px;
+  font-size: 11px;
+}
+.pc-achievement-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pc-achievement-cards > li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fffefa;
+}
+.pc-achievement-cards > li > div {
+  min-width: 0;
+}
+.pc-achievement-cards strong {
+  display: block;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.pc-achievement-rarity {
+  display: block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  color: #53645e;
+}
+.pc-achievement-cards p {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #53645e;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.pc-achievement-cards small {
+  display: block;
+  margin-top: 10px;
+  font-size: 10px;
+  color: #53645e;
+}
+.pc-achievement-cards--compact {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.pc-achievement-cards--compact > li {
+  padding: 12px;
+}
+.pc-achievement-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 0;
+  color: #53645e;
+}
+.pc-achievement-empty p {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pc-achievement-empty > span {
+  font-size: 12px;
+  line-height: 1.6;
+}
+.pc-achievement-picker > p {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #53645e;
+}
+.pc-achievement-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  background: #fffefa;
+}
+.pc-achievement-choice > input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.pc-achievement-choice > span:last-child {
+  min-width: 0;
+}
+.pc-achievement-choice strong {
+  display: block;
+  font-size: 12px;
+}
+.pc-achievement-choice small {
+  display: block;
+  font-size: 11px;
+  color: #53645e;
+  line-height: 1.5;
+  margin-top: 4px;
+}
+.pc-achievement-picker > .pc-button {
+  margin-top: 10px;
+}
+.pc-achievement-cards > li:focus-visible {
+  outline: 3px solid #7144b4;
+  outline-offset: 3px;
+}
+@media (max-width: 700px) {
+  .pc-achievement-cards {
+    grid-template-columns: 1fr;
+  }
+  .pc-name-actions > button {
+    min-height: 44px;
+  }
+}
+@media (forced-colors: active) {
+  .pc-achievement-mark,
+  .pc-achievement-tile,
+  .pc-achievement-cards > li,
+  .pc-achievement-strip,
+  .pc-name-actions > button {
+    border: 1px solid CanvasText;
+  }
+}

@@ -764,7 +764,7 @@ export default function TruthOrDarePage() {
   if (!roomState) {
     return (
       <div className="truth-or-dare-page">
-        {!isShadersDisabled(GAME_IDS.TRUTH_OR_DARE) && <ShaderBackground />}
+        {pendingJoinCode && !isShadersDisabled(GAME_IDS.TRUTH_OR_DARE) && <ShaderBackground />}
         <EmailVerifyBanner />
         <JoinScreen
           connected={connected}

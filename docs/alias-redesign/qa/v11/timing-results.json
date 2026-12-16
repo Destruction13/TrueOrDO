@@ -1,0 +1,50 @@
+{
+  "origin": "http://127.0.0.1:3769",
+  "browser": "158.0.8127.38",
+  "startedUTC": "2026-11-24T16:29:19.218024+00:00",
+  "checks": [
+    {
+      "id": "saved-motion",
+      "evidence": "Manual off persisted across entry reload and room creation; turning back on persisted across lobby reload. The active round could turn off/on independently of its running clock."
+    },
+    {
+      "id": "deadline-network",
+      "evidence": "An answer acknowledged at 00:02 counted once. The next word was unanswered (0), with the explainer offline as server time expired. Both clients recovered the same review."
+    },
+    {
+      "id": "hidden-tab-deadlines",
+      "evidence": "Native background tab observed playing and review while hidden over 30236 ms. It returned to the correct phase; automatic confirmation followed 60362 ms later, score 1."
+    }
+  ],
+  "passed": true,
+  "measurements": {
+    "turnMs": 30236,
+    "reviewMs": 60362,
+    "ackTimer": "00:02",
+    "phases": [
+      [
+        "playing",
+        1795537762695,
+        "hidden"
+      ],
+      [
+        "review",
+        1795537792931,
+        "hidden"
+      ],
+      [
+        "lobby",
+        1795537853293,
+        "visible"
+      ]
+    ],
+    "visibility": [
+      [
+        "visible",
+        1795537792944
+      ]
+    ]
+  },
+  "pageErrors": [],
+  "clock": "Real server wall clock and renderer Date.now; no time travel or synthetic game events."
+}

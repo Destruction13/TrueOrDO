@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Avatar plate" clip-path="url(#clip0_0_497)">
+<path id="role_surface__raised___0" d="M6 0H22L28 6V22L22 28H6L0 22V6L6 0Z" fill="#141519"/>
+<path id="role_line__base___1" d="M6 0.5H22L27.5 6V22L22 27.5H6L0.5 22V6L6 0.5Z" stroke="#77787B"/>
+</g>
+<defs>
+<clipPath id="clip0_0_497">
+<rect width="28" height="28" fill="white"/>
+</clipPath>
+</defs>
+</svg>

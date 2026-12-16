@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="470" viewBox="0 0 40 470" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Body">
+<path id="role_surface__raised___0" d="M14 51H39V326L26 339V428H15V82L9 76V59L14 51Z" fill="#141519"/>
+<path id="role_accent__default___1" d="M20 48L36 64V120.3L20 136.3V99L16 95V55L20 48Z" fill="#C52843"/>
+<path id="role_accent__pressed___2" d="M20 145.3L36 129.3V223.7L20 239.7V145.3Z" fill="#A91E36"/>
+<path id="role_accent__subtle___3" d="M20 249.7L36 233.7V310L23 323V386H20V249.7Z" fill="#180B10"/>
+<path id="role_surface__base___4" d="M0 66H10L16 60H25L35 70V86H25L13 74H0V66Z" fill="#101114"/>
+<path id="role_surface__base___5" d="M0 400H11L20 391H32V406L22 416H0V400Z" fill="#101114"/>
+</g>
+</svg>

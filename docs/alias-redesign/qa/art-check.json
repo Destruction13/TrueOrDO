@@ -1,0 +1,786 @@
+{
+  "origin": "http://127.0.0.1:3769",
+  "utc": "2026-11-22T02:15:59.981913+00:00",
+  "viewports": {
+    "1440": {
+      "entry": "d006/entry-1440.webp",
+      "lobbySize": [
+        845,
+        268
+      ],
+      "cardsAndArtSizes": [
+        [
+          275,
+          422
+        ],
+        [
+          273,
+          302
+        ],
+        [
+          275,
+          422
+        ],
+        [
+          273,
+          302
+        ],
+        [
+          275,
+          422
+        ],
+        [
+          273,
+          302
+        ]
+      ],
+      "difficulty": "d006/difficulty-1440.webp",
+      "sameSizeWithoutWebP": true
+    },
+    "768": {
+      "entry": "d006/entry-768.webp",
+      "lobbySize": [
+        652,
+        225
+      ],
+      "cardsAndArtSizes": [
+        [
+          222,
+          330
+        ],
+        [
+          220,
+          212
+        ],
+        [
+          222,
+          330
+        ],
+        [
+          220,
+          212
+        ],
+        [
+          222,
+          330
+        ],
+        [
+          220,
+          212
+        ]
+      ],
+      "difficulty": "d006/difficulty-768.webp",
+      "sameSizeWithoutWebP": true
+    },
+    "390": {
+      "entry": "d006/entry-390.webp",
+      "lobbySize": [
+        317,
+        208
+      ],
+      "cardsAndArtSizes": [
+        [
+          340,
+          102
+        ],
+        [
+          91,
+          100
+        ],
+        [
+          340,
+          102
+        ],
+        [
+          91,
+          100
+        ],
+        [
+          340,
+          102
+        ],
+        [
+          91,
+          100
+        ]
+      ],
+      "difficulty": "d006/difficulty-390.webp",
+      "sameSizeWithoutWebP": true
+    },
+    "320": {
+      "entry": "d006/entry-320.webp",
+      "lobbySize": [
+        247,
+        208
+      ],
+      "cardsAndArtSizes": [
+        [
+          270,
+          102
+        ],
+        [
+          72,
+          100
+        ],
+        [
+          270,
+          107
+        ],
+        [
+          72,
+          105
+        ],
+        [
+          270,
+          102
+        ],
+        [
+          72,
+          100
+        ]
+      ],
+      "difficulty": "d006/difficulty-320.webp",
+      "sameSizeWithoutWebP": true
+    }
+  },
+  "contrast": {
+    "primaryCreate-1440": {
+      "foreground": "rgb(242, 234, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 23,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 3.888,
+      "threshold": 3,
+      "pass": true
+    },
+    "entryDescription-1440": {
+      "foreground": "rgb(176, 175, 172)",
+      "font": "Manrope, sans-serif",
+      "size": 21,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 9.077,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "entryRules-1440": {
+      "foreground": "rgb(222, 216, 213)",
+      "font": "Manrope, sans-serif",
+      "size": 15,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 14.117,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "primaryCreate-hover-1440": {
+      "foreground": "rgb(242, 234, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 23,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 3.888,
+      "threshold": 3,
+      "pass": true
+    },
+    "primaryCreate-768": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 18,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 4.625,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "entryDescription-768": {
+      "foreground": "rgb(176, 175, 172)",
+      "font": "Manrope, sans-serif",
+      "size": 16,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 9.077,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "entryRules-768": {
+      "foreground": "rgb(222, 216, 213)",
+      "font": "Manrope, sans-serif",
+      "size": 15,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 14.117,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "primaryCreate-hover-768": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 18,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 4.625,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "primaryCreate-390": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 18,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 4.625,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "entryDescription-390": {
+      "foreground": "rgb(176, 175, 172)",
+      "font": "Manrope, sans-serif",
+      "size": 16,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 9.077,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "entryRules-390": {
+      "foreground": "rgb(222, 216, 213)",
+      "font": "Manrope, sans-serif",
+      "size": 15,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 14.117,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "primaryCreate-hover-390": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 18,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 4.625,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "primaryCreate-320": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 18,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 4.625,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "entryDescription-320": {
+      "foreground": "rgb(176, 175, 172)",
+      "font": "Manrope, sans-serif",
+      "size": 16,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 9.077,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "entryRules-320": {
+      "foreground": "rgb(222, 216, 213)",
+      "font": "Manrope, sans-serif",
+      "size": 15,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 14.117,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "primaryCreate-hover-320": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 18,
+      "weight": 700,
+      "backgroundAtLowestContrast": [
+        214,
+        56,
+        80
+      ],
+      "ratio": 4.625,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "selectedLevel-1440": {
+      "foreground": "rgb(240, 236, 231)",
+      "font": "Oswald, sans-serif",
+      "size": 40,
+      "weight": 550,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 14.608,
+      "threshold": 3,
+      "pass": true
+    },
+    "description-1440": {
+      "foreground": "rgb(201, 198, 196)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 10.11,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "save-1440": {
+      "foreground": "rgb(242, 234, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        192,
+        39,
+        65
+      ],
+      "ratio": 4.893,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "selectedLevel-768": {
+      "foreground": "rgb(240, 236, 231)",
+      "font": "Oswald, sans-serif",
+      "size": 26,
+      "weight": 550,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 14.608,
+      "threshold": 3,
+      "pass": true
+    },
+    "description-768": {
+      "foreground": "rgb(201, 198, 196)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 10.11,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "save-768": {
+      "foreground": "rgb(242, 234, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        192,
+        39,
+        65
+      ],
+      "ratio": 4.893,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "selectedLevel-390": {
+      "foreground": "rgb(240, 236, 231)",
+      "font": "Oswald, sans-serif",
+      "size": 24,
+      "weight": 550,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 14.608,
+      "threshold": 3,
+      "pass": true
+    },
+    "description-390": {
+      "foreground": "rgb(201, 198, 196)",
+      "font": "Manrope, sans-serif",
+      "size": 13,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 10.11,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "save-390": {
+      "foreground": "rgb(242, 234, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        192,
+        38,
+        65
+      ],
+      "ratio": 4.911,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "selectedLevel-320": {
+      "foreground": "rgb(240, 236, 231)",
+      "font": "Oswald, sans-serif",
+      "size": 24,
+      "weight": 550,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 14.608,
+      "threshold": 3,
+      "pass": true
+    },
+    "description-320": {
+      "foreground": "rgb(201, 198, 196)",
+      "font": "Manrope, sans-serif",
+      "size": 13,
+      "weight": 500,
+      "backgroundAtLowestContrast": [
+        36,
+        24,
+        28
+      ],
+      "ratio": 10.11,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "save-320": {
+      "foreground": "rgb(242, 234, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 650,
+      "backgroundAtLowestContrast": [
+        192,
+        38,
+        65
+      ],
+      "ratio": 4.911,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "activeCorrect-1440": {
+      "foreground": "rgb(247, 238, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 28.8,
+      "weight": 800,
+      "backgroundAtLowestContrast": [
+        243,
+        40,
+        70
+      ],
+      "ratio": 3.516,
+      "threshold": 3,
+      "pass": true
+    },
+    "rosterCaption-1440": {
+      "foreground": "rgb(168, 162, 159)",
+      "font": "Manrope, sans-serif",
+      "size": 12,
+      "weight": 550,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 7.901,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "activeCorrect-hover-1440": {
+      "foreground": "rgb(247, 238, 227)",
+      "font": "Manrope, sans-serif",
+      "size": 28.8,
+      "weight": 800,
+      "backgroundAtLowestContrast": [
+        255,
+        45,
+        78
+      ],
+      "ratio": 3.189,
+      "threshold": 3,
+      "pass": true
+    },
+    "activeCorrect-390": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 800,
+      "backgroundAtLowestContrast": [
+        209,
+        33,
+        60
+      ],
+      "ratio": 5.258,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "rosterCaption-390": {
+      "foreground": "rgb(168, 162, 159)",
+      "font": "Manrope, sans-serif",
+      "size": 12,
+      "weight": 550,
+      "backgroundAtLowestContrast": [
+        8,
+        9,
+        12
+      ],
+      "ratio": 7.901,
+      "threshold": 4.5,
+      "pass": true
+    },
+    "activeCorrect-hover-390": {
+      "foreground": "rgb(255, 255, 255)",
+      "font": "Manrope, sans-serif",
+      "size": 14,
+      "weight": 800,
+      "backgroundAtLowestContrast": [
+        214,
+        34,
+        62
+      ],
+      "ratio": 5.051,
+      "threshold": 4.5,
+      "pass": true
+    }
+  },
+  "browser": "157.0.8103.79",
+  "guideOnFrame": {
+    "320": {
+      "label": "?",
+      "width": 50.78125,
+      "height": 44,
+      "photoClearance": 3,
+      "teamClearance": 21.59375,
+      "frameContainsFace": true
+    },
+    "390": {
+      "label": "?",
+      "width": 50.796875,
+      "height": 44,
+      "photoClearance": 3,
+      "teamClearance": 21.578125,
+      "frameContainsFace": true
+    },
+    "540": {
+      "label": "?",
+      "width": 57,
+      "height": 44,
+      "photoClearance": 2.984375,
+      "teamClearance": 35.421875,
+      "frameContainsFace": true
+    },
+    "620": {
+      "label": "Правила",
+      "width": 129,
+      "height": 44,
+      "photoClearance": 3,
+      "teamClearance": 57.84375,
+      "frameContainsFace": true
+    },
+    "768": {
+      "label": "Правила Alias",
+      "width": 181.265625,
+      "height": 44,
+      "photoClearance": 3,
+      "teamClearance": 45.34375,
+      "frameContainsFace": true
+    },
+    "900": {
+      "label": "Правила Alias",
+      "width": 182,
+      "height": 44,
+      "photoClearance": 13.671875,
+      "teamClearance": 132.59375,
+      "frameContainsFace": true
+    },
+    "1040": {
+      "label": "Правила",
+      "width": 129,
+      "height": 44,
+      "photoClearance": 3,
+      "teamClearance": 75.328125,
+      "frameContainsFace": true
+    },
+    "1258": {
+      "label": "Правила Alias",
+      "width": 182,
+      "height": 44,
+      "photoClearance": 13.578125,
+      "teamClearance": 132.0625,
+      "frameContainsFace": true
+    },
+    "1440": {
+      "label": "Правила Alias",
+      "width": 182,
+      "height": 44,
+      "photoClearance": 20.078125,
+      "teamClearance": 167.53125,
+      "frameContainsFace": true
+    }
+  },
+  "socialCards": {
+    "meta": {
+      "og:type": "website",
+      "og:title": "Alias — PartyChaos",
+      "og:description": "Объясняйте слова на время и играйте командами с друзьями.",
+      "twitter:card": "summary_large_image",
+      "og:url": "http://127.0.0.1:3769/alias",
+      "og:image": "http://127.0.0.1:3769/alias-art/partychaos-alias.jpg",
+      "og:image:width": "1200",
+      "og:image:height": "630",
+      "og:image:alt": "PartyChaos. Alias — командная игра в слова."
+    },
+    "invitationMatchesGenericPage": true,
+    "assets": {
+      "/alias-art/partychaos-alias.jpg": {
+        "width": 1200,
+        "height": 630,
+        "format": "JPEG",
+        "bytes": 143831,
+        "sha256": "40099c0ef3533ba98348e82559f04d743c45e89a15808051e8ea8faf4a3ef521",
+        "matchesPublicStaticAsset": true,
+        "exifEntries": 0
+      },
+      "/alias-art/result-example.jpg": {
+        "width": 1080,
+        "height": 1080,
+        "format": "JPEG",
+        "bytes": 124627,
+        "sha256": "afa24d7d5ea5e250011bf80479ddbaf0493ce7c57b9ad3ede1a893429a1fef1f",
+        "matchesPublicStaticAsset": true,
+        "exifEntries": 0
+      }
+    }
+  },
+  "responsiveArt": {
+    "standardHero": [
+      "/alias-art/normal-1536.webp"
+    ],
+    "standardCards": [
+      "/alias-art/easy.webp",
+      "/alias-art/normal-1536.webp",
+      "/alias-art/hard.webp"
+    ],
+    "retinaHero": [
+      "/alias-art/normal-1536.webp"
+    ],
+    "retinaCards": [
+      "/alias-art/easy-1536.webp",
+      "/alias-art/normal-1536.webp",
+      "/alias-art/hard-1536.webp"
+    ],
+    "retinaFallbackHero": [
+      "/alias-art/normal.webp"
+    ],
+    "retinaFallbackCards": [
+      "/alias-art/easy.webp",
+      "/alias-art/normal.webp",
+      "/alias-art/hard.webp"
+    ],
+    "phone2xHero": [
+      "/alias-art/normal.webp"
+    ],
+    "phone2xCards": [
+      "/alias-art/easy.webp",
+      "/alias-art/normal.webp",
+      "/alias-art/hard.webp"
+    ]
+  },
+  "rulesOnEntryCreateJoinAndLobby": true,
+  "localClipboardSuccessAndDenial": true,
+  "keyboardFocus": {
+    "width": "2px",
+    "style": "solid",
+    "visible": true
+  },
+  "fallbackScreenshot": "d006/difficulty-fallback-320.webp",
+  "failedRequests": [
+    "/alias-art/easy.webp",
+    "/alias-art/hard.webp",
+    "/alias-art/normal-1536.webp",
+    "/alias-art/normal.webp"
+  ],
+  "hostCanCancelThenSaveWithFailedArt": true,
+  "guestReceivesSavedValueReadOnly": true,
+  "guestScreenshot": "d006/difficulty-guest-390.webp",
+  "newLevelRecoversArtAfterSingleFailedImage": true,
+  "practiceIsolatedFromLiveTurn": true
+}

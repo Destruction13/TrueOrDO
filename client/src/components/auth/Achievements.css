@@ -1172,6 +1172,59 @@
   color: #eaf2ff;
 }
 
+.achievement-toast.pc-achievement-toast {
+  width: min(390px, calc(100vw - 32px));
+  max-width: none;
+  padding: 18px 44px 18px 16px;
+  border: 0;
+  border-radius: 16px;
+  background: #fffefa;
+  color: #263147;
+  box-shadow: 0 8px 28px #26314726, 0 2px 6px #26314714;
+  font-family: "Party Nunito", sans-serif;
+}
+.pc-achievement-toast > .achievement-toast__icon {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  background: transparent;
+}
+.pc-achievement-toast .achievement-toast__header {
+  color: #4a625c;
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.pc-achievement-toast .achievement-toast__name {
+  margin: 3px 0;
+  color: #263147;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.pc-achievement-toast .achievement-toast__xp {
+  color: #66458a;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.pc-achievement-toast .achievement-toast__close {
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: transparent;
+  color: #53645e;
+}
+.pc-achievement-toast .achievement-toast__close:hover { color: #263147; background: #edf3ec; }
+.pc-achievement-toast .achievement-toast__close:focus-visible { outline: 3px solid #7144b4; outline-offset: 2px; }
+@media (max-width: 520px) { .achievement-toast.pc-achievement-toast { top: 12px; right: 16px; } }
+@media (prefers-reduced-motion: reduce) { .pc-achievement-toast, .pc-achievement-toast * { animation: none !important; transition: none !important; } }
+
 /* ============================================
    RESPONSIVE
    ============================================ */

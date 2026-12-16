@@ -1,5 +1,9 @@
 const express = require("express");
 const { generateUniqueTag } = require("./utils");
+const { getOAuthConfig, isEmailConfigured } = require("./config");
+const { beginOAuth, consumeOAuth } = require("./oauth-state");
+const { establishSession } = require("./session");
+const { beginChallenge } = require('./totp');
 
 /**
  * Обновить loginStreak при входе пользователя
@@ -62,6 +66,10 @@ const GOOGLE_USER_URL = "https://www.googleapis.com/oauth2/v2/userinfo";
  */
 function createOAuthRouter(prisma) {
   const router = express.Router();
+  router.get("/auth/config", (req, res) => {
+    res.set("Cache-Control", "no-store");
+    res.json({ providers: { google: getOAuthConfig("google").enabled, discord: getOAuthConfig("discord").enabled }, emailDelivery: isEmailConfigured() });
+  });
 
   // ═══════════════════════════════════════════════════════════════════════════
   // DISCORD OAUTH
@@ -71,18 +79,19 @@ function createOAuthRouter(prisma) {
    * Шаг 1: Редирект на страницу авторизации Discord
    */
   router.get("/auth/discord", (req, res) => {
-    const clientId = process.env.DISCORD_CLIENT_ID;
-    const redirectUri = process.env.DISCORD_REDIRECT_URI;
-
-    if (!clientId || !redirectUri) {
+    const { clientId, redirectUri, enabled } = getOAuthConfig("discord");
+    const baseUrl = (process.env.APP_BASE_URL || "http://localhost:5173").replace(/\/$/, "");
+    res.set("Cache-Control", "no-store");
+    if (!enabled) {
       console.error("Discord OAuth not configured");
-      return res.redirect(`${process.env.APP_BASE_URL}/login?error=oauth_not_configured`);
+      return res.redirect(`${baseUrl}/login?error=oauth_not_configured`);
     }
 
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: "code",
+      state: beginOAuth("discord", res),
       scope: "identify email"
     });
 
@@ -96,7 +105,15 @@ function createOAuthRouter(prisma) {
     const { code, error: oauthError } = req.query;
     const baseUrl = process.env.APP_BASE_URL || "http://localhost:5173";
 
-    if (oauthError || !code) {
+    res.set("Cache-Control", "no-store");
+    if (!getOAuthConfig("discord").enabled) {
+      return res.redirect(`${baseUrl}/login?error=oauth_not_configured`);
+    }
+    if (!consumeOAuth("discord", req, res)) {
+      return res.redirect(`${baseUrl}/login?error=oauth_state_invalid`);
+    }
+
+    if (oauthError || typeof code !== "string" || !code) {
       console.error("Discord OAuth error:", oauthError);
       return res.redirect(`${baseUrl}/login?error=oauth_denied`);
     }
@@ -104,28 +121,30 @@ function createOAuthRouter(prisma) {
     try {
       // Обмен code на access_token
       const tokenResponse = await fetch(DISCORD_TOKEN_URL, {
+        signal: AbortSignal.timeout(15000),
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded"
         },
         body: new URLSearchParams({
-          client_id: process.env.DISCORD_CLIENT_ID,
-          client_secret: process.env.DISCORD_CLIENT_SECRET,
+          client_id: getOAuthConfig("discord").clientId,
+          client_secret: getOAuthConfig("discord").clientSecret,
           grant_type: "authorization_code",
           code,
-          redirect_uri: process.env.DISCORD_REDIRECT_URI
+          redirect_uri: getOAuthConfig("discord").redirectUri
         })
       });
 
       const tokens = await tokenResponse.json();
 
-      if (tokens.error) {
-        console.error("Discord token error:", tokens);
+      if (!tokenResponse.ok || tokens.error || !tokens.access_token) {
+        console.error("Discord token error:", tokenResponse.status, tokens.error || "missing_access_token");
         return res.redirect(`${baseUrl}/login?error=oauth_token_failed`);
       }
 
       // Получаем данные пользователя Discord
       const userResponse = await fetch(DISCORD_USER_URL, {
+        signal: AbortSignal.timeout(15000),
         headers: {
           Authorization: `Bearer ${tokens.access_token}`
         }
@@ -133,8 +152,8 @@ function createOAuthRouter(prisma) {
 
       const discordUser = await userResponse.json();
 
-      if (!discordUser.id) {
-        console.error("Discord user fetch failed:", discordUser);
+      if (!userResponse.ok || !discordUser.id) {
+        console.error("Discord user fetch failed:", userResponse.status);
         return res.redirect(`${baseUrl}/login?error=oauth_user_failed`);
       }
 
@@ -144,17 +163,24 @@ function createOAuthRouter(prisma) {
       });
 
       // Если не нашли по Discord ID, ищем по email
+      if (!user && discordUser.email && discordUser.verified !== true) {
+        return res.redirect(`${baseUrl}/login?error=oauth_email_unverified`);
+      }
       if (!user && discordUser.email) {
         const existingByEmail = await prisma.user.findUnique({
           where: { email: discordUser.email.toLowerCase() }
         });
 
         if (existingByEmail) {
+          if (existingByEmail.discordId && existingByEmail.discordId !== discordUser.id) {
+            return res.redirect(`${baseUrl}/login?error=oauth_account_conflict`);
+          }
           // Привязываем Discord к существующему аккаунту
           user = await prisma.user.update({
             where: { id: existingByEmail.id },
             data: { 
               discordId: discordUser.id,
+              emailVerifiedAt: existingByEmail.emailVerifiedAt || new Date(),
               // Обновляем аватар если его нет
               avatarUrl: existingByEmail.avatarUrl || getDiscordAvatarUrl(discordUser)
             }
@@ -199,14 +225,10 @@ function createOAuthRouter(prisma) {
       await updateLoginStreak(prisma, user);
 
       // Создаём сессию
-      req.session.userId = user.id;
-      req.session.save((err) => {
-        if (err) {
-          console.error("Session save error:", err);
-          return res.redirect(`${baseUrl}/login?error=session_failed`);
-        }
-        res.redirect(baseUrl);
-      });
+      const security = await prisma.userSecurity?.findUnique({ where: { userId: user.id } });
+      if (security?.totpEnabled) { beginChallenge(res, user.id, security.version); return res.redirect(`${baseUrl}/login?mfa=1`); }
+      await establishSession(req, user.id);
+      res.redirect(baseUrl);
     } catch (error) {
       console.error("Discord OAuth error:", error);
       res.redirect(`${baseUrl}/login?error=oauth_failed`);
@@ -221,20 +243,20 @@ function createOAuthRouter(prisma) {
    * Шаг 1: Редирект на страницу авторизации Google
    */
   router.get("/auth/google", (req, res) => {
-    const clientId = process.env.GOOGLE_CLIENT_ID;
-    const redirectUri = process.env.GOOGLE_REDIRECT_URI;
-
-    if (!clientId || !redirectUri) {
+    const { clientId, redirectUri, enabled } = getOAuthConfig("google");
+    const baseUrl = (process.env.APP_BASE_URL || "http://localhost:5173").replace(/\/$/, "");
+    res.set("Cache-Control", "no-store");
+    if (!enabled) {
       console.error("Google OAuth not configured");
-      return res.redirect(`${process.env.APP_BASE_URL}/login?error=oauth_not_configured`);
+      return res.redirect(`${baseUrl}/login?error=oauth_not_configured`);
     }
 
     const params = new URLSearchParams({
       client_id: clientId,
       redirect_uri: redirectUri,
       response_type: "code",
+      state: beginOAuth("google", res),
       scope: "email profile",
-      access_type: "offline",
       prompt: "select_account" // Всегда показывать выбор аккаунта
     });
 
@@ -248,7 +270,15 @@ function createOAuthRouter(prisma) {
     const { code, error: oauthError } = req.query;
     const baseUrl = process.env.APP_BASE_URL || "http://localhost:5173";
 
-    if (oauthError || !code) {
+    res.set("Cache-Control", "no-store");
+    if (!getOAuthConfig("google").enabled) {
+      return res.redirect(`${baseUrl}/login?error=oauth_not_configured`);
+    }
+    if (!consumeOAuth("google", req, res)) {
+      return res.redirect(`${baseUrl}/login?error=oauth_state_invalid`);
+    }
+
+    if (oauthError || typeof code !== "string" || !code) {
       console.error("Google OAuth error:", oauthError);
       return res.redirect(`${baseUrl}/login?error=oauth_denied`);
     }
@@ -256,28 +286,30 @@ function createOAuthRouter(prisma) {
     try {
       // Обмен code на access_token
       const tokenResponse = await fetch(GOOGLE_TOKEN_URL, {
+        signal: AbortSignal.timeout(15000),
         method: "POST",
         headers: {
           "Content-Type": "application/x-www-form-urlencoded"
         },
         body: new URLSearchParams({
-          client_id: process.env.GOOGLE_CLIENT_ID,
-          client_secret: process.env.GOOGLE_CLIENT_SECRET,
+          client_id: getOAuthConfig("google").clientId,
+          client_secret: getOAuthConfig("google").clientSecret,
           grant_type: "authorization_code",
           code,
-          redirect_uri: process.env.GOOGLE_REDIRECT_URI
+          redirect_uri: getOAuthConfig("google").redirectUri
         })
       });
 
       const tokens = await tokenResponse.json();
 
-      if (tokens.error) {
-        console.error("Google token error:", tokens);
+      if (!tokenResponse.ok || tokens.error || !tokens.access_token) {
+        console.error("Google token error:", tokenResponse.status, tokens.error || "missing_access_token");
         return res.redirect(`${baseUrl}/login?error=oauth_token_failed`);
       }
 
       // Получаем данные пользователя Google
       const userResponse = await fetch(GOOGLE_USER_URL, {
+        signal: AbortSignal.timeout(15000),
         headers: {
           Authorization: `Bearer ${tokens.access_token}`
         }
@@ -285,8 +317,8 @@ function createOAuthRouter(prisma) {
 
       const googleUser = await userResponse.json();
 
-      if (!googleUser.id) {
-        console.error("Google user fetch failed:", googleUser);
+      if (!userResponse.ok || !googleUser.id) {
+        console.error("Google user fetch failed:", userResponse.status);
         return res.redirect(`${baseUrl}/login?error=oauth_user_failed`);
       }
 
@@ -296,17 +328,24 @@ function createOAuthRouter(prisma) {
       });
 
       // Если не нашли по Google ID, ищем по email
+      if (!user && googleUser.email && googleUser.verified_email !== true) {
+        return res.redirect(`${baseUrl}/login?error=oauth_email_unverified`);
+      }
       if (!user && googleUser.email) {
         const existingByEmail = await prisma.user.findUnique({
           where: { email: googleUser.email.toLowerCase() }
         });
 
         if (existingByEmail) {
+          if (existingByEmail.googleId && existingByEmail.googleId !== googleUser.id) {
+            return res.redirect(`${baseUrl}/login?error=oauth_account_conflict`);
+          }
           // Привязываем Google к существующему аккаунту
           user = await prisma.user.update({
             where: { id: existingByEmail.id },
             data: { 
               googleId: googleUser.id,
+              emailVerifiedAt: existingByEmail.emailVerifiedAt || new Date(),
               // Обновляем аватар если его нет
               avatarUrl: existingByEmail.avatarUrl || googleUser.picture
             }
@@ -344,14 +383,10 @@ function createOAuthRouter(prisma) {
       await updateLoginStreak(prisma, user);
 
       // Создаём сессию
-      req.session.userId = user.id;
-      req.session.save((err) => {
-        if (err) {
-          console.error("Session save error:", err);
-          return res.redirect(`${baseUrl}/login?error=session_failed`);
-        }
-        res.redirect(baseUrl);
-      });
+      const security = await prisma.userSecurity?.findUnique({ where: { userId: user.id } });
+      if (security?.totpEnabled) { beginChallenge(res, user.id, security.version); return res.redirect(`${baseUrl}/login?mfa=1`); }
+      await establishSession(req, user.id);
+      res.redirect(baseUrl);
     } catch (error) {
       console.error("Google OAuth error:", error);
       res.redirect(`${baseUrl}/login?error=oauth_failed`);

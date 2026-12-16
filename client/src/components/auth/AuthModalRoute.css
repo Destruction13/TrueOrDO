@@ -1,7 +1,7 @@
 .auth-modal-route {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 12000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,20 +12,27 @@
 .auth-modal-route__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgb(38 49 71 / 22%);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 
 .auth-modal-route__panel {
   position: relative;
-  width: min(520px, 100%);
+  width: min(460px, 100%);
   /* No extra "container" visuals */
   background: transparent;
-  border-radius: 0;
+  border-radius: 24px;
   box-shadow: none;
-  overflow: visible;
-  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: calc(100svh - 32px);
+  scrollbar-width: thin;
+  scrollbar-color: #a4c2b7 #fffefa;
+}
+
+.auth-modal-route__content {
+  display: contents;
 }
 
 /* Remove the full-screen centering container from AuthScreen when used as a modal */
@@ -37,5 +44,11 @@
 
 /* The AuthScreen card itself should be the only visible container */
 .auth-modal-route .auth-card {
-  max-width: 520px;
+  max-width: 460px;
+}
+
+@media (max-width: 480px) {
+  .auth-modal-route { padding: 12px; }
+  .auth-modal-route__panel { max-height: calc(100svh - 24px); border-radius: 20px; }
+  .auth-modal-route__backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }

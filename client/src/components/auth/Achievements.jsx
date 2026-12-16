@@ -1,8 +1,9 @@
 import { useState, useMemo, useRef, useEffect, useLayoutEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { createPortal } from "react-dom";
 import { setFeaturedAchievements } from "../../api/auth";
 import { GlowingEffect } from "../ui/GlowingEffect";
+import { AchievementBadge, achievementRarities } from "../profile/AchievementBadge";
 import "./Achievements.css";
 
 // ============================================
@@ -949,24 +950,27 @@ function AchievementListItem({ achievement, unlocked, progress, level = 0 }) {
 // КОМПОНЕНТ: Toast уведомление
 // ============================================
 export function AchievementToast({ achievement, onClose }) {
-  const rarity = RARITY_CONFIG[achievement.rarity] || RARITY_CONFIG.common;
+  const reducedMotion = useReducedMotion();
+  const reward = Number(achievement.xpReward) || 0;
+  const rarity = achievementRarities[achievement.rarity] || achievementRarities.common;
   
   return (
     <motion.div 
-      className="achievement-toast"
-      initial={{ x: 400, opacity: 0 }}
+      className="achievement-toast pc-achievement-toast"
+      initial={reducedMotion ? false : { x: 40, opacity: 0 }}
       animate={{ x: 0, opacity: 1 }}
-      exit={{ x: 400, opacity: 0 }}
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      style={{ "--rarity-color": rarity.color }}
+      exit={reducedMotion ? { opacity: 0 } : { x: 40, opacity: 0 }}
+      transition={{ duration: reducedMotion ? 0 : 0.28, ease: [0.16, 1, 0.3, 1] }}
+      role="status"
+      aria-live="polite"
     >
-      <div className="achievement-toast__icon">{achievement.icon}</div>
+      <AchievementBadge achievement={achievement} className="achievement-toast__icon" />
       <div className="achievement-toast__content">
-        <div className="achievement-toast__header">🏆 Достижение получено!</div>
+        <div className="achievement-toast__header">{achievement.isLevelUp ? "Новая ступень!" : "Достижение получено!"}</div>
         <div className="achievement-toast__name">{achievement.name}</div>
-        <div className="achievement-toast__xp">+{rarity.xp} XP</div>
+        <div className="achievement-toast__xp">{rarity}{achievement.level > 1 ? ` · Ступень ${achievement.level}` : ""}{reward > 0 ? ` · +${reward.toLocaleString("ru-RU")} XP` : ""}</div>
       </div>
-      <button className="achievement-toast__close" onClick={onClose}>×</button>
+      <button type="button" className="achievement-toast__close" aria-label="Закрыть уведомление о достижении" onClick={onClose}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg></button>
     </motion.div>
   );
 }

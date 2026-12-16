@@ -4,6 +4,7 @@
  */
 
 const { PrismaClient } = require("@prisma/client");
+const { randomUUID } = require("node:crypto");
 const { toPublicUser } = require("./userPublic");
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -15,7 +16,7 @@ const { toPublicUser } = require("./userPublic");
  * @param {PrismaClient} prisma - Prisma client
  * @param {string} senderId - ID отправителя
  * @param {string} receiverId - ID получателя
- * @returns {Promise<{success: boolean, request?: object, error?: string}>}
+ * @returns {Promise<{success: boolean, request?: object, friendship?: object, friend?: object, error?: string}>}
  */
 async function sendFriendRequest(prisma, senderId, receiverId) {
   try {
@@ -24,86 +25,100 @@ async function sendFriendRequest(prisma, senderId, receiverId) {
       return { success: false, error: "Нельзя добавить себя в друзья" };
     }
 
-    // Проверяем, не заблокирован ли пользователь
-    const blocked = await prisma.blockedUser.findFirst({
-      where: {
-        OR: [
-          { userId: senderId, blockedId: receiverId },
-          { userId: receiverId, blockedId: senderId },
-        ],
-      },
-    });
+    const outcome = await prisma.$transaction(async tx => {
+      // Проверяем, не заблокирован ли пользователь
+      const blocked = await tx.blockedUser.findFirst({
+        where: {
+          OR: [
+            { userId: senderId, blockedId: receiverId },
+            { userId: receiverId, blockedId: senderId },
+          ],
+        },
+      });
 
-    if (blocked) {
-      return { success: false, error: "Невозможно отправить заявку" };
-    }
-
-    // Проверяем, не друзья ли уже
-    const existingFriendship = await prisma.friendship.findFirst({
-      where: {
-        OR: [
-          { userId: senderId, friendId: receiverId },
-          { userId: receiverId, friendId: senderId },
-        ],
-      },
-    });
-
-    if (existingFriendship) {
-      return { success: false, error: "Вы уже друзья" };
-    }
-
-    // Проверяем существующие заявки
-    const existingRequest = await prisma.friendRequest.findFirst({
-      where: {
-        OR: [
-          { senderId, receiverId, status: "pending" },
-          { senderId: receiverId, receiverId: senderId, status: "pending" },
-        ],
-      },
-    });
-
-    if (existingRequest) {
-      // Если есть встречная заявка — автоматически принимаем
-      if (existingRequest.senderId === receiverId) {
-        return acceptFriendRequest(prisma, senderId, existingRequest.id);
+      if (blocked) {
+        return { success: false, error: "Невозможно отправить заявку" };
       }
-      return { success: false, error: "Заявка уже отправлена" };
-    }
 
-    // Создаём заявку
-    const request = await prisma.friendRequest.create({
-      data: {
-        senderId,
-        receiverId,
-        status: "pending",
-      },
-      include: {
-        sender: {
-          select: {
-            id: true,
-            nickname: true,
-            avatarUrl: true,
-            customization: { select: { frameAll: true } },
-            onlineStatus: true,
+      // Проверяем, не друзья ли уже
+      const existingFriendship = await tx.friendship.findFirst({
+        where: {
+          OR: [
+            { userId: senderId, friendId: receiverId },
+            { userId: receiverId, friendId: senderId },
+          ],
+        },
+      });
+
+      if (existingFriendship) {
+        return { success: false, error: "Вы уже друзья" };
+      }
+
+      // Проверяем существующие заявки
+      const existingRequest = await tx.friendRequest.findFirst({
+        where: {
+          OR: [
+            { senderId, receiverId, status: "pending" },
+            { senderId: receiverId, receiverId: senderId, status: "pending" },
+          ],
+        },
+      });
+
+      if (existingRequest) {
+        // Если есть встречная заявка — автоматически принимаем
+        if (existingRequest.senderId === receiverId) {
+          return { incomingRequestId: existingRequest.id };
+        }
+        return { success: false, error: "Заявка уже отправлена" };
+      }
+
+      // Возобновляем завершённую заявку той же пары. Новый ID защищает её от
+      // запоздалых действий, отправленных для прежней отклонённой заявки.
+      const request = await tx.friendRequest.upsert({
+        where: { senderId_receiverId: { senderId, receiverId } },
+        create: {
+          senderId,
+          receiverId,
+          status: "pending",
+        },
+        update: {
+          id: randomUUID(),
+          status: "pending",
+          createdAt: new Date(),
+        },
+        include: {
+          sender: {
+            select: {
+              id: true,
+              nickname: true,
+              avatarUrl: true,
+              customization: { select: { frameAll: true } },
+              onlineStatus: true,
+            },
+          },
+          receiver: {
+            select: {
+              id: true,
+              nickname: true,
+              avatarUrl: true,
+              customization: { select: { frameAll: true } },
+              onlineStatus: true,
+            },
           },
         },
-        receiver: {
-          select: {
-            id: true,
-            nickname: true,
-            avatarUrl: true,
-            customization: { select: { frameAll: true } },
-            onlineStatus: true,
-          },
-        },
-      },
+      });
+
+      // Return public participant data with the existing frame aliases.
+      request.sender = toPublicUser(request.sender);
+      request.receiver = toPublicUser(request.receiver);
+
+      return { success: true, request };
     });
 
-    //     frameSlug  compatibility
-    request.sender = toPublicUser(request.sender);
-    request.receiver = toPublicUser(request.receiver);
-
-    return { success: true, request };
+    if (outcome.incomingRequestId) {
+      return acceptFriendRequest(prisma, senderId, outcome.incomingRequestId);
+    }
+    return outcome;
   } catch (error) {
     console.error("[friends] sendFriendRequest error:", error);
     return { success: false, error: "Ошибка при отправке заявки" };
@@ -885,7 +900,7 @@ async function getPublicProfile(prisma, viewerId, targetId) {
       if (user) {
         targetUserId = user.id;
       } else {
-        return { success: false, error: "Пользователь не зарегистрирован" };
+        return { success: false, code: "PROFILE_NOT_FOUND", error: "Профиль недоступен" };
       }
     }
 
@@ -929,7 +944,7 @@ async function getPublicProfile(prisma, viewerId, targetId) {
         });
 
         if (!minimalUser) {
-          return { success: false, error: "Пользователь не найден" };
+          return { success: false, code: "PROFILE_NOT_FOUND", error: "Профиль недоступен" };
         }
 
         // Определяем статус дружбы
@@ -980,6 +995,16 @@ async function getPublicProfile(prisma, viewerId, targetId) {
         xp: true,
         level: true,
         loginStreak: true,
+        subscription: {select:{tier:true,status:true,endDate:true}},
+        profileGames: {
+          where: { listType: "favorite" },
+          orderBy: { sortOrder: "asc" },
+          take: 8,
+          select: { gameId: true, name: true, coverUrl: true },
+        },
+        profileWidgets: {
+          select: { widgetType: true, isVisible: true },
+        },
         customization: {
           select: {
             frameAll: true,
@@ -1000,7 +1025,7 @@ async function getPublicProfile(prisma, viewerId, targetId) {
     });
 
     if (!user) {
-      return { success: false, error: "Пользователь не найден" };
+      return { success: false, code: "PROFILE_NOT_FOUND", error: "Профиль недоступен" };
     }
 
     // Получаем статистику по играм
@@ -1078,7 +1103,7 @@ async function getPublicProfile(prisma, viewerId, targetId) {
     });
     const featuredAchievements = Array.from(featuredMap.values())
       .sort((a, b) => (a.featuredOrder || 0) - (b.featuredOrder || 0))
-      .slice(0, 6);
+      .slice(0, 3);
 
     // Получаем информацию о клане целевого пользователя
     const targetClanMember = await prisma.clanMember.findFirst({
@@ -1219,15 +1244,18 @@ async function getPublicProfile(prisma, viewerId, targetId) {
         nicknameStyle,
 
         // Статус
-        onlineStatus: user.onlineStatus,
+        onlineStatus: user.onlineStatus === "invisible" && viewerId !== targetUserId ? "offline" : user.onlineStatus,
         lastSeenAt: user.lastSeenAt,
-        currentGameType: user.currentGameType,
-        currentRoomCode: user.currentRoomCode,
+        currentGameType: user.onlineStatus === "invisible" && viewerId !== targetUserId ? null : user.currentGameType,
+        currentRoomCode: user.onlineStatus === "invisible" && viewerId !== targetUserId ? null : user.currentRoomCode,
 
         // Уровень и XP
         level: user.level,
         xp: user.xp,
         loginStreak: user.loginStreak,
+        subscription: user.subscription ? {tier:user.subscription.tier,status:user.subscription.status,endDate:user.subscription.endDate} : null,
+        gameCollection: user.profileWidgets?.length && !user.profileWidgets.some(widget => widget.widgetType === "favorite_games" && widget.isVisible) ? [] :
+          (user.profileGames || []).map(game => ({ id: game.gameId, name: game.name, coverUrl: game.coverUrl })),
 
         // Дата регистрации
         memberSince: user.createdAt,

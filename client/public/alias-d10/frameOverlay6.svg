@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="296" height="360" viewBox="0 0 296 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame overlay">
+<path id="role_line__base___0" d="M2 56V17L18 1H204L214 9H278L295 26V126" stroke="#77787B"/>
+<path id="role_line__dim___1" d="M294 143L287 150V326L269 344H101" stroke="#35373C"/>
+<path id="role_line__highlight___2" d="M2 318V340L18 356H90L102 344H142" stroke="#B0AFAC"/>
+<path id="role_line__highlight___3" d="M26 8H88" stroke-width="2" stroke="#B0AFAC"/>
+<path id="role_accent__default___4" d="M12 65H14V161L12 163V65Z" fill="#C52843"/>
+<path id="role_line__base___5" d="M292 143L286 149V177" stroke="#77787B"/>
+</g>
+</svg>

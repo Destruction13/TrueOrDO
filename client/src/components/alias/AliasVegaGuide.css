@@ -1,0 +1,34 @@
+.alias-vega-overlay { display: contents; pointer-events: none; }
+.alias-vega-actor { position: fixed; z-index: 84; left: 0; top: 0; width: 1280px; height: 960px; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+.alias-vega-actor__poster, .alias-vega-actor__video { position: absolute; inset: 0; display: block; width: 1280px; height: 960px; pointer-events: none; }
+.alias-vega-actor__video { visibility: hidden; }
+.alias-vega-actor[data-media="video"] .alias-vega-actor__poster { visibility: hidden; }
+.alias-vega-actor__shadow { position: absolute; left: 470px; top: 837px; width: 285px; height: 24px; border-radius: 50%; background: radial-gradient(ellipse, rgb(42 61 49 / 21%), rgb(42 61 49 / 0%) 70%); filter: blur(6px); }
+.alias-vega-scrim { position: fixed; inset: 0; z-index: 80; background: rgb(36 52 45 / 27%); }
+.al-entry [data-vega-highlighted="true"] { position: relative; z-index: 83; outline: 3px solid #f5ca75; outline-offset: 5px; border-radius: 10px; background: #fff7dc; color: #263147; box-shadow: 0 5px 22px rgb(42 61 49 / 12%); }
+.al-entry .alias-field[data-vega-highlighted="true"] { padding: 9px 10px; margin: -9px -10px; }
+.al-entry [data-vega-contact="true"] { animation: vega-button-contact 380ms ease-out; }
+@keyframes vega-button-contact { 35% { transform: translateY(2px); box-shadow: 0 1px 3px rgb(42 61 49 / 18%); } }
+.alias-vega-bubble { position: fixed; z-index: 85; left: 50%; top: 120px; width: 350px; padding: 17px 20px 15px; border: 1px solid #dfe6d9; border-radius: 18px 18px 18px 5px; color: #263147; background: #fffefa; box-shadow: 0 10px 32px rgb(40 57 46 / 10%); pointer-events: auto; }
+.alias-vega-bubble::after { position: absolute; left: calc(100% - 1px); top: 28px; width: 18px; height: 24px; background: #fffefa; clip-path: polygon(0 0, 100% 30%, 0 100%); content: ""; }
+.alias-vega-bubble__eyebrow { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 7px; color: #5a6e62; font: 800 11px/1.4 "Party Nunito", sans-serif; letter-spacing: .025em; }
+.alias-vega-bubble h2 { margin: 0 0 8px; color: #263147; font: 900 20px/1.22 "Party Nunito", sans-serif; text-wrap: balance; }
+.alias-vega-copy { display: grid; color: #465b54; font: 600 14px/1.55 "Party Nunito", sans-serif; text-wrap: pretty; }
+.alias-vega-copy > span { grid-area: 1 / 1; }
+.alias-vega-copy__reserve { visibility: hidden; }
+.alias-vega-copy__typed i { display: inline-block; width: 2px; height: .95em; margin-inline-start: 2px; vertical-align: -.1em; background: #677f68; }
+.alias-vega-actions { display: flex; align-items: center; gap: 12px; margin-top: 13px; }
+.alias-vega-actions button, .alias-vega-toolbar button { min-height: 38px; padding: 8px 11px; border: 0; border-radius: 9px; font: 800 13px/1.3 "Party Nunito", sans-serif; cursor: pointer; }
+.alias-vega-next { background: #f7db94; color: #3b3825; }
+.alias-vega-next:hover { background: #efce78; }
+.alias-vega-skip { color: #53645d; background: transparent; text-decoration: underline; text-underline-offset: 3px; }
+.alias-vega-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 16px; max-width: 570px; color: #53645d; font: 600 12px/1.5 "Party Nunito", sans-serif; }
+.alias-vega-toolbar > span { display: flex; align-items: baseline; gap: 10px; }
+.alias-vega-toolbar strong { color: #263147; font-weight: 900; font-size: 15px; }
+.alias-vega-toolbar > div { display: flex; gap: 9px; }
+.alias-vega-toolbar button { min-height: 36px; padding-inline: 2px; color: #53645d; background: transparent; text-decoration: underline; text-underline-offset: 4px; }
+.al-entry[data-vega-step] .alias-vega-toolbar { position: relative; z-index: 85; color: #263147; }
+.alias-vega-overlay button:focus-visible, .alias-vega-toolbar button:focus-visible { outline: 3px solid #7658a3; outline-offset: 3px; }
+.alias-vega-sr { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .al-entry [data-vega-contact="true"] { animation: none; } }
+@media (max-width: 1023px) { .alias-vega-overlay { display: none; } }

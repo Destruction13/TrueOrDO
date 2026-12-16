@@ -1,0 +1,928 @@
+{
+  "version": "D10",
+  "status": "Native desktop mockups complete; user review",
+  "fileKey": "JSB3VS9PUpZwEo1Ld45lPO",
+  "pageId": "69:1224",
+  "boardId": "73:1633",
+  "board": {
+    "id": "73:1633",
+    "name": "D10 · Сравнение трёх композиций",
+    "width": 1536,
+    "height": 3176
+  },
+  "url": "https://www.figma.com/design/JSB3VS9PUpZwEo1Ld45lPO?node-id=73-1633",
+  "scope": "Three native editable desktop mockups of the corrected black/neutral-metal/deep-red HUD. D09 screens are superseded and are not target variants.",
+  "screens": [
+    {
+      "id": "73:1636",
+      "name": "D10 · A — исправленная композиция / Desktop1440",
+      "width": 1440,
+      "height": 900,
+      "variant": "A",
+      "preview": "d10-desktop-a.png",
+      "url": "https://www.figma.com/design/JSB3VS9PUpZwEo1Ld45lPO?node-id=73-1636"
+    },
+    {
+      "id": "78:1835",
+      "name": "D10 · B — табло и состав / Desktop1440",
+      "width": 1440,
+      "height": 900,
+      "variant": "B",
+      "preview": "d10-desktop-b.png",
+      "url": "https://www.figma.com/design/JSB3VS9PUpZwEo1Ld45lPO?node-id=78-1835"
+    },
+    {
+      "id": "78:2056",
+      "name": "D10 · C — параллельные команды / Desktop1440",
+      "width": 1440,
+      "height": 900,
+      "variant": "C",
+      "preview": "d10-desktop-c.png",
+      "url": "https://www.figma.com/design/JSB3VS9PUpZwEo1Ld45lPO?node-id=78-2056"
+    }
+  ],
+  "proof": {
+    "boardId": "72:1285",
+    "nodeId": "72:1237",
+    "preview": "d10-proof-word-actions.png",
+    "width": 1000,
+    "height": 500,
+    "wordCard": {
+      "width": 848,
+      "height": 330,
+      "textWidth": 523,
+      "widthFraction": 0.6167452830188679,
+      "font": "Oswald Bold",
+      "fontSize": 100,
+      "tracking": 4
+    },
+    "actions": {
+      "family": "shared Ronin",
+      "skip": {
+        "width": 340,
+        "height": 56
+      },
+      "correct": {
+        "width": 360,
+        "height": 56
+      },
+      "gap": 32,
+      "labelFont": "Manrope Bold",
+      "labelSize": 28
+    }
+  },
+  "components": {
+    "word": "72:1190",
+    "actions": "72:1218",
+    "skip": "72:1219",
+    "correct": "72:1228",
+    "header": "73:1343",
+    "identity": "73:1317",
+    "game": "73:1438",
+    "gameTop": "73:1378",
+    "bottom": "73:1402",
+    "spine": "73:1419",
+    "avatar": "73:1554",
+    "player": "73:1559",
+    "teamHeading": "73:1568",
+    "rosterA": "73:1574",
+    "settings": "73:1334",
+    "theme": "73:1338",
+    "login": "73:1341",
+    "teamTabs": "78:1690",
+    "tabSelected": "78:1691",
+    "tabDefault": "78:1700",
+    "scoreboard": "78:1709",
+    "rosterB": "78:1734",
+    "compactPlayer": "78:1761",
+    "columnScore": "78:1770",
+    "rosterC": "78:1773"
+  },
+  "nativeComponentInventory": [
+    {
+      "id": "72:1190",
+      "name": "D10 / Word + suspended timer",
+      "type": "COMPONENT",
+      "width": 848,
+      "height": 330
+    },
+    {
+      "id": "72:1218",
+      "name": "D10 / Ronin action pair",
+      "type": "COMPONENT_SET",
+      "width": 400,
+      "height": 192
+    },
+    {
+      "id": "72:1219",
+      "name": "Tone=Skip",
+      "type": "COMPONENT",
+      "width": 340,
+      "height": 56
+    },
+    {
+      "id": "72:1228",
+      "name": "Tone=Correct",
+      "type": "COMPONENT",
+      "width": 360,
+      "height": 56
+    },
+    {
+      "id": "72:1237",
+      "name": "D10 / Контрольный фрагмент",
+      "type": "COMPONENT",
+      "width": 1000,
+      "height": 500
+    },
+    {
+      "id": "73:1303",
+      "name": "D10 / Icon / i-copy",
+      "type": "COMPONENT",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "73:1306",
+      "name": "D10 / Icon / i-sliders",
+      "type": "COMPONENT",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "73:1309",
+      "name": "D10 / Icon / i-moon",
+      "type": "COMPONENT",
+      "width": 24,
+      "height": 24
+    },
+    {
+      "id": "73:1312",
+      "name": "D10 / Brand slash",
+      "type": "COMPONENT",
+      "width": 28,
+      "height": 20
+    },
+    {
+      "id": "73:1313",
+      "name": "D10 / Brand",
+      "type": "COMPONENT",
+      "width": 188,
+      "height": 44
+    },
+    {
+      "id": "73:1317",
+      "name": "D10 / Identity / Alias + room",
+      "type": "COMPONENT",
+      "width": 460,
+      "height": 64
+    },
+    {
+      "id": "73:1334",
+      "name": "D10 / Utility / Settings",
+      "type": "COMPONENT",
+      "width": 152,
+      "height": 44
+    },
+    {
+      "id": "73:1338",
+      "name": "D10 / Utility / Theme",
+      "type": "COMPONENT",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "id": "73:1341",
+      "name": "D10 / Utility / Login",
+      "type": "COMPONENT",
+      "width": 92,
+      "height": 44
+    },
+    {
+      "id": "73:1343",
+      "name": "D10 / Site header",
+      "type": "COMPONENT",
+      "width": 1280,
+      "height": 80
+    },
+    {
+      "id": "73:1378",
+      "name": "D10 / Game top",
+      "type": "COMPONENT",
+      "width": 960,
+      "height": 110
+    },
+    {
+      "id": "73:1402",
+      "name": "D10 / Bottom rail",
+      "type": "COMPONENT",
+      "width": 960,
+      "height": 60
+    },
+    {
+      "id": "73:1419",
+      "name": "D10 / Articulated right spine",
+      "type": "COMPONENT",
+      "width": 40,
+      "height": 470
+    },
+    {
+      "id": "73:1438",
+      "name": "D10 / Active round",
+      "type": "COMPONENT",
+      "width": 960,
+      "height": 600
+    },
+    {
+      "id": "73:1554",
+      "name": "D10 / Avatar",
+      "type": "COMPONENT",
+      "width": 28,
+      "height": 28
+    },
+    {
+      "id": "73:1559",
+      "name": "D10 / Player row",
+      "type": "COMPONENT",
+      "width": 240,
+      "height": 48
+    },
+    {
+      "id": "73:1568",
+      "name": "D10 / Team heading",
+      "type": "COMPONENT",
+      "width": 240,
+      "height": 32
+    },
+    {
+      "id": "73:1574",
+      "name": "D10 / Roster A — unified register",
+      "type": "COMPONENT",
+      "width": 296,
+      "height": 360
+    },
+    {
+      "id": "78:1690",
+      "name": "D10 / Team view tab",
+      "type": "COMPONENT_SET",
+      "width": 368,
+      "height": 124
+    },
+    {
+      "id": "78:1691",
+      "name": "View=Selected",
+      "type": "COMPONENT",
+      "width": 144,
+      "height": 84
+    },
+    {
+      "id": "78:1700",
+      "name": "View=Default",
+      "type": "COMPONENT",
+      "width": 144,
+      "height": 84
+    },
+    {
+      "id": "78:1709",
+      "name": "D10 / Roster B / scoreboard tabs",
+      "type": "COMPONENT",
+      "width": 296,
+      "height": 92
+    },
+    {
+      "id": "78:1734",
+      "name": "D10 / Roster B / selected team",
+      "type": "COMPONENT",
+      "width": 296,
+      "height": 200
+    },
+    {
+      "id": "78:1761",
+      "name": "D10 / Compact player row",
+      "type": "COMPONENT",
+      "width": 112,
+      "height": 64
+    },
+    {
+      "id": "78:1770",
+      "name": "D10 / Column score",
+      "type": "COMPONENT",
+      "width": 112,
+      "height": 52
+    },
+    {
+      "id": "78:1773",
+      "name": "D10 / Roster C / parallel columns",
+      "type": "COMPONENT",
+      "width": 296,
+      "height": 344
+    }
+  ],
+  "foundation": {
+    "collections": {
+      "primitives": "VariableCollectionId:69:1189",
+      "semantic": "VariableCollectionId:69:1202"
+    },
+    "colors": {
+      "bg": {
+        "id": "VariableID:69:1203",
+        "primitiveId": "VariableID:69:1190",
+        "value": "#08090C"
+      },
+      "surface/base": {
+        "id": "VariableID:69:1204",
+        "primitiveId": "VariableID:69:1191",
+        "value": "#101114"
+      },
+      "surface/inset": {
+        "id": "VariableID:69:1205",
+        "primitiveId": "VariableID:69:1192",
+        "value": "#08090C"
+      },
+      "line/dim": {
+        "id": "VariableID:69:1206",
+        "primitiveId": "VariableID:69:1193",
+        "value": "#35373C"
+      },
+      "line/base": {
+        "id": "VariableID:69:1207",
+        "primitiveId": "VariableID:69:1194",
+        "value": "#77787B"
+      },
+      "line/highlight": {
+        "id": "VariableID:69:1208",
+        "primitiveId": "VariableID:69:1195",
+        "value": "#B0AFAC"
+      },
+      "accent/default": {
+        "id": "VariableID:69:1209",
+        "primitiveId": "VariableID:69:1196",
+        "value": "#C52843"
+      },
+      "accent/pressed": {
+        "id": "VariableID:69:1210",
+        "primitiveId": "VariableID:69:1197",
+        "value": "#A91E36"
+      },
+      "accent/highlight": {
+        "id": "VariableID:69:1211",
+        "primitiveId": "VariableID:69:1198",
+        "value": "#D63850"
+      },
+      "text/primary": {
+        "id": "VariableID:69:1212",
+        "primitiveId": "VariableID:69:1199",
+        "value": "#E9E4DD"
+      },
+      "text/secondary": {
+        "id": "VariableID:69:1213",
+        "primitiveId": "VariableID:69:1200",
+        "value": "#B0AFAC"
+      },
+      "text/on-accent": {
+        "id": "VariableID:69:1214",
+        "primitiveId": "VariableID:69:1201",
+        "value": "#F2EAE3"
+      },
+      "surface/raised": {
+        "id": "VariableID:73:1291",
+        "primitiveId": "VariableID:73:1289",
+        "value": "#141519"
+      },
+      "accent/subtle": {
+        "id": "VariableID:73:1292",
+        "primitiveId": "VariableID:73:1290",
+        "value": "#180B10"
+      }
+    },
+    "styleIds": {
+      "Word": "S:af1f514917e9340c3fbecd5b9de1492d83d5a913,",
+      "Action": "S:bcd2fe1cbb9b0975ccbf7164ae6f65bbfaddf977,",
+      "Instruction": "S:0320d89d741b8693c1791fb22c15c61aa25c172c,",
+      "Rule": "S:bb69b00eac8e041bba4b5c8ab5c469ac22d56db1,",
+      "Timer": "S:bcd602248f54fdec1bb3273af5fd6b69bea425c6,",
+      "Label": "S:38eb5c12f1324586a8dd4c1124f5a0545bb6e36c,",
+      "Title": "S:680e49f923a211b689c54a9e5f9489288c2b5066,",
+      "Body": "S:b712410f691e23f71fc375fd166c0535ffc9bad9,",
+      "Caption": "S:fc68f47ef6a2d497bc53c752c232b2439178bde0,",
+      "Identity": "S:3cf541679054446a4a16f5b571055740e8e8ddb8,",
+      "Code": "S:b18d0aac860bc35186fbe1dca5f226adc5d9cfe7,",
+      "Phase": "S:b069a0f94259e676f879533ba6b298521eb4d4e6,",
+      "Team": "S:b3bfa85e3a9177a82e18b0738e3aca23b81184d6,",
+      "ActiveTeam": "S:9676d0b82331e3f6caa4b845b28b8f7af4297543,",
+      "Score": "S:82a9358849d0c4f8b72758bcca7904650ab379e9,",
+      "Brand": "S:36b58a9908b9787fadf95cbef46940ea9687d9f0,",
+      "SectionTitle": "S:9a48bb5df9b321dbd16996e41f56f0b116ae41cd,"
+    },
+    "styles": [
+      {
+        "role": "Word",
+        "id": "S:af1f514917e9340c3fbecd5b9de1492d83d5a913,",
+        "name": "HUD 10 / Word",
+        "fontName": {
+          "family": "Oswald",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "fontSize": 100,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 120
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 4
+        }
+      },
+      {
+        "role": "Action",
+        "id": "S:bcd2fe1cbb9b0975ccbf7164ae6f65bbfaddf977,",
+        "name": "HUD 10 / Action",
+        "fontName": {
+          "family": "Manrope",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "fontSize": 28,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 36
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Instruction",
+        "id": "S:0320d89d741b8693c1791fb22c15c61aa25c172c,",
+        "name": "HUD 10 / Instruction",
+        "fontName": {
+          "family": "Manrope",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 18,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 3
+        }
+      },
+      {
+        "role": "Rule",
+        "id": "S:bb69b00eac8e041bba4b5c8ab5c469ac22d56db1,",
+        "name": "HUD 10 / Rule",
+        "fontName": {
+          "family": "Manrope",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 18,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Timer",
+        "id": "S:bcd602248f54fdec1bb3273af5fd6b69bea425c6,",
+        "name": "HUD 10 / Timer",
+        "fontName": {
+          "family": "Oswald",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 26,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 34
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Label",
+        "id": "S:38eb5c12f1324586a8dd4c1124f5a0545bb6e36c,",
+        "name": "HUD 10 / Label",
+        "fontName": {
+          "family": "Manrope",
+          "style": "SemiBold",
+          "variationSettings": {
+            "wght": 600
+          }
+        },
+        "fontSize": 14,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 20
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Title",
+        "id": "S:680e49f923a211b689c54a9e5f9489288c2b5066,",
+        "name": "HUD 10 / Title",
+        "fontName": {
+          "family": "Oswald",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 28,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 36
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Body",
+        "id": "S:b712410f691e23f71fc375fd166c0535ffc9bad9,",
+        "name": "HUD 10 / Body",
+        "fontName": {
+          "family": "Manrope",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 16,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 24
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Caption",
+        "id": "S:fc68f47ef6a2d497bc53c752c232b2439178bde0,",
+        "name": "HUD 10 / Caption",
+        "fontName": {
+          "family": "Manrope",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 12,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 18
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Identity",
+        "id": "S:3cf541679054446a4a16f5b571055740e8e8ddb8,",
+        "name": "HUD 10 / Identity",
+        "fontName": {
+          "family": "Manrope",
+          "style": "ExtraBold",
+          "variationSettings": {
+            "wght": 800
+          }
+        },
+        "fontSize": 32,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 44
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Code",
+        "id": "S:b18d0aac860bc35186fbe1dca5f226adc5d9cfe7,",
+        "name": "HUD 10 / Code",
+        "fontName": {
+          "family": "Manrope",
+          "style": "ExtraBold",
+          "variationSettings": {
+            "wght": 800
+          }
+        },
+        "fontSize": 32,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 44
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Phase",
+        "id": "S:b069a0f94259e676f879533ba6b298521eb4d4e6,",
+        "name": "HUD 10 / Phase",
+        "fontName": {
+          "family": "Oswald",
+          "style": "Bold",
+          "variationSettings": {
+            "wght": 700
+          }
+        },
+        "fontSize": 20,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Team",
+        "id": "S:b3bfa85e3a9177a82e18b0738e3aca23b81184d6,",
+        "name": "HUD 10 / Team",
+        "fontName": {
+          "family": "Manrope",
+          "style": "SemiBold",
+          "variationSettings": {
+            "wght": 600
+          }
+        },
+        "fontSize": 20,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "ActiveTeam",
+        "id": "S:9676d0b82331e3f6caa4b845b28b8f7af4297543,",
+        "name": "HUD 10 / ActiveTeam",
+        "fontName": {
+          "family": "Manrope",
+          "style": "SemiBold",
+          "variationSettings": {
+            "wght": 600
+          }
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 34
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Score",
+        "id": "S:82a9358849d0c4f8b72758bcca7904650ab379e9,",
+        "name": "HUD 10 / Score",
+        "fontName": {
+          "family": "Oswald",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 32
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "Brand",
+        "id": "S:36b58a9908b9787fadf95cbef46940ea9687d9f0,",
+        "name": "HUD 10 / Brand",
+        "fontName": {
+          "family": "Manrope",
+          "style": "ExtraBold",
+          "variationSettings": {
+            "wght": 800
+          }
+        },
+        "fontSize": 20,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 28
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      },
+      {
+        "role": "SectionTitle",
+        "id": "S:9a48bb5df9b321dbd16996e41f56f0b116ae41cd,",
+        "name": "HUD 10 / SectionTitle",
+        "fontName": {
+          "family": "Oswald",
+          "style": "Medium",
+          "variationSettings": {
+            "wght": 500
+          }
+        },
+        "fontSize": 24,
+        "lineHeight": {
+          "unit": "PIXELS",
+          "value": 32
+        },
+        "letterSpacing": {
+          "unit": "PIXELS",
+          "value": 0
+        }
+      }
+    ],
+    "spacingSource": {
+      "description": "Existing numeric spacing tokens reused without mutation",
+      "collection": "VariableCollectionId:44:1235",
+      "values": {
+        "4": {
+          "id": "VariableID:44:1236",
+          "value": 4
+        },
+        "8": {
+          "id": "VariableID:44:1237",
+          "value": 8
+        },
+        "12": {
+          "id": "VariableID:44:1238",
+          "value": 12
+        },
+        "16": {
+          "id": "VariableID:44:1239",
+          "value": 16
+        },
+        "24": {
+          "id": "VariableID:44:1240",
+          "value": 24
+        },
+        "32": {
+          "id": "VariableID:44:1241",
+          "value": 32
+        },
+        "40": {
+          "id": "VariableID:44:1242",
+          "value": 40
+        },
+        "48": {
+          "id": "VariableID:44:1243",
+          "value": 48
+        }
+      }
+    }
+  },
+  "construction": {
+    "screen": {
+      "width": 1440,
+      "height": 900
+    },
+    "contentWidth": 1280,
+    "leftWidth": 296,
+    "gap": 24,
+    "gameWidth": 960,
+    "gameHeight": 600,
+    "gameY": 164,
+    "rosterA": "Unified register: all four participants are visible.",
+    "rosterB": "Both scores stay visible. Selected tab chooses the roster being viewed, while current game turn is separately labelled. Static mockup.",
+    "rosterC": "Two participant columns with their scores in one lower band.",
+    "shared": "All three screens instance the same D10 site header and active round. The accepted word and action proof components are reused unchanged.",
+    "resizing": "Fixed desktop profiles. No mobile layout, arbitrary responsive resizing, live interaction or animation implementation is claimed.",
+    "paint": "Separate D10 variables. Near-black surfaces; neutral metallic lines; local deep-red accents; token-bound red gradient on Correct; dark decorative slots remain surface/inset."
+  },
+  "checks": {
+    "editable": true,
+    "rasterNodes": 0,
+    "unboundVisiblePaints": 0,
+    "foreignColorBindings": 0,
+    "fontFamilies": [
+      "Manrope",
+      "Oswald"
+    ],
+    "screens": [
+      {
+        "screenId": "73:1636",
+        "width": 1440,
+        "height": 900,
+        "counts": {
+          "INSTANCE": 28,
+          "VECTOR": 110,
+          "TEXT": 33,
+          "FRAME": 47,
+          "RECTANGLE": 1
+        },
+        "images": [],
+        "fonts": [
+          "Manrope",
+          "Oswald"
+        ],
+        "unbound": [],
+        "foreignColorBindings": []
+      },
+      {
+        "id": "78:1835",
+        "width": 1440,
+        "height": 900,
+        "counts": {
+          "INSTANCE": 25,
+          "VECTOR": 110,
+          "TEXT": 31,
+          "FRAME": 45,
+          "RECTANGLE": 1
+        },
+        "images": [],
+        "fontFamilies": [
+          "Manrope",
+          "Oswald"
+        ],
+        "missingTextStyles": 0,
+        "unbound": [],
+        "foreignColorBindings": []
+      },
+      {
+        "id": "78:2056",
+        "width": 1440,
+        "height": 900,
+        "counts": {
+          "INSTANCE": 28,
+          "VECTOR": 111,
+          "TEXT": 34,
+          "FRAME": 43
+        },
+        "images": [],
+        "fontFamilies": [
+          "Manrope",
+          "Oswald"
+        ],
+        "missingTextStyles": 0,
+        "unbound": [],
+        "foreignColorBindings": []
+      }
+    ],
+    "referenceReview": "Proof and full A compared directly with the selected crops. This is an editable reconstruction, not a pixel-identical copy.",
+    "noScoreDuplicationOnRight": true,
+    "noCityInsideGame": true
+  },
+  "sources": [
+    {
+      "file": "geometry/d10-reference-geometry.js",
+      "role": "Current corrected geometry entry point",
+      "requires": [
+        "geometry/d09-reference-geometry.js"
+      ]
+    },
+    {
+      "file": "geometry/d09-reference-geometry.js",
+      "role": "Shared geometric base only; the D09 UI is not a target variant"
+    },
+    {
+      "file": "d10-foundations.json",
+      "role": "Current D10 color and typography variable/style identifiers"
+    }
+  ],
+  "packageEntry": {
+    "readme": "README.txt",
+    "tokens": "tokens.json",
+    "geometry": "geometry/d10-reference-geometry.js",
+    "referenceMap": "references.json"
+  }
+}

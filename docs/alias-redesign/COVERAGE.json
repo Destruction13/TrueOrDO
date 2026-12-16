@@ -1,0 +1,240 @@
+{
+  "project": "PartyChaos Alias",
+  "version": 11,
+  "created": "2026-11-24",
+  "design_revision": "Тёмный V11",
+  "purpose": "Проверки локальной игровой сборки и типовых пользовательских путей. Конкретные случаи и условия записаны в QA_REPORT.md и файлах доказательств.",
+  "previous_revision": "COVERAGE-A.json",
+  "spec_file": "DECISIONS.md",
+  "visual_reference": "references/v11/approved-v11.png",
+  "items": [
+    {
+      "id": "FLOW-01",
+      "title": "Вход в Alias",
+      "criterion": "Вход с гостевого устройства, форма и правила",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json",
+        "qa/v11/entry-lights.json",
+        "qa/v11/entry-pose.json"
+      ],
+      "check": "creation",
+      "visual_evidence": [
+        "qa/v11/screens/entry-390.webp",
+        "qa/v11/screens/entry-768.webp",
+        "qa/v11/screens/entry-844.webp",
+        "qa/v11/screens/entry-1440.webp"
+      ]
+    },
+    {
+      "id": "FLOW-02",
+      "title": "Создание комнаты",
+      "criterion": "Создание реальной комнаты, обязательное имя и код",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "creation",
+      "visual_evidence": [
+        "qa/v11/screens/create-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-03",
+      "title": "Присоединение",
+      "criterion": "Присоединение из общей или командной ссылки, ошибка кода",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "invitation-auth",
+      "visual_evidence": [
+        "qa/v11/screens/invalid-invitation-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-04",
+      "title": "Аккаунт или гость",
+      "criterion": "Гость и существующий аккаунт, вход по паролю и профиль",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/account-results.json"
+      ],
+      "check": "account-profile",
+      "visual_evidence": [
+        "qa/v11/screens/account-profile-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-05",
+      "title": "Лобби",
+      "criterion": "Синхронизация лобби и ролей ведущего и гостя",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "lobby-permissions",
+      "visual_evidence": [
+        "qa/v11/screens/lobby-teams-1440.webp"
+      ]
+    },
+    {
+      "id": "FLOW-06",
+      "title": "Команды и участие",
+      "criterion": "Создание, приглашение, смена имени и перемешивание составов",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "shuffle",
+      "visual_evidence": [
+        "qa/v11/screens/lobby-teams-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-07",
+      "title": "Настройка игры",
+      "criterion": "Выбор словаря и сохранение параметров с двух клиентов",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "settings-dialog",
+      "visual_evidence": [
+        "qa/v11/screens/difficulty-1440.webp"
+      ]
+    },
+    {
+      "id": "FLOW-08",
+      "title": "Подготовка хода",
+      "criterion": "Готовность игроков и старт назначенным объясняющим",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "roles",
+      "visual_evidence": [
+        "qa/v11/screens/lobby-teams-1440.webp"
+      ]
+    },
+    {
+      "id": "FLOW-09",
+      "title": "Активный раунд объясняющего",
+      "criterion": "Приватное слово, две кнопки, время и статистика текущего хода",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "v11-controls",
+      "visual_evidence": [
+        "qa/v11/screens/active-1585.webp"
+      ]
+    },
+    {
+      "id": "FLOW-10",
+      "title": "Активный раунд угадывающего",
+      "criterion": "Угадывающий получает состояние своей команды и таймер",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "roles",
+      "visual_evidence": [
+        "qa/v11/screens/guessing-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-11",
+      "title": "Ожидание чужого хода",
+      "criterion": "Противник видит ожидание и публичный счёт",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "roles",
+      "visual_evidence": [
+        "qa/v11/screens/waiting-1440.webp"
+      ]
+    },
+    {
+      "id": "FLOW-12",
+      "title": "Итог раунда",
+      "criterion": "Проверка слов и корректировка результата хода",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "turn-score",
+      "visual_evidence": [
+        "qa/v11/screens/review-1440.webp"
+      ]
+    },
+    {
+      "id": "FLOW-13",
+      "title": "Итог партии",
+      "criterion": "Доигрывание круга и общий итог на всех четырёх клиентах",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "finish-replay",
+      "visual_evidence": [
+        "qa/v11/screens/finished-1440.webp"
+      ]
+    },
+    {
+      "id": "FLOW-14",
+      "title": "Повторная игра",
+      "criterion": "Новая партия с прежним составом и новый ход",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "replay-playable",
+      "visual_evidence": [
+        "qa/v11/screens/replay-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-15",
+      "title": "Выход и восстановление",
+      "criterion": "Переподключение, восстановление и явный выход",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "recovery",
+      "visual_evidence": [
+        "qa/v11/screens/connection-lost-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-16",
+      "title": "Общая оболочка",
+      "criterion": "Шапка, настройки, копирование и правила",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json"
+      ],
+      "check": "room-navigation",
+      "visual_evidence": [
+        "qa/v11/screens/rules-390.webp"
+      ]
+    },
+    {
+      "id": "FLOW-17",
+      "title": "Технические состояния",
+      "criterion": "Отсутствующая комната, потеря транспорта и автоматическое завершение хода",
+      "status": "проверено",
+      "functional_evidence": [
+        "qa/v11/flow-results.json",
+        "qa/v11/timing-results.json",
+        "qa/v11/server-tests.txt"
+      ],
+      "check": "art-fallback",
+      "visual_evidence": [
+        "qa/v11/screens/invalid-invitation-1440.webp"
+      ]
+    }
+  ]
+}

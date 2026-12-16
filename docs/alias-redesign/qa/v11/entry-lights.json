@@ -1,0 +1,151 @@
+{
+  "origin": "http://127.0.0.1:3769",
+  "route": "/alias",
+  "chrome": "158.0.8127.38",
+  "utc": "2026-11-24T17:49:27+00:00",
+  "natural_clock_advanced_ms": 120,
+  "sequence": [
+    {
+      "viewport": [
+        1585,
+        992
+      ],
+      "samples": [
+        {
+          "ms": 280,
+          "peak": 1,
+          "red_minus_green": [
+            199,
+            16,
+            15
+          ]
+        },
+        {
+          "ms": 730,
+          "peak": 2,
+          "red_minus_green": [
+            157,
+            199,
+            15
+          ]
+        },
+        {
+          "ms": 1180,
+          "peak": 3,
+          "red_minus_green": [
+            65,
+            157,
+            198
+          ]
+        },
+        {
+          "ms": 3130,
+          "peak": 1,
+          "red_minus_green": [
+            199,
+            16,
+            15
+          ]
+        }
+      ]
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "samples": [
+        {
+          "ms": 280,
+          "peak": 1,
+          "red_minus_green": [
+            195,
+            15,
+            15
+          ]
+        },
+        {
+          "ms": 730,
+          "peak": 2,
+          "red_minus_green": [
+            154,
+            192,
+            15
+          ]
+        },
+        {
+          "ms": 1180,
+          "peak": 3,
+          "red_minus_green": [
+            64,
+            151,
+            187
+          ]
+        },
+        {
+          "ms": 3130,
+          "peak": 1,
+          "red_minus_green": [
+            195,
+            15,
+            15
+          ]
+        }
+      ]
+    }
+  ],
+  "settings_off": {
+    "animations": 0,
+    "opacity": [
+      0.66,
+      0.66,
+      0.66
+    ],
+    "stable_ms": 650,
+    "rgb": [
+      [
+        165,
+        37,
+        54
+      ],
+      [
+        167,
+        38,
+        55
+      ],
+      [
+        167,
+        39,
+        56
+      ]
+    ]
+  },
+  "settings_persisted_and_resumed": true,
+  "prefers_reduced_motion": {
+    "animations": 0,
+    "opacity": [
+      0.66,
+      0.66,
+      0.66
+    ],
+    "stable_ms": 650,
+    "rgb": [
+      [
+        165,
+        37,
+        54
+      ],
+      [
+        167,
+        38,
+        55
+      ],
+      [
+        167,
+        39,
+        56
+      ]
+    ]
+  },
+  "reduced_motion_disables_toggle": true
+}

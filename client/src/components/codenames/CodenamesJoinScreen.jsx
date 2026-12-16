@@ -1,3 +1,4 @@
+import IllustratedGameMenu from "../mascots/IllustratedGameMenu";
 import { useState, useEffect } from "react";
 import Button from "../ui/Button";
 import PulseButton from "../ui/PulseButton";
@@ -136,60 +137,58 @@ export default function CodenamesJoinScreen({
   }
 
   return (
-    <div className="app-shell">
-      {/* User header */}
-      <div className="user-header">
-        {user ? (
-          <button className="user-header__profile" onClick={onProfile} type="button">
-            <AvatarFrame size="xs" frameSlug={customization?.frameAll}>
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt="" className="user-header__avatar" />
-              ) : (
-                <span className="user-header__avatar-placeholder">
-                  {(user.nickname || user.email)?.[0]?.toUpperCase() || "?"}
+    <>
+      <IllustratedGameMenu
+        game="codenames"
+        title="Codenames"
+        description="Разгадывай слова по подсказкам капитана!"
+        connected={connected}
+        error={error}
+        onBackToGames={onBackToGames}
+        actions={
+          <div className="user-header">
+            {user ? (
+              <button className="user-header__profile" onClick={onProfile} type="button">
+                <AvatarFrame size="xs" frameSlug={customization?.frameAll}>
+                  {user.avatarUrl ? (
+                    <img src={user.avatarUrl} alt="" className="user-header__avatar" />
+                  ) : (
+                    <span className="user-header__avatar-placeholder">
+                      {(user.nickname || user.email)?.[0]?.toUpperCase() || "?"}
+                    </span>
+                  )}
+                </AvatarFrame>
+                <span className="user-header__name">
+                  <StyledNickname
+                    name={user.nickname || user.email}
+                    customization={customization}
+                  />
                 </span>
-              )}
-            </AvatarFrame>
-            <span className="user-header__name">
-              <StyledNickname 
-                name={user.nickname || user.email} 
-                customization={customization}
-              />
-            </span>
-          </button>
-        ) : (
-          <Button variant="ghost" size="sm" onClick={onLogin}>
-            Войти
-          </Button>
-        )}
+              </button>
+            ) : (
+              <Button variant="ghost" size="sm" onClick={onLogin}>
+                Войти
+              </Button>
+            )}
 
-        <BatteryModeButton gameId={GAME_IDS.CODENAMES} />
-        
-        <button 
-          className="rules-btn-header" 
-          onClick={() => setShowRulesModal(true)}
-          title="Правила игры"
-          type="button"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
-          <span>Правила</span>
-        </button>
-      </div>
+            <BatteryModeButton gameId={GAME_IDS.CODENAMES} />
 
-      <div className="hero">
-        <button className="back-to-games-link" onClick={onBackToGames} type="button">
-          ← Все игры
-        </button>
-        <div className="hero-tag">Codenames</div>
-        <h1 className="codenames-title">Codenames</h1>
-        <p>Разгадывай слова по подсказкам капитана!</p>
-      </div>
-
-      <div className="join-screen">
+            <button
+              className="rules-btn-header"
+              onClick={() => setShowRulesModal(true)}
+              title="Правила игры"
+              type="button"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <line x1="12" y1="17" x2="12.01" y2="17" />
+              </svg>
+              <span>Правила</span>
+            </button>
+          </div>
+        }
+      >
         <form className="glass-card" onSubmit={handleCreate}>
           <h2>Создать комнату</h2>
           {user?.nickname ? (
@@ -221,7 +220,8 @@ export default function CodenamesJoinScreen({
               />
             </label>
           )}
-          <PulseButton
+          <Button
+            variant="primary"
             size="lg"
             type="submit"
             loading={loading}
@@ -229,7 +229,7 @@ export default function CodenamesJoinScreen({
             fullWidth
           >
             Создать
-          </PulseButton>
+          </Button>
         </form>
 
         <form className="glass-card" onSubmit={handleJoin}>
@@ -269,17 +269,12 @@ export default function CodenamesJoinScreen({
             Войти
           </Button>
         </form>
-      </div>
-
-      <div className="status-bar">
-        <span>{connected ? "Сервер на связи" : "Нет соединения с сервером"}</span>
-        {error ? <span className="error">{error}</span> : null}
-      </div>
+      </IllustratedGameMenu>
 
       <CodenamesRulesModal 
         isOpen={showRulesModal} 
         onClose={() => setShowRulesModal(false)} 
       />
-    </div>
+    </>
   );
 }

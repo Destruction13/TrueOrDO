@@ -285,8 +285,12 @@ select {
 }
 input:focus,
 select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(46, 230, 255, 0.2);
+  box-shadow: none;
+}
+/* Text editing stays quiet across profile, settings and game forms. */
+:is(input:not(:is([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="submit"], [type="reset"])), textarea, [contenteditable="true"]):focus {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 /* Field info - показ авторизованного пользователя */

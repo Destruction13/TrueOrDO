@@ -1,0 +1,168 @@
+{
+  "generator": "built-in image_gen",
+  "assetSize": 384,
+  "background": "transparent",
+  "style": "PartyChaos pastel gouache collectible illustrations",
+  "assets": [
+    {
+      "slug": "social-newcomer",
+      "subject": "Joyful coral star stepping through a mint doorway and waving: newcomer, first registration",
+      "path": "/illustrations/achievements/social-newcomer.webp"
+    },
+    {
+      "slug": "tod-first-truth",
+      "subject": "A coral star character holding one cream speech bubble with a small heart inside, hand near mouth: honest first confession, truth",
+      "path": "/illustrations/achievements/tod-first-truth.webp"
+    },
+    {
+      "slug": "tod-first-dare",
+      "subject": "A courageous coral star character proudly lifting one arm with a butter-yellow lightning spark above its hand: first brave dare completed",
+      "path": "/illustrations/achievements/tod-first-dare.webp"
+    },
+    {
+      "slug": "tod-truth-master",
+      "subject": "A coral star cheerful storyteller holding a mint megaphone with two cream speech bubbles: mastering many honest stories",
+      "path": "/illustrations/achievements/tod-truth-master.webp"
+    },
+    {
+      "slug": "tod-dare-master",
+      "subject": "A brave coral star mascot leaping over a small friendly yellow flame, dynamic readable pose: mastering daring challenges",
+      "path": "/illustrations/achievements/tod-dare-master.webp"
+    },
+    {
+      "slug": "tod-legend",
+      "subject": "A joyful coral star wearing a butter-yellow party crown with a tiny lilac party pennant: legend of the party game",
+      "path": "/illustrations/achievements/tod-legend.webp"
+    },
+    {
+      "slug": "tod-chaos-5",
+      "subject": "A smiling coral star calmly holding a mint swirling spiral like a lasso, one yellow sparkle: taming party chaos",
+      "path": "/illustrations/achievements/tod-chaos-5.webp"
+    },
+    {
+      "slug": "alias-first-word",
+      "subject": "A happy lilac blob presenting one cream rounded word card with a navy speech-bubble symbol, no lettering: first guessed word",
+      "path": "/illustrations/achievements/alias-first-word.webp"
+    },
+    {
+      "slug": "alias-word-master",
+      "subject": "A wise lilac blob embracing a thick butter-yellow dictionary and a small stack of cream cards: extensive vocabulary mastery",
+      "path": "/illustrations/achievements/alias-word-master.webp"
+    },
+    {
+      "slug": "alias-speedster",
+      "subject": "A butter-yellow stopwatch with mint clock hands and one prominent coral lightning bolt, small lilac happy face: many words in one fast turn",
+      "path": "/illustrations/achievements/alias-speedster.webp"
+    },
+    {
+      "slug": "alias-legend",
+      "subject": "Two small lilac and mint blob teammates lifting a butter-yellow trophy with a cream speech-bubble symbol: team victory legend",
+      "path": "/illustrations/achievements/alias-legend.webp"
+    },
+    {
+      "slug": "alias-games",
+      "subject": "A playful lilac blob pawn at the end of a short winding butter-yellow board-game path with three stepping tiles: many games played",
+      "path": "/illustrations/achievements/alias-games.webp"
+    },
+    {
+      "slug": "alias-turns",
+      "subject": "A lilac blob passing a mint talking baton shaped like a speech bubble to a small coral hand: taking many explaining turns",
+      "path": "/illustrations/achievements/alias-turns.webp"
+    },
+    {
+      "slug": "emotional-first-guess",
+      "subject": "One expressive sky-blue rounded emotion card with a huge happy navy face, tiny yellow sparkle: first correctly read emotion",
+      "path": "/illustrations/achievements/emotional-first-guess.webp"
+    },
+    {
+      "slug": "emotional-empath",
+      "subject": "Two small yellow and mint blob friends around a tiny round table holding cream happy and surprised emotion cards, one coral heart above: many rounds of emotional connection",
+      "path": "/illustrations/achievements/emotional-empath.webp"
+    },
+    {
+      "slug": "emotional-master",
+      "subject": "A mint magnifying glass examining a large coral heart with a joyful navy face: reading emotions expertly",
+      "path": "/illustrations/achievements/emotional-master.webp"
+    },
+    {
+      "slug": "emotional-psychologist",
+      "subject": "A warm coral heart character wearing a navy graduation cap with mint tassel, cream highlight: psychologist-level emotional mastery",
+      "path": "/illustrations/achievements/emotional-psychologist.webp"
+    },
+    {
+      "slug": "emotional-winner",
+      "subject": "A butter-yellow trophy with a large coral heart centerpiece and sky-blue ribbons: victory through emotional intelligence",
+      "path": "/illustrations/achievements/emotional-winner.webp"
+    },
+    {
+      "slug": "emotional-legend",
+      "subject": "A large coral heart mascot wearing a butter-yellow crown with a sky-blue mantle: legendary emotional intelligence winner",
+      "path": "/illustrations/achievements/emotional-legend.webp"
+    },
+    {
+      "slug": "codenames-first-game",
+      "subject": "A small sky-blue agent character peeking from behind an open lilac passport with a cream blank portrait card and tiny magnifier symbol: first agent game",
+      "path": "/illustrations/achievements/codenames-first-game.webp"
+    },
+    {
+      "slug": "codenames-first-win",
+      "subject": "Two friendly sky-blue and coral star secret-agent characters with simple navy glasses shaking hands, one yellow sparkle: first team win",
+      "path": "/illustrations/achievements/codenames-first-win.webp"
+    },
+    {
+      "slug": "codenames-veteran",
+      "subject": "A sky-blue shield-shaped agent medal with a cream magnifying glass symbol, butter-yellow laurel leaves and a lilac ribbon: veteran agent",
+      "path": "/illustrations/achievements/codenames-veteran.webp"
+    },
+    {
+      "slug": "codenames-operations",
+      "subject": "A cream mini mission board with three coral and sky-blue cards connected by a mint curved thread and a tiny yellow star pin: many completed spy operations",
+      "path": "/illustrations/achievements/codenames-operations.webp"
+    },
+    {
+      "slug": "codenames-hints",
+      "subject": "A sky-blue radio handset held by a friendly lilac captain blob, cream speech bubble with one yellow star symbol: giving captain clues",
+      "path": "/illustrations/achievements/codenames-hints.webp"
+    },
+    {
+      "slug": "codenames-words",
+      "subject": "A large sky-blue magnifying glass revealing a coral star on one cream word card beside two lilac and butter cards: finding words as an agent",
+      "path": "/illustrations/achievements/codenames-words.webp"
+    },
+    {
+      "slug": "social-party-soul",
+      "subject": "Three joyful coral star, mint blob and lilac blob friends hugging beneath two butter-yellow confetti sparks: meeting many friends",
+      "path": "/illustrations/achievements/social-party-soul.webp"
+    },
+    {
+      "slug": "loyalty-streak-7",
+      "subject": "A mint tear-off calendar with seven simple coral dots and a happy navy face, small yellow flame: steady seven-day playing streak",
+      "path": "/illustrations/achievements/loyalty-streak-7.webp"
+    },
+    {
+      "slug": "loyalty-streak-30",
+      "subject": "A lilac tear-off calendar with a butter-yellow medal ribbon and one large coral flame: long loyal thirty-day playing streak",
+      "path": "/illustrations/achievements/loyalty-streak-30.webp"
+    },
+    {
+      "slug": "loyalty-vip",
+      "subject": "A tactile pastel-lilac admission ticket with a butter-yellow star medallion and tiny cream sparkle: VIP membership, no letters",
+      "path": "/illustrations/achievements/loyalty-vip.webp"
+    },
+    {
+      "slug": "loyalty-pro",
+      "subject": "A tactile mint admission ticket with a large faceted sky-blue diamond and butter-yellow corner highlights: PRO membership, no letters",
+      "path": "/illustrations/achievements/loyalty-pro.webp"
+    },
+    {
+      "slug": "secret-night-owl",
+      "subject": "A cute rounded navy-and-lilac owl with enormous cream eyes perched on a mint crescent moon, one small yellow star: secret night owl",
+      "path": "/illustrations/achievements/secret-night-owl.webp"
+    },
+    {
+      "slug": "secret-all-games",
+      "subject": "Four small playful board-game pieces forming one compact collection: coral star card, yellow speech bubble pawn, lilac magnifying glass tile and sky-blue heart die: playing all four party games",
+      "path": "/illustrations/achievements/secret-all-games.webp"
+    }
+  ]
+}

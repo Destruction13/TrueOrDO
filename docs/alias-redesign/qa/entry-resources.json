@@ -1,0 +1,102 @@
+{
+  "page": "/alias",
+  "mode": "night, full load, normal motion",
+  "encodedBytes": {
+    "CSS": 507420,
+    "JavaScript": 743152,
+    "fonts": 115864,
+    "other": 489,
+    "SVG": 1584,
+    "illustrations": 293698
+  },
+  "resources": [
+    {
+      "path": "/fonts/site/site-fonts-cc490eb595607d10.css",
+      "bytes": 14716
+    },
+    {
+      "path": "/assets/index-fmaydMzF.css",
+      "bytes": 227047
+    },
+    {
+      "path": "/assets/index-lHTswHfr.js",
+      "bytes": 653136
+    },
+    {
+      "path": "/fonts/site/0640890476fc1198ab4d.woff2",
+      "bytes": 22288
+    },
+    {
+      "path": "/assets/AliasPage-f1hWIgfS.js",
+      "bytes": 63319
+    },
+    {
+      "path": "/assets/EmailVerifyBanner-CgbQyZUs.js",
+      "bytes": 24461
+    },
+    {
+      "path": "/assets/EmailVerifyBanner-CM7JEbGe.css",
+      "bytes": 111703
+    },
+    {
+      "path": "/assets/ClickablePlayerWrapper-BkZEadNk.js",
+      "bytes": 2236
+    },
+    {
+      "path": "/assets/ClickablePlayerWrapper-CU6EMKq-.css",
+      "bytes": 28333
+    },
+    {
+      "path": "/assets/AliasPage-T19raObV.css",
+      "bytes": 125621
+    },
+    {
+      "path": "/favicon.ico",
+      "bytes": 489
+    },
+    {
+      "path": "/alias-d10/d10BrandSlash.svg",
+      "bytes": 334
+    },
+    {
+      "path": "/alias-d10/d10IconISliders.svg",
+      "bytes": 381
+    },
+    {
+      "path": "/alias-art/easy.webp",
+      "bytes": 118712
+    },
+    {
+      "path": "/alias-d10/d10IconIMoon.svg",
+      "bytes": 869
+    },
+    {
+      "path": "/alias-art/normal.webp",
+      "bytes": 86308
+    },
+    {
+      "path": "/alias-art/hard.webp",
+      "bytes": 88678
+    },
+    {
+      "path": "/fonts/alias/manrope-latin.woff2",
+      "bytes": 24532
+    },
+    {
+      "path": "/fonts/site/571f3457dab507b6f2ce.woff2",
+      "bytes": 21472
+    },
+    {
+      "path": "/fonts/site/95c3d8d1db01b5ecd85b.woff2",
+      "bytes": 11748
+    },
+    {
+      "path": "/fonts/alias/manrope-cyrillic.woff2",
+      "bytes": 14352
+    },
+    {
+      "path": "/fonts/site/571f3457dab507b6f2ce.woff2",
+      "bytes": 21472
+    }
+  ]
+}

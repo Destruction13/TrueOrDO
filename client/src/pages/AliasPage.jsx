@@ -1,468 +1,649 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useLocation, useParams } from "react-router-dom";
 import { io } from "socket.io-client";
-import { motion, AnimatePresence } from "framer-motion";
-import AliasShaderBackground from "../components/alias/AliasShaderBackground";
 import { useAuth, getOrCreateGlobalVisitorId } from "../context/AuthContext";
-import { useSettings, GAME_IDS } from "../context/SettingsContext";
-import Button from "../components/ui/Button";
+import { GAME_IDS, useSettings } from "../context/SettingsContext";
 import AliasJoinScreen from "../components/alias/AliasJoinScreen";
+import AliasRoomTools from "../components/alias/d10/AliasRoomTools";
+import AliasD10Header from "../components/alias/d10/AliasD10Header";
+import { useAliasMotionPreference } from "../components/alias/useAliasMotionPreference";
 import AliasRoomScreen from "../components/alias/AliasRoomScreen";
+import AliasTraining from "../components/alias/AliasTraining";
+import AliasIcon from "../components/alias/AliasIcon";
 import EmailVerifyBanner from "../components/auth/EmailVerifyBanner";
+import { useGameMenuTheme } from "../components/mascots/GameMenuArtwork";
+import "../components/alias/AliasTheme.css";
+import "../components/alias/AliasMiniProfile.css";
 import "./AliasPage.css";
+import "../components/alias/AliasNightTypography.css";
+import "../components/alias/v11/AliasV11.css";
 
-const socket = io(import.meta.env.VITE_SERVER_URL || "/", { autoConnect: false });
-
+const socket = io(import.meta.env.VITE_SERVER_URL || "/", {
+  autoConnect: false,
+});
 const SESSION_KEYS = {
   PLAYER_ID: "alias:playerId",
   ROOM_CODE: "alias:roomCode",
   PLAYER_NAME: "alias:playerName",
-  VISITOR_ID: "alias:visitorId"
+  REJOIN_TOKEN: "alias:rejoinToken",
 };
-
-function getOrCreateVisitorId() {
-  // Используем глобальный visitorId (с префиксом u_) для всех пользователей
-  // Это позволяет привязывать статистику к аккаунту
-  return getOrCreateGlobalVisitorId();
+function newActionId() {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, "0")).join("");
 }
-
-function saveSession(playerId, roomCode, playerName) {
+function ticketKey(code) {
+  return `alias:roomTicket:${code}`;
+}
+function loadSession(code) {
   try {
+    const lastCode = localStorage.getItem(SESSION_KEYS.ROOM_CODE);
+    const roomCode = code || lastCode;
+    if (!roomCode) return null;
+    const raw = localStorage.getItem(ticketKey(roomCode));
+    if (raw) {
+      try {
+        const ticket = JSON.parse(raw);
+        if (ticket?.roomCode === roomCode && ticket.playerId) return ticket;
+      } catch { /* Fall back to the previous storage format. */ }
+    }
+    if (roomCode !== lastCode) return null;
+    const playerId = localStorage.getItem(SESSION_KEYS.PLAYER_ID);
+    if (!playerId) return null;
+    return {
+      playerId, roomCode,
+      playerName: localStorage.getItem(SESSION_KEYS.PLAYER_NAME),
+      rejoinToken: localStorage.getItem(SESSION_KEYS.REJOIN_TOKEN),
+    };
+  } catch {
+    return null;
+  }
+}
+function saveSession(playerId, roomCode, playerName, token) {
+  try {
+    const previous = loadSession();
+    if (previous && previous.roomCode !== roomCode && !localStorage.getItem(ticketKey(previous.roomCode))) {
+      localStorage.setItem(ticketKey(previous.roomCode), JSON.stringify(previous));
+    }
+    localStorage.setItem(ticketKey(roomCode), JSON.stringify({ playerId, roomCode, playerName, rejoinToken: token }));
     localStorage.setItem(SESSION_KEYS.PLAYER_ID, playerId);
     localStorage.setItem(SESSION_KEYS.ROOM_CODE, roomCode);
+    if (token) localStorage.setItem(SESSION_KEYS.REJOIN_TOKEN, token);
+    else localStorage.removeItem(SESSION_KEYS.REJOIN_TOKEN);
     if (playerName) localStorage.setItem(SESSION_KEYS.PLAYER_NAME, playerName);
-  } catch {}
-}
-
-function loadSession() {
-  try {
-    const playerId = localStorage.getItem(SESSION_KEYS.PLAYER_ID);
-    const roomCode = localStorage.getItem(SESSION_KEYS.ROOM_CODE);
-    const playerName = localStorage.getItem(SESSION_KEYS.PLAYER_NAME);
-    if (playerId && roomCode) return { playerId, roomCode, playerName };
-  } catch {}
-  return null;
-}
-
-function clearSession() {
-  try {
-    localStorage.removeItem(SESSION_KEYS.PLAYER_ID);
-    localStorage.removeItem(SESSION_KEYS.ROOM_CODE);
-    localStorage.removeItem(SESSION_KEYS.PLAYER_NAME);
-  } catch {}
-}
-
-// Выход из других игр при входе в Alias
-function leaveOtherGames() {
-  // Выход из Truth or Dare
-  const todPlayerId = localStorage.getItem("tod:playerId");
-  if (todPlayerId) {
-    socket.emit("room:leave", { playerId: todPlayerId });
-    localStorage.removeItem("tod:playerId");
-    localStorage.removeItem("tod:roomCode");
-    localStorage.removeItem("tod:playerName");
+    else localStorage.removeItem(SESSION_KEYS.PLAYER_NAME);
+  } catch {
+    /* Storage may be disabled. */
   }
-  
-  // Выход из Codenames
-  const codenamesPlayerId = localStorage.getItem("codenames:playerId");
-  if (codenamesPlayerId) {
-    socket.emit("codenames:room:leave", { playerId: codenamesPlayerId });
-    localStorage.removeItem("codenames:playerId");
-    localStorage.removeItem("codenames:roomCode");
-    localStorage.removeItem("codenames:playerName");
+}
+function clearSession(roomCode) {
+  try {
+    localStorage.removeItem(ticketKey(roomCode));
+    if (localStorage.getItem(SESSION_KEYS.ROOM_CODE) === roomCode) {
+      Object.values(SESSION_KEYS).forEach((key) => localStorage.removeItem(key));
+    }
+  } catch {}
+}
+function readSound() {
+  try {
+    return localStorage.getItem("alias:sound") === "true";
+  } catch {
+    return false;
   }
+}
+function request(event, payload = {}) {
+  if (!socket.connected)
+    return Promise.resolve({
+      ok: false,
+      transient: true,
+      error: "Соединение потеряно. Дождитесь подключения и попробуйте ещё раз.",
+    });
+  return new Promise((resolve) =>
+    socket.timeout(8000).emit(event, payload, (error, result) =>
+      resolve(
+        error
+          ? {
+              ok: false,
+              transient: true,
+              error: "Сервер не ответил. Попробуйте ещё раз.",
+            }
+          : result || { ok: false, error: "Не удалось выполнить действие." },
+      ),
+    ),
+  );
 }
 
 export default function AliasPage() {
+  const menuTheme = useGameMenuTheme();
+  const { motionPaused, reducedMotion, toggleMotion } = useAliasMotionPreference();
+  const { isShadersDisabled, toggleShaders } = useSettings();
   const navigate = useNavigate();
   const location = useLocation();
-  const { roomCode: urlRoomCode } = useParams();
+  const { roomCode: rawCode } = useParams();
+  const urlRoomCode = rawCode?.toUpperCase();
+  const invitedTeamId = urlRoomCode ? new URLSearchParams(location.search).get("team") : null;
+  const explicitEntry = !urlRoomCode && location.state?.aliasEntry === true;
   const { user, customization } = useAuth();
-  const { isShadersDisabled } = useSettings();
-  
-  const [connected, setConnected] = useState(false);
+  const [connected, setConnected] = useState(socket.connected);
+  const [connectionFailed, setConnectionFailed] = useState(false);
   const [aliasState, setAliasState] = useState(null);
   const [meId, setMeId] = useState(null);
   const [error, setError] = useState("");
+  const [restoring, setRestoring] = useState(() => !explicitEntry && Boolean(loadSession(urlRoomCode)));
+  const [wordCard, setWordCard] = useState(null);
+  const wordRef = useRef(null);
+  const retryKeys = useRef(new Map());
+  const setWord = useCallback((card) => {
+    wordRef.current = card;
+    setWordCard(card);
+  }, []);
   const [timerRemaining, setTimerRemaining] = useState(null);
-  const [currentWord, setCurrentWord] = useState(null);
-  const [isPaused, setIsPaused] = useState(false);
-  const [isRestoring, setIsRestoring] = useState(true);
-  const [gameFinishedData, setGameFinishedData] = useState(null);
-  const [showGameFinishedModal, setShowGameFinishedModal] = useState(false);
-  const [roundHistory, setRoundHistory] = useState([]);
-  const [showHistoryAfterTurn, setShowHistoryAfterTurn] = useState(false);
-  const [reviewTimeRemaining, setReviewTimeRemaining] = useState(null);
-  const [pendingJoinCode, setPendingJoinCode] = useState(null);
+  const [isPaused, setPaused] = useState(false);
+  const [roundHistory, setHistory] = useState([]);
+  const [reviewTimeRemaining, setReviewTime] = useState(null);
+  const [finishedData, setFinishedData] = useState(null);
   const [cyberLeaderboard, setCyberLeaderboard] = useState([]);
-
-  // Установка заголовка страницы
+  const showRules = location.hash === "#training";
+  const rulesReturn = useRef(null);
+  const wasTraining = useRef(showRules);
+  const [sound, setSound] = useState(readSound);
+  const stateRef = useRef(null);
+  const routeRef = useRef(urlRoomCode);
+  const entryRef = useRef(explicitEntry);
+  const previousRoute = useRef(urlRoomCode);
+  const subscribedCode = useRef(null);
+  const navigateRef = useRef(navigate);
+  const restoreVersion = useRef(0);
+  const soundRef = useRef(sound);
+  const audioRef = useRef(null);
+  routeRef.current = urlRoomCode;
+  entryRef.current = explicitEntry;
+  navigateRef.current = navigate;
+  soundRef.current = sound;
   useEffect(() => {
-    document.title = "Alias";
+    document.title = "Alias — PartyChaos";
   }, []);
-
-  useEffect(() => {
-    socket.connect();
-    return () => socket.disconnect();
-  }, []);
-
-  // Restore session или вход по URL
-  useEffect(() => {
-    const tryRestore = async () => {
-      const session = loadSession();
-      
-      const waitForConnection = () => new Promise(resolve => {
-        if (socket.connected) resolve();
-        else socket.once("connect", resolve);
-      });
-
-      await waitForConnection();
-      
-      // Выходим из других игр при входе в Alias
-      leaveOtherGames();
-
-      // Если в URL есть код комнаты, отличный от сохранённой сессии — 
-      // сначала выходим из старой комнаты, затем присоединяемся к новой
-      if (urlRoomCode && session && session.roomCode !== urlRoomCode) {
-        // Отправляем серверу команду выхода из старой комнаты
-        socket.emit("alias:room:leave", { playerId: session.playerId }, () => {
-          clearSession(); // Очищаем старую сессию
-          handleUrlJoin(); // Присоединяемся к комнате из URL
-        });
+  const playTone = useCallback((end = false) => {
+    if (!soundRef.current) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      const context = audioRef.current || (audioRef.current = new Audio());
+      if (context.state !== "running") {
+        context.resume();
         return;
       }
-
-      // Если есть сохранённая сессия — пробуем восстановить
-      if (session) {
-        socket.emit("alias:room:rejoin", {
-          playerId: session.playerId,
-          roomCode: session.roomCode
-        }, (res) => {
-          if (res?.ok) {
-            setAliasState(res.state);
-            setMeId(res.playerId);
-            saveSession(res.playerId, res.state.room.code, session.playerName);
-            // Обновляем URL если он не соответствует комнате
-            if (!urlRoomCode) {
-              navigate(`/alias/${res.state.room.code}`, { replace: true });
-            }
-            setIsRestoring(false);
-          } else {
-            clearSession();
-            // После неудачного восстановления — проверяем URL
-            handleUrlJoin();
-          }
-        });
-      } else {
-        // Нет сессии — проверяем URL
-        handleUrlJoin();
-      }
-    };
-
-    const handleUrlJoin = () => {
-      // Если есть код в URL — запоминаем для автовхода
-      if (urlRoomCode) {
-        // Если пользователь авторизован — сразу входим
-        if (user?.nickname) {
-          joinRoomDirect(urlRoomCode, user.nickname, user.avatarUrl, customization?.frameAll);
-        } else {
-          // Иначе запоминаем код — JoinScreen покажет форму для ввода ника
-          setPendingJoinCode(urlRoomCode);
-          setIsRestoring(false);
-        }
-      } else {
-        setIsRestoring(false);
-      }
-    };
-
-    const joinRoomDirect = (code, name, avatarUrl, frameSlug) => {
-      const visitorId = getOrCreateVisitorId();
-      socket.emit("alias:room:join", { 
-        code, 
-        name, 
-        visitorId,
-        avatarUrl,
-        frameSlug 
-      }, (res) => {
-        if (res?.ok) {
-          setAliasState(res.state);
-          setMeId(res.playerId);
-          saveSession(res.playerId, res.state.room.code, name);
-          setError("");
-        } else {
-          setError(res?.error || "Не удалось войти в комнату");
-        }
-        setIsRestoring(false);
-      });
-    };
-
-    tryRestore();
-  }, [urlRoomCode, user, navigate]);
-
-  // Socket events
+      const osc = context.createOscillator(),
+        gain = context.createGain();
+      osc.connect(gain);
+      gain.connect(context.destination);
+      osc.frequency.setValueAtTime(end ? 440 : 660, context.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(
+        end ? 220 : 880,
+        context.currentTime + 0.13,
+      );
+      gain.gain.setValueAtTime(0.06, context.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, context.currentTime + 0.2);
+      osc.start();
+      osc.stop(context.currentTime + 0.21);
+    } catch {
+      /* Audio is optional. */
+    }
+  }, []);
+  const applyState = useCallback((state) => {
+    if (!state?.room) return;
+    const previous = stateRef.current;
+    stateRef.current = state;
+    setAliasState(state);
+    setPaused(Boolean(state.room.isPaused));
+    if (state.room.timerRemaining != null)
+      setTimerRemaining(state.room.timerRemaining);
+    if (state.room.status !== "playing") {
+      setWord(null);
+      setTimerRemaining(null);
+    }
+    if (state.room.status === "reviewing") {
+      setHistory(state.roundHistory || []);
+      setReviewTime(state.room.reviewTimeRemaining);
+    }
+    if (state.room.status === "playing" && previous?.room.status !== "playing")
+      setHistory([]);
+    if (state.room.status === "lobby" && previous?.room.status !== "lobby") {
+      setHistory([]);
+      setReviewTime(null);
+    }
+  }, []);
+  const myTeamId = aliasState?.players.find(player => player.id === meId)?.teamId;
+  const closeTeamInvitation = useCallback(() => {
+    if (!invitedTeamId) return;
+    const params = new URLSearchParams(location.search);
+    params.delete("team");
+    navigate({ pathname: location.pathname, search: params.toString() }, { replace: true });
+  }, [invitedTeamId, location.pathname, location.search, navigate]);
+  useEffect(() => {
+    if (invitedTeamId && aliasState?.room.code === urlRoomCode && myTeamId === invitedTeamId) {
+      closeTeamInvitation();
+    }
+  }, [invitedTeamId, myTeamId, aliasState?.room.code, urlRoomCode, closeTeamInvitation]);
+  const resetRoomView = useCallback(() => {
+    subscribedCode.current = null;
+    stateRef.current = null;
+    retryKeys.current.clear();
+    setAliasState(null);
+    setMeId(null);
+    setWord(null);
+    setHistory([]);
+    setFinishedData(null);
+    setCyberLeaderboard([]);
+    setPaused(false);
+    setTimerRemaining(null);
+    setReviewTime(null);
+    setError("");
+  }, [setWord]);
+  const restore = useCallback(async () => {
+    const version = ++restoreVersion.current;
+    const session = entryRef.current ? null : loadSession(routeRef.current);
+    if (!session) {
+      setRestoring(false);
+      return;
+    }
+    subscribedCode.current = session.roomCode;
+    const result = await request("alias:room:rejoin", {
+      playerId: session.playerId,
+      roomCode: session.roomCode,
+      rejoinToken: session.rejoinToken,
+      visitorId: getOrCreateGlobalVisitorId(),
+    });
+    if (version !== restoreVersion.current) return;
+    if (result.ok) {
+      applyState(result.state);
+      setMeId(result.playerId);
+      setError("");
+      saveSession(result.playerId, result.state.room.code, session.playerName, result.rejoinToken || session.rejoinToken);
+      if (!routeRef.current)
+        navigateRef.current(`/alias/${result.state.room.code}`, { replace: true });
+    } else if (!result.transient && socket.connected) {
+      resetRoomView();
+      setError(
+        result.error || "Не удалось восстановить участие. Проверьте приглашение и попробуйте ещё раз.",
+      );
+    } else setError(result.error);
+    setRestoring(false);
+  }, [applyState, resetRoomView]);
   useEffect(() => {
     const onConnect = () => {
       setConnected(true);
-      // При переподключении отправляем rejoin чтобы восстановить статус online
-      const session = getSession();
-      if (session && meId) {
-        socket.emit("alias:room:rejoin", {
-          playerId: session.playerId,
-          roomCode: session.roomCode
-        }, (res) => {
-          if (res?.ok) {
-            setAliasState(res.state);
-          }
-        });
-      }
+      setConnectionFailed(false);
+      restore();
     };
-    const onDisconnect = () => setConnected(false);
-    
-    const onStateSync = (state) => setAliasState(state);
-    const onTimerTick = ({ remaining }) => setTimerRemaining(remaining);
-    const onWordCurrent = ({ word }) => setCurrentWord(word);
-    const onPaused = ({ isPaused: p }) => setIsPaused(p);
-    const onTurnEnded = (data) => {
-      setCurrentWord(null);
-      setTimerRemaining(null);
-      // Сохраняем историю раунда для возможности редактирования после окончания хода
-      if (data?.roundHistory && data.roundHistory.length > 0) {
-        setRoundHistory(data.roundHistory);
-        // Автоматически показываем панель отчёта после окончания хода
-        setShowHistoryAfterTurn(true);
-      }
+    const onDisconnect = () => {
+      ++restoreVersion.current;
+      setConnected(false);
     };
-    const onGameFinished = (data) => {
-      // Игра завершилась: сохраняем данные результатов и открываем модалку.
-      setGameFinishedData(data);
-      setShowGameFinishedModal(true);
-
-      // Очищаем состояние отчёта/хода, чтобы не оставались "Закрыть отчёт", готовность и т.п.
-      setShowHistoryAfterTurn(false);
-      setRoundHistory([]);
-      setReviewTimeRemaining(null);
-      setCurrentWord(null);
+    const onConnectError = () => {
+      setConnected(false);
+      setConnectionFailed(true);
+      setRestoring(false);
+    };
+    const onWord = (card) => setWord(card);
+    const onTimer = ({ remaining }) => setTimerRemaining(remaining);
+    const onPause = ({ isPaused: paused }) => setPaused(paused);
+    const onHistory = ({ history }) => setHistory(history || []);
+    const onReview = ({ remaining }) => setReviewTime(remaining);
+    const onStart = () => {
+      setHistory([]);
+      setWord(null);
+      setPaused(false);
+    };
+    const onEnd = (data) => {
+      setWord(null);
       setTimerRemaining(null);
-      setIsPaused(false);
+      setHistory(data?.roundHistory || []);
+      playTone(true);
+    };
+    const onFinished = (data) => {
+      setFinishedData(data);
+      setWord(null);
+      setHistory([]);
+      playTone(true);
     };
     const onReset = () => {
-      setGameFinishedData(null);
-      setShowGameFinishedModal(false);
-      setCurrentWord(null);
+      setFinishedData(null);
+      setHistory([]);
+      setReviewTime(null);
+      setWord(null);
       setTimerRemaining(null);
-      setIsPaused(false);
-      setRoundHistory([]);
-      setShowHistoryAfterTurn(false);
+      setPaused(false);
     };
-    const onHistoryUpdated = ({ history }) => setRoundHistory(history);
-    const onReviewTick = ({ remaining }) => setReviewTimeRemaining(remaining);
-    const onReportConfirmed = () => {
-      setShowHistoryAfterTurn(false);
-      setRoundHistory([]);
-      setReviewTimeRemaining(null);
+    const onConfirmed = () => {
+      setReviewTime(null);
     };
-    const onCyberLeaderboard = ({ leaderboard }) => {
-      // Обновляем лидерборд при получении обновлений от сервера
-      setCyberLeaderboard(leaderboard);
+    const onCyber = ({ leaderboard }) => setCyberLeaderboard(leaderboard || []);
+    const handlers = {
+      connect: onConnect,
+      disconnect: onDisconnect,
+      connect_error: onConnectError,
+      "alias:state:sync": (state) => {
+        // The room acknowledges entry separately, after broadcasting a state snapshot.
+        if (stateRef.current?.room.code === state?.room?.code) applyState(state);
+      },
+      "alias:word:current": onWord,
+      "alias:timer:tick": onTimer,
+      "alias:paused": onPause,
+      "alias:history:updated": onHistory,
+      "alias:review:tick": onReview,
+      "alias:turn:started": onStart,
+      "alias:turn:ended": onEnd,
+      "alias:game:finished": onFinished,
+      "alias:reset": onReset,
+      "alias:report:confirmed": onConfirmed,
+      "alias:cyber:leaderboard": onCyber,
     };
-
-    socket.on("connect", onConnect);
-    socket.on("disconnect", onDisconnect);
-    socket.on("alias:cyber:leaderboard", onCyberLeaderboard);
-    socket.on("alias:state:sync", onStateSync);
-    socket.on("alias:timer:tick", onTimerTick);
-    socket.on("alias:word:current", onWordCurrent);
-    socket.on("alias:paused", onPaused);
-    socket.on("alias:turn:ended", onTurnEnded);
-    socket.on("alias:game:finished", onGameFinished);
-    socket.on("alias:reset", onReset);
-    socket.on("alias:history:updated", onHistoryUpdated);
-    socket.on("alias:review:tick", onReviewTick);
-    socket.on("alias:report:confirmed", onReportConfirmed);
-
+    const listeners = Object.entries(handlers).map(([event, handler]) => {
+      const listener = event.startsWith("alias:") ? (data) => {
+        if (subscribedCode.current) handler(data);
+      } : handler;
+      socket.on(event, listener);
+      return [event, listener];
+    });
+    if (socket.connected) onConnect();
+    else socket.connect();
+    const connectionTimeout = setTimeout(() => {
+      if (!socket.connected) setRestoring(false);
+    }, 5000);
     return () => {
-      socket.off("connect", onConnect);
-      socket.off("disconnect", onDisconnect);
-      socket.off("alias:cyber:leaderboard", onCyberLeaderboard);
-      socket.off("alias:state:sync", onStateSync);
-      socket.off("alias:timer:tick", onTimerTick);
-      socket.off("alias:word:current", onWordCurrent);
-      socket.off("alias:paused", onPaused);
-      socket.off("alias:turn:ended", onTurnEnded);
-      socket.off("alias:game:finished", onGameFinished);
-      socket.off("alias:reset", onReset);
-      socket.off("alias:history:updated", onHistoryUpdated);
-      socket.off("alias:review:tick", onReviewTick);
-      socket.off("alias:report:confirmed", onReportConfirmed);
+      ++restoreVersion.current;
+      clearTimeout(connectionTimeout);
+      listeners.forEach(([event, handler]) =>
+        socket.off(event, handler),
+      );
+      socket.disconnect();
     };
-  }, [meId]);
-
-  // Синхронизация профиля с игрой при изменении user или customization
+  }, [applyState, playTone, restore]);
+  useLayoutEffect(() => {
+    if (previousRoute.current === urlRoomCode) return;
+    previousRoute.current = urlRoomCode;
+    if (urlRoomCode && stateRef.current?.room.code === urlRoomCode) return;
+    if (explicitEntry && !subscribedCode.current) return;
+    const ticket = explicitEntry ? null : loadSession(urlRoomCode);
+    if (!urlRoomCode && ticket && stateRef.current?.room.code === ticket.roomCode) {
+      navigateRef.current(`/alias/${ticket.roomCode}`, { replace: true });
+      return;
+    }
+    ++restoreVersion.current;
+    resetRoomView();
+    setRestoring(Boolean(ticket));
+    // Detach this socket temporarily. Its old membership remains available via its ticket.
+    socket.disconnect();
+    socket.connect();
+  }, [urlRoomCode, explicitEntry, resetRoomView]);
   useEffect(() => {
-    if (!aliasState || !meId || !user) return;
-    
-    // Находим текущего игрока в состоянии
-    const currentPlayer = aliasState.players?.find(p => p.id === meId);
-    if (!currentPlayer) return;
-    
-    // Формируем nicknameStyle из customization
-    const nicknameStyle = customization ? {
-      colorType: customization.nicknameColorType,
-      customColor: customization.nicknameCustomColor,
-      gradient: customization.nicknameGradient,
-      glow: customization.nicknameGlow
-    } : null;
-    
-    // Проверяем, отличаются ли данные профиля от данных в игре
-    const needsUpdate = 
-      currentPlayer.name !== user.nickname ||
-      currentPlayer.avatarUrl !== user.avatarUrl ||
-      JSON.stringify(currentPlayer.nicknameStyle) !== JSON.stringify(nicknameStyle);
-    
-    if (needsUpdate) {
+    if (!aliasState || !meId || !user?.nickname) return;
+    const player = aliasState.players.find((p) => p.id === meId);
+    const nicknameStyle = customization
+      ? {
+          colorType: customization.nicknameColorType,
+          customColor: customization.nicknameCustomColor,
+          gradient: customization.nicknameGradient,
+          glow: customization.nicknameGlow,
+        }
+      : null;
+    if (
+      player &&
+      (player.name !== user.nickname ||
+        player.avatarUrl !== user.avatarUrl ||
+        JSON.stringify(player.nicknameStyle) !== JSON.stringify(nicknameStyle))
+    )
       socket.emit("alias:player:update_profile", {
         nickname: user.nickname,
         avatarUrl: user.avatarUrl,
-        nicknameStyle
+        nicknameStyle,
       });
+  }, [aliasState, meId, user?.nickname, user?.avatarUrl, customization]);
+  const actions = useMemo(() => {
+    const run = async (event, payload, { guardPhase = true } = {}) => {
+      const version = restoreVersion.current;
+      const phase = guardPhase ? stateRef.current?.room.phaseKey : null;
+      const body = phase ? { ...payload, expectedPhase: phase } : { ...payload };
+      const signature = JSON.stringify(body);
+      const previous = retryKeys.current.get(event);
+      const actionId = previous?.signature === signature ? previous.actionId : newActionId();
+      retryKeys.current.set(event, { signature, actionId });
+      const result = await request(event, { ...body, actionId });
+      if (version !== restoreVersion.current) return { ok: false, transient: true };
+      if (!result.transient && retryKeys.current.get(event)?.actionId === actionId) retryKeys.current.delete(event);
+      if (!result.ok && result.state) applyState(result.state);
+      setError(
+        result.ok ? "" : result.error || "Не удалось выполнить действие.",
+      );
+      return result;
+    };
+    const enter = async (event, name, code, avatarUrl, frameSlug, difficulty, teamId) => {
+      const version = ++restoreVersion.current;
+      subscribedCode.current = code || null;
+      const result = await run(event, {
+        name,
+        code,
+        avatarUrl,
+        frameSlug,
+        difficulty,
+        rejoinToken: code ? loadSession(code)?.rejoinToken : undefined,
+        visitorId: getOrCreateGlobalVisitorId(),
+      }, { guardPhase: false });
+      if (version !== restoreVersion.current) return { ok: false, transient: true };
+      if (result.ok) {
+        const { room, players, teams } = result.state;
+        subscribedCode.current = room.code;
+        saveSession(result.playerId, room.code, name, result.rejoinToken);
+        const newcomer = players.find(member => member.id === result.playerId);
+        let confirmedState = result.state;
+        if (teamId && newcomer && !newcomer.teamId && room.status === "lobby" && teams.some(team => team.id === teamId)) {
+          // Keep the entry form until the server confirms the team, including any sync received before its acknowledgement.
+          stateRef.current = result.state;
+          await run("alias:teams:join", { teamId });
+          if (version !== restoreVersion.current) return { ok: false, transient: true };
+          confirmedState = stateRef.current;
+        }
+        applyState(confirmedState);
+        setMeId(result.playerId);
+        setFinishedData(null);
+        setRestoring(false);
+        if (!teamId) navigate(`/alias/${room.code}`, { replace: true });
+      } else subscribedCode.current = null;
+      return result;
+    };
+    const answer = async (event) => {
+      const card = wordRef.current;
+      if (!card?.word || !card.wordKey) return { ok: false, error: "Дождитесь следующего слова." };
+      const result = await run(event, { expectedWord: card.wordKey });
+      // The private word event may arrive before its action acknowledgement.
+      if (result.ok && wordRef.current === card) setWord(null);
+      return result;
+    };
+    const chooseTeam = async (event, payload) => {
+      const result = await run(event, payload);
+      if (result.ok) closeTeamInvitation();
+      return result;
+    };
+    return {
+      createRoom: (name, avatar, frame, difficulty) =>
+        enter("alias:room:create", name, undefined, avatar, frame, difficulty),
+      joinRoom: (name, code, avatar, frame, teamId) =>
+        enter("alias:room:join", name, code, avatar, frame, undefined, teamId),
+      leaveRoom: async () => {
+        const leavingCode = stateRef.current?.room.code;
+        const result = await run("alias:room:leave", {});
+        if (!result.ok) return result;
+        ++restoreVersion.current;
+        clearSession(leavingCode);
+        resetRoomView();
+        navigate("/alias", { replace: true, state: { aliasEntry: true } });
+        return result;
+      },
+      createTeam: (name) => chooseTeam("alias:teams:create", { name }),
+      joinTeam: (teamId) => chooseTeam("alias:teams:join", { teamId }),
+      leaveTeam: () => run("alias:teams:leave", {}),
+      renameTeam: (teamId, name) => run("alias:teams:rename", { teamId, name }),
+      shuffleTeams: () => run("alias:teams:shuffle", {}),
+      setReady: (isReady) => run("alias:ready:set", { isReady }),
+      updateSettings: (settings) => run("alias:settings:update", settings),
+      startTurn: () => run("alias:turn:start", {}),
+      nextWord: async () => {
+        const result = await answer("alias:turn:next");
+        if (result.ok) playTone();
+        return result;
+      },
+      skipWord: () => answer("alias:turn:skip"),
+      skipTurn: () => run("alias:turn:skipTurn", {}),
+      togglePause: () => run("alias:pause", {}),
+      resetRoom: () => run("alias:reset", {}),
+      updateHistory: (index, correct) =>
+        run("alias:history:update", { index, correct }),
+      confirmReport: () => run("alias:report:confirm", {}),
+      updateCyberScore: (score) => run("alias:cyber:score", { score }),
+      navigateToGames: () => navigate("/games"),
+    };
+  }, [applyState, navigate, playTone, resetRoomView, closeTeamInvitation]);
+  const reconnect = useCallback(() => {
+    setConnectionFailed(false);
+    socket.disconnect();
+    socket.connect();
+  }, []);
+  const toggleSound = () => {
+    const value = !sound;
+    setSound(value);
+    soundRef.current = value;
+    try {
+      localStorage.setItem("alias:sound", String(value));
+    } catch {}
+    if (value) {
+      try {
+        const Audio = window.AudioContext || window.webkitAudioContext;
+        if (Audio) {
+          audioRef.current ||= new Audio();
+          audioRef.current.resume();
+        }
+      } catch {}
+      playTone();
     }
-  }, [user?.nickname, user?.avatarUrl, customization, aliasState, meId]);
+  };
+  const openLogin = () =>
+    navigate("/login", { state: { backgroundLocation: location } });
 
-  const emitWithAck = (event, payload) => new Promise(resolve => socket.emit(event, payload, resolve));
+  function openRules(event) {
+    rulesReturn.current = { opener: event?.currentTarget || document.activeElement, scrollY: window.scrollY };
+    navigate({ pathname: location.pathname, search: location.search, hash: "#training" },
+      { state: { ...location.state, fromAliasRulesOpener: true }, preventScrollReset: true });
+  }
+  function closeRules() {
+    if (location.state?.fromAliasRulesOpener) navigate(-1);
+    else navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: location.state });
+  }
+  useLayoutEffect(() => {
+    if (wasTraining.current && !showRules) {
+      const saved = rulesReturn.current;
+      const opener = saved?.opener;
+      const target = opener?.isConnected && opener.getClientRects().length ? opener
+        : document.querySelector("[data-alias-rules-trigger]") || document.getElementById("alias-main");
+      target?.focus({ preventScroll: true });
+      if (saved) window.scrollTo({ top: saved.scrollY, behavior: "instant" });
+      if (target && target !== opener) target.scrollIntoView({ block: "nearest" });
+    }
+    wasTraining.current = showRules;
+  }, [showRules]);
 
-  const handleAck = (res) => {
-    if (!res?.ok) setError(res?.error || "Ошибка");
-    else setError("");
-    return res;
+  const isEntry = !restoring && (!aliasState || !meId);
+  const roomEffectsPaused = isShadersDisabled(GAME_IDS.ALIAS);
+
+  const effectsPaused = motionPaused || roomEffectsPaused;
+  const toggleEffects = () => {
+    if (motionPaused === effectsPaused) toggleMotion();
+    if (roomEffectsPaused === effectsPaused) toggleShaders(GAME_IDS.ALIAS);
   };
 
-  const actions = useMemo(() => ({
-    createRoom: async (name, avatarUrl, frameSlug) => {
-      const visitorId = getOrCreateVisitorId();
-      const res = await emitWithAck("alias:room:create", { name, visitorId, avatarUrl, frameSlug });
-      const result = handleAck(res);
-      if (result.ok) {
-        setAliasState(result.state);
-        setMeId(result.playerId);
-        saveSession(result.playerId, result.state.room.code, name);
-        // Обновляем URL с кодом комнаты
-        navigate(`/alias/${result.state.room.code}`, { replace: true });
-      }
-      return result;
-    },
-    joinRoom: async (name, code, avatarUrl, frameSlug) => {
-      const visitorId = getOrCreateVisitorId();
-      const res = await emitWithAck("alias:room:join", { name, code, visitorId, avatarUrl, frameSlug });
-      const result = handleAck(res);
-      if (result.ok) {
-        setAliasState(result.state);
-        setMeId(result.playerId);
-        saveSession(result.playerId, result.state.room.code, name);
-        // Обновляем URL с кодом комнаты
-        navigate(`/alias/${result.state.room.code}`, { replace: true });
-      }
-      return result;
-    },
-    leaveRoom: async () => {
-      socket.emit("alias:room:leave", {});
-      clearSession();
-      setAliasState(null);
-      setMeId(null);
-      setCurrentWord(null);
-      setGameFinishedData(null);
-      setShowGameFinishedModal(false);
-      setRoundHistory([]);
-      setTimerRemaining(null);
-      setIsPaused(false);
-      setPendingJoinCode(null);
-      // Убираем код из URL
-      navigate("/alias", { replace: true });
-      return { ok: true };
-    },
-    createTeam: async (name) => handleAck(await emitWithAck("alias:teams:create", { name })),
-    joinTeam: async (teamId) => handleAck(await emitWithAck("alias:teams:join", { teamId })),
-    leaveTeam: async () => handleAck(await emitWithAck("alias:teams:leave", {})),
-    renameTeam: async (teamId, name) => handleAck(await emitWithAck("alias:teams:rename", { teamId, name })),
-    shuffleTeams: async () => handleAck(await emitWithAck("alias:teams:shuffle", {})),
-    setReady: async (isReady) => handleAck(await emitWithAck("alias:ready:set", { isReady })),
+  const navigationProps = {
+    user,
+    onLogin: openLogin,
+    onRules: openRules,
+    sound,
+    onToggleSound: toggleSound,
+    menuTheme,
+    motionPaused: effectsPaused,
+    reducedMotion,
+    onToggleMotion: toggleEffects,
+  };
 
-    updateSettings: async (settings) => handleAck(await emitWithAck("alias:settings:update", settings)),
-    startTurn: async () => handleAck(await emitWithAck("alias:turn:start", {})),
-    nextWord: async () => handleAck(await emitWithAck("alias:turn:next", {})),
-    skipWord: async () => handleAck(await emitWithAck("alias:turn:skip", {})),
-    skipTurn: async () => handleAck(await emitWithAck("alias:turn:skipTurn", {})),
-    togglePause: async () => handleAck(await emitWithAck("alias:pause", {})),
-    resetRoom: async () => handleAck(await emitWithAck("alias:reset", {})),
-    getHistory: async () => {
-      const res = await emitWithAck("alias:history:get", {});
-      return res?.history || [];
-    },
-    updateHistory: async (index, correct) => handleAck(await emitWithAck("alias:history:update", { index, correct })),
-    updateCyberScore: async (score) => handleAck(await emitWithAck("alias:cyber:score", { score })),
-    confirmReport: async () => handleAck(await emitWithAck("alias:report:confirm", {})),
-    navigateToGames: () => navigate("/games")
-  }), [navigate]);
-
-  if (isRestoring) {
-    return (
-      <div className="alias-page">
-        {!isShadersDisabled(GAME_IDS.ALIAS) && <AliasShaderBackground />}
-        <div className="alias-loading">
-          <div className="alias-loading__spinner" />
-          <p>Восстановление сессии...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!aliasState) {
-    return (
-      <div className="alias-page">
-        {!isShadersDisabled(GAME_IDS.ALIAS) && <AliasShaderBackground />}
-        <EmailVerifyBanner />
+  return (
+    <>
+    <div
+      className={`alias-page alias-game alias-d10 alias-v11${aliasState ? " alias-page--in-room" : " alias-d10--entry"}`}
+      data-alias-theme="night"
+      data-entry-light={isEntry ? menuTheme.theme : undefined}
+      data-alias-effects={reducedMotion || effectsPaused ? "static" : "enabled"}
+      data-training-away={showRules || undefined}
+      hidden={showRules}
+    >
+      <a className="alias-skip" href="#alias-main">К игре</a>
+      {(isEntry || restoring) && (
+        <>
+          <AliasD10Header {...navigationProps} />
+          <EmailVerifyBanner />
+        </>
+      )}
+      {isEntry ? (
         <AliasJoinScreen
+          key={urlRoomCode}
           connected={connected}
+          connectionFailed={connectionFailed}
+          onReconnect={reconnect}
           error={error}
           onCreate={actions.createRoom}
           onJoin={actions.joinRoom}
+          onRules={navigationProps.onRules}
           user={user}
           customization={customization}
-          onProfile={() => navigate("/profile")}
-          onLogin={() => navigate("/login", { state: { backgroundLocation: location } })}
           onClearError={() => setError("")}
-          initialCode={pendingJoinCode}
-          onBackToGames={() => navigate("/games")}
+          initialCode={urlRoomCode}
+          invitedTeamId={invitedTeamId}
         />
-      </div>
-    );
-  }
-
-  return (
-    <div className="alias-page alias-page--in-room">
-      {!isShadersDisabled(GAME_IDS.ALIAS) && <AliasShaderBackground />}
-      <EmailVerifyBanner />
-      <div className="alias-shader-overlay" />
-      <AliasRoomScreen
-        connected={connected}
-        error={error}
-        meId={meId}
-        aliasState={aliasState}
-        timerRemaining={timerRemaining}
-        currentWord={currentWord}
-        isPaused={isPaused}
-        gameFinishedData={gameFinishedData}
-        showGameFinishedModal={showGameFinishedModal}
-        onCloseGameFinished={() => setShowGameFinishedModal(false)}
-        onOpenGameFinished={() => setShowGameFinishedModal(true)}
-        roundHistory={roundHistory}
-        showHistoryAfterTurn={showHistoryAfterTurn}
-        onCloseHistoryAfterTurn={() => setShowHistoryAfterTurn(false)}
-        reviewTimeRemaining={reviewTimeRemaining}
-        actions={actions}
-        cyberLeaderboard={cyberLeaderboard}
-        setCyberLeaderboard={setCyberLeaderboard}
-        socket={socket}
-      />
+      ) : restoring ? (
+        <main className="alias-loading" id="alias-main" role="status" tabIndex={-1}>
+          <AliasIcon name="cards" size={40} />
+          <h1>Возвращаемся в игру</h1>
+          <p>Восстанавливаем вашу комнату…</p>
+        </main>
+      ) : (
+        <AliasRoomScreen
+          trainingOpen={showRules}
+          connected={connected}
+          error={error}
+          meId={meId}
+          aliasState={aliasState}
+          invitedTeamId={invitedTeamId}
+          navigationProps={navigationProps}
+          timerRemaining={timerRemaining}
+          currentWord={wordCard?.word}
+          isPaused={isPaused}
+          gameFinishedData={finishedData}
+          roundHistory={roundHistory}
+          reviewTimeRemaining={reviewTimeRemaining}
+          actions={actions}
+          cyberLeaderboard={cyberLeaderboard}
+          socket={socket}
+          onReconnect={reconnect}
+        />
+      )}
+      {!aliasState && (
+        <footer className="d10-entry-footer">
+          <AliasRoomTools navigation={navigationProps} />
+        </footer>
+      )}
     </div>
+    {showRules && <div className="alias-page alias-game alias-d10 alias-v11" data-alias-theme="night"
+      data-alias-effects={reducedMotion || effectsPaused ? "static" : "enabled"}>
+      <AliasTraining settings={aliasState?.room?.settings} onClose={closeRules}
+        turnStatus={aliasState?.room?.status === "playing" && (isPaused ? "Ход на паузе" :
+          timerRemaining == null ? "В комнате идёт ход" : `До конца хода ${timerRemaining} с`)}
+        returnLabel={aliasState ? aliasState.room.status === "lobby" ? "В лобби" : "К партии" : "К входу в игру"} />
+    </div>}
+    </>
   );
 }

@@ -1,0 +1,28 @@
+.pc-membership {
+  --pc-member-ink: #725020;
+  --pc-member-fill: #fbefc4;
+  --pc-member-gem: #e8bd58;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+  min-height: 27px;
+  padding: 2px 10px 2px 5px;
+  border-radius: 8px;
+  background: var(--pc-member-fill);
+  color: var(--pc-member-ink);
+  vertical-align: middle;
+  font-family: "Party Nunito", sans-serif;
+  cursor: default;
+}
+.pc-membership--pro { --pc-member-ink: #62418b; --pc-member-fill: #e9e0f5; --pc-member-gem: #c2a6e8; }
+.pc-membership > b { font-size: 11px; font-weight: 900; letter-spacing: .055em; line-height: 1; }
+.pc-membership__emblem { width: 22px; height: 22px; flex-shrink: 0; }
+.pc-membership__material { fill: var(--pc-member-gem); stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
+.pc-membership__detail { stroke: currentColor; stroke-width: 1; opacity: .7; stroke-linecap: round; }
+.pc-membership__spark { position: absolute; width: 9px; height: 9px; right: -3px; top: -3px; color: var(--pc-member-ink); }
+.pc-membership:hover .pc-membership__spark { animation: pc-membership-spark 650ms cubic-bezier(.16,1,.3,1) both; }
+@keyframes pc-membership-spark { from { transform: scale(.7) rotate(-35deg); } to { transform: scale(1) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .pc-membership__spark { animation: none !important; } }
+@media (forced-colors: active) { .pc-membership { outline: 1px solid CanvasText; background: Canvas; color: CanvasText; } .pc-membership__material { fill: Canvas; } }

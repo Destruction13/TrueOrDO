@@ -1,8 +1,10 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from "react";
 import { io } from "socket.io-client";
 import { useAuth } from "../../context/AuthContext";
-import { NotificationProvider, useNotification } from "../../context/NotificationContext";
-import { FriendsIcon, FriendsModal, MessengerModal } from "../friends";
+import { NotificationProvider } from "../../context/NotificationContext";
+import SocialPanel from "./SocialPanel";
+import { SocialIcon } from "./SocialPrimitives";
+import { chatSnapshots, profileSnapshots } from "./socketReadCache";
 import "./SocialIntegration.css";
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -28,9 +30,10 @@ export function SocialProvider({ children }) {
   const [socket, setSocket] = useState(null);
   const [isConnected, setIsConnected] = useState(false);
   const [connectionError, setConnectionError] = useState(null);
+  const [ownPresence, setOwnPresence] = useState({});
+  useEffect(() => { profileSnapshots.clear(socket); }, [socket, user]);
 
   // UI state
-  const [isFriendsModalOpen, setIsFriendsModalOpen] = useState(false);
   const [friendsModalTab, setFriendsModalTab] = useState("friends");
   const [isMessengerModalOpen, setIsMessengerModalOpen] = useState(false);
   const [messengerInitialPartner, setMessengerInitialPartner] = useState(null);
@@ -53,6 +56,11 @@ export function SocialProvider({ children }) {
   // Initialize socket connection
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
+      setPendingRequestsCount(0);
+      setUnreadMessagesCount(0);
+      setOnlineFriendsCount(0);
+      setIsMessengerModalOpen(false);
+      setMessengerInitialPartner(null);
       if (socket) {
         socket.disconnect();
         setSocket(null);
@@ -63,13 +71,26 @@ export function SocialProvider({ children }) {
 
     const newSocket = io(import.meta.env.VITE_API_URL || window.location.origin, {
       auth: { userId: user.id },
-      transports: ["websocket", "polling"],
+      transports: ["polling", "websocket"],
       withCredentials: true,
       reconnection: true,
       reconnectionAttempts: 10,
       reconnectionDelay: 1000,
       reconnectionDelayMax: 30000,
     });
+    setOwnPresence({});
+    let friendRequestCount = 0, groupInviteCount = 0;
+    const updatePendingCount = () => setPendingRequestsCount(friendRequestCount + groupInviteCount);
+    const refreshPendingCounts = () => {
+      newSocket.emit("friends:requests:pending", {}, res => {
+        if (res?.success) { friendRequestCount = res.requests?.length || 0; updatePendingCount(); }
+      });
+      newSocket.emit("clan:invite:list", {}, res => {
+        if (res?.ok || res?.success) { groupInviteCount = res.invites?.length || 0; updatePendingCount(); }
+      });
+    };
+    newSocket.on("profile:status:updated", data => { profileSnapshots.clear(newSocket); if (String(data.userId) === String(user.id)) setOwnPresence(previous => ({ ...previous, ...data })); });
+    ["clans:kicked", "clans:member:kicked", "clans:member:left"].forEach(event => newSocket.on(event, () => chatSnapshots.clear(newSocket)));
 
     newSocket.on("connect", () => {
       setIsConnected(true);
@@ -77,16 +98,17 @@ export function SocialProvider({ children }) {
       // Presence register (сервер выставляет onlineStatus и пушит друзьям)
       newSocket.emit("friends:register", {}, (res) => {
         // ok: true/false
-        if (res?.pendingCount != null) setPendingRequestsCount(res.pendingCount || 0);
+        if (res?.presence) setOwnPresence(previous => ({ ...previous, ...res.presence }));
       });
+      refreshPendingCounts();
 
       // Initial counters
       newSocket.emit("messages:unread:count", {}, (res) => {
         if (res?.success) setUnreadMessagesCount(res.count || 0);
       });
 
-      newSocket.emit("friends:list", { filter: "online" }, (res) => {
-        if (res?.success) setOnlineFriendsCount(res.friends?.length || 0);
+      newSocket.emit("friends:list", { filter: "all" }, (res) => {
+        if (res?.success) setOnlineFriendsCount((res.friends || []).filter(friend => ["online", "in_game", "idle", "dnd"].includes(friend.onlineStatus)).length);
       });
     });
 
@@ -100,15 +122,21 @@ export function SocialProvider({ children }) {
     });
 
     // Real-time updates
-    newSocket.on("friends:request:received", () => {
-      setPendingRequestsCount((c) => c + 1);
-    });
+    newSocket.on("friends:request:received", refreshPendingCounts);
+    ["clan:invite:received", "clan:member:joined", "clans:member:left"].forEach(event => newSocket.on(event, refreshPendingCounts));
 
-    newSocket.on("friends:request:accepted", () => {
-      setPendingRequestsCount((c) => Math.max(0, c - 1));
-    });
+    const refreshFriendCounts = () => {
+      profileSnapshots.clear(newSocket);
+      refreshPendingCounts();
+      newSocket.emit("friends:list", { filter: "all" }, res => {
+        if (res?.success) setOnlineFriendsCount((res.friends || []).filter(friend => ["online", "in_game", "idle", "dnd"].includes(friend.onlineStatus)).length);
+      });
+    };
+    ["friends:request:accepted", "friends:request:rejected", "friends:request:cancelled", "friends:removed", "social:friends:removed"].forEach(event => newSocket.on(event, refreshFriendCounts));
 
     newSocket.on("messages:received", (data) => {
+      // Forwarding syncs our own sessions too; it cannot create an incoming unread.
+      if (String(data?.message?.senderId || data?.senderId) === String(user.id)) return;
       // Не увеличиваем unread для игнорируемых пользователей
       if (data?.message?.isIgnored) {
         return;
@@ -116,7 +144,7 @@ export function SocialProvider({ children }) {
       
       // Не увеличиваем unread, если прямо сейчас открыт компактный чат с этим собеседником
       const senderId = data?.senderId;
-      const isActive =
+      const isActive = !document.hidden &&
         activePartnerIdRef.current &&
         senderId &&
         String(activePartnerIdRef.current) === String(senderId);
@@ -127,11 +155,10 @@ export function SocialProvider({ children }) {
     });
 
     newSocket.on("friends:status:update", (data) => {
-      if (data.onlineStatus === "online" || data.onlineStatus === "in_game") {
-        setOnlineFriendsCount((c) => c + 1);
-      } else if (data.onlineStatus === "offline") {
-        setOnlineFriendsCount((c) => Math.max(0, c - 1));
-      }
+      profileSnapshots.clear(newSocket);
+      newSocket.emit("friends:list", { filter: "all" }, (res) => {
+        if (res?.success) setOnlineFriendsCount((res.friends || []).filter(friend => ["online", "in_game", "idle", "dnd"].includes(friend.onlineStatus)).length);
+      });
     });
 
     // === Unread sync: сервер сообщает актуальный unread после прочтения ===
@@ -160,6 +187,7 @@ export function SocialProvider({ children }) {
   }, []);
 
   const openMessenger = useCallback(() => {
+    setFriendsModalTab("friends");
     setMessengerInitialPartner(null);
     setIsMessengerModalOpen(true);
   }, []);
@@ -183,7 +211,7 @@ export function SocialProvider({ children }) {
   // Open friends modal
   const openFriendsModal = useCallback((tab = "friends") => {
     setFriendsModalTab(tab);
-    setIsFriendsModalOpen(true);
+    setIsMessengerModalOpen(true);
   }, []);
 
   // Invite to game
@@ -196,7 +224,7 @@ export function SocialProvider({ children }) {
     socket,
     isConnected,
     connectionError,
-    user,
+    user: { ...user, ...ownPresence },
 
     // Counters
     pendingRequestsCount,
@@ -217,7 +245,7 @@ export function SocialProvider({ children }) {
     isMessengerModalOpen,
 
     // UI state setters
-    setIsFriendsModalOpen,
+    setIsFriendsModalOpen: (open) => { if (open) openFriendsModal(); else closeMessenger(); },
     setPendingRequestsCount,
     setUnreadMessagesCount,
   };
@@ -228,29 +256,28 @@ export function SocialProvider({ children }) {
         socket={socket}
         isChatOpen={isMessengerModalOpen}
         activeChatPartnerId={activePartnerId}
+        onOpenChat={openChat}
       >
         {children}
 
         {/* Global social UI components */}
         {isAuthenticated && socket && (
           <>
-            <FriendsModal
-              isOpen={isFriendsModalOpen}
-              onClose={() => setIsFriendsModalOpen(false)}
-              socket={socket}
-              initialTab={friendsModalTab}
-              onOpenChat={openChat}
-            />
-
-            {/* Мессенджер (заменяет ChatContainer) */}
-            <MessengerModal
+            <SocialPanel
+              key={user.id}
+              user={{ ...user, ...ownPresence }}
+              isConnected={isConnected}
               isOpen={isMessengerModalOpen}
+              onOpen={openMessenger}
               onClose={closeMessenger}
               socket={socket}
-              currentUserId={user?.id}
+              initialTab={friendsModalTab}
               initialPartner={messengerInitialPartner}
               onActivePartnerChange={setActivePartnerId}
-              onUnreadCount={setUnreadMessagesCount}
+              onPendingCountChange={setPendingRequestsCount}
+              unreadCount={unreadMessagesCount}
+              pendingCount={pendingRequestsCount}
+              onlineCount={onlineFriendsCount}
             />
           </>
         )}
@@ -270,7 +297,8 @@ export function SocialHeaderIcons({ className = "" }) {
     pendingRequestsCount,
     unreadMessagesCount,
     onlineFriendsCount,
-    openFriendsModal
+    toggleMessenger,
+    isMessengerOpen
   } = useSocial();
   const { user } = useAuth();
 
@@ -278,14 +306,10 @@ export function SocialHeaderIcons({ className = "" }) {
 
   return (
     <div className={`social-header-icons ${className}`}>
-      <FriendsIcon
-        socket={socket}
-        pendingCount={pendingRequestsCount}
-        unreadCount={unreadMessagesCount}
-        onlineFriendsCount={onlineFriendsCount}
-        onClick={() => openFriendsModal("friends")}
-        isConnected={isConnected}
-      />
+      <button type="button" className="social-header-toggle" title="Друзья и чаты" aria-label="Друзья и чаты" aria-controls="partychaos-social" aria-expanded={isMessengerOpen} onClick={toggleMessenger}>
+        <SocialIcon name="friends" size={21}/>
+        {pendingRequestsCount + unreadMessagesCount > 0 && <span className="social-count">{pendingRequestsCount + unreadMessagesCount > 99 ? "99+" : pendingRequestsCount + unreadMessagesCount}</span>}
+      </button>
     </div>
   );
 }

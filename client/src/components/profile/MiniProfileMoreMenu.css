@@ -27,7 +27,7 @@
   text-align: left;
   border-radius: 6px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .mini-profile-more-menu__item:hover:not(:disabled) {
@@ -77,6 +77,8 @@
   background: rgba(255, 255, 255, 0.08);
   margin: 4px 8px;
 }
+.pc-profile .mini-profile-more-menu__feedback { margin: 8px 6px 4px; padding: 8px 10px; border-radius: 8px; background: #edf3ec; color: #45604c; font-size: 12px; line-height: 1.5; }
+.pc-profile .mini-profile-more-menu__feedback.pc-error { background: #faeae6; color: #963e37; }
 
 /* ============================================
    Report Modal
@@ -127,7 +129,7 @@
   border-radius: 8px;
   font-size: 16px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 140ms ease, color 140ms ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -171,7 +173,7 @@
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
   font-size: 14px;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -232,7 +234,7 @@
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .mini-profile-report-modal__btn--cancel {
@@ -260,6 +262,21 @@
 }
 
 /* Mobile */
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__header { gap: 12px; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__close { flex-shrink: 0; width: 36px; height: 36px; background: #edf3ec; color: #354a41; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__close:hover { background: #dce8df; color: #263147; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__subtitle strong { color: #263147; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__reason:hover { background: #e2ebe1; border-color: #bdcdc0; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__reason:has(input:checked) { background: #e9e0f5; border-color: #a891c3; color: #54376f; }
+.pc-profile.mini-profile-report-modal__overlay input[type="radio"] { accent-color: #7144b4; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__comment::placeholder { color: #596b64; opacity: 1; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__comment:focus-visible { outline: 2px solid #7144b4; outline-offset: 2px; border-color: #a891c3; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__btn--cancel:hover { background: #dce8df; color: #263147; }
+.pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__btn--submit:hover:enabled { background: #dfd0ef; color: #54376f; }
+@media (pointer: coarse) {
+  .pc-profile.mini-profile-report-modal__overlay .mini-profile-report-modal__close { width: 44px; height: 44px; }
+  .pc-profile.mini-profile-report-modal__overlay :is(.mini-profile-report-modal__reason, .mini-profile-report-modal__btn) { min-height: 44px; }
+}
 @media (max-width: 480px) {
   .mini-profile-more-menu {
     position: fixed;

@@ -1,0 +1,35 @@
+.alias-v11 .v11-entry-panel__art.v11-entry-metal::before,
+.alias-v11 .v11-entry-panel__art.v11-entry-metal::after {
+  filter: url("#alias-entry-metal-night");
+}
+
+.alias-v11[data-entry-light="day"] .v11-entry-panel__art.v11-entry-metal::before,
+.alias-v11[data-entry-light="day"] .v11-entry-panel__art.v11-entry-metal::after {
+  filter: url("#alias-entry-metal-day");
+}
+
+.v11-entry-metal__lamps {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.v11-entry-metal__vent { opacity: .66; }
+
+@keyframes alias-entry-vent-cycle {
+  0%, 54%, 100% { opacity: .08; }
+  8%, 19% { opacity: 1; }
+  35% { opacity: .4; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .alias-v11[data-alias-effects="enabled"] .v11-entry-metal__vent {
+    animation: alias-entry-vent-cycle 2.85s ease-in-out infinite;
+    animation-delay: calc(var(--vent) * 450ms);
+    animation-fill-mode: backwards;
+  }
+}

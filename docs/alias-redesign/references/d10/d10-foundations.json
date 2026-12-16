@@ -1,0 +1,98 @@
+{
+  "pageId": "69:1224",
+  "collections": {
+    "primitives": "VariableCollectionId:69:1189",
+    "semantic": "VariableCollectionId:69:1202"
+  },
+  "colors": {
+    "bg": {
+      "id": "VariableID:69:1203",
+      "primitiveId": "VariableID:69:1190",
+      "value": "#08090C"
+    },
+    "surface/base": {
+      "id": "VariableID:69:1204",
+      "primitiveId": "VariableID:69:1191",
+      "value": "#101114"
+    },
+    "surface/inset": {
+      "id": "VariableID:69:1205",
+      "primitiveId": "VariableID:69:1192",
+      "value": "#08090C"
+    },
+    "line/dim": {
+      "id": "VariableID:69:1206",
+      "primitiveId": "VariableID:69:1193",
+      "value": "#35373C"
+    },
+    "line/base": {
+      "id": "VariableID:69:1207",
+      "primitiveId": "VariableID:69:1194",
+      "value": "#77787B"
+    },
+    "line/highlight": {
+      "id": "VariableID:69:1208",
+      "primitiveId": "VariableID:69:1195",
+      "value": "#B0AFAC"
+    },
+    "accent/default": {
+      "id": "VariableID:69:1209",
+      "primitiveId": "VariableID:69:1196",
+      "value": "#C52843"
+    },
+    "accent/pressed": {
+      "id": "VariableID:69:1210",
+      "primitiveId": "VariableID:69:1197",
+      "value": "#A91E36"
+    },
+    "accent/highlight": {
+      "id": "VariableID:69:1211",
+      "primitiveId": "VariableID:69:1198",
+      "value": "#D63850"
+    },
+    "text/primary": {
+      "id": "VariableID:69:1212",
+      "primitiveId": "VariableID:69:1199",
+      "value": "#E9E4DD"
+    },
+    "text/secondary": {
+      "id": "VariableID:69:1213",
+      "primitiveId": "VariableID:69:1200",
+      "value": "#B0AFAC"
+    },
+    "text/on-accent": {
+      "id": "VariableID:69:1214",
+      "primitiveId": "VariableID:69:1201",
+      "value": "#F2EAE3"
+    },
+    "surface/raised": {
+      "id": "VariableID:73:1291",
+      "primitiveId": "VariableID:73:1289",
+      "value": "#141519"
+    },
+    "accent/subtle": {
+      "id": "VariableID:73:1292",
+      "primitiveId": "VariableID:73:1290",
+      "value": "#180B10"
+    }
+  },
+  "styles": {
+    "Word": "S:af1f514917e9340c3fbecd5b9de1492d83d5a913,",
+    "Action": "S:bcd2fe1cbb9b0975ccbf7164ae6f65bbfaddf977,",
+    "Instruction": "S:0320d89d741b8693c1791fb22c15c61aa25c172c,",
+    "Rule": "S:bb69b00eac8e041bba4b5c8ab5c469ac22d56db1,",
+    "Timer": "S:bcd602248f54fdec1bb3273af5fd6b69bea425c6,",
+    "Label": "S:38eb5c12f1324586a8dd4c1124f5a0545bb6e36c,",
+    "Title": "S:680e49f923a211b689c54a9e5f9489288c2b5066,",
+    "Body": "S:b712410f691e23f71fc375fd166c0535ffc9bad9,",
+    "Caption": "S:fc68f47ef6a2d497bc53c752c232b2439178bde0,",
+    "Identity": "S:3cf541679054446a4a16f5b571055740e8e8ddb8,",
+    "Code": "S:b18d0aac860bc35186fbe1dca5f226adc5d9cfe7,",
+    "Phase": "S:b069a0f94259e676f879533ba6b298521eb4d4e6,",
+    "Team": "S:b3bfa85e3a9177a82e18b0738e3aca23b81184d6,",
+    "ActiveTeam": "S:9676d0b82331e3f6caa4b845b28b8f7af4297543,",
+    "Score": "S:82a9358849d0c4f8b72758bcca7904650ab379e9,",
+    "Brand": "S:36b58a9908b9787fadf95cbef46940ea9687d9f0,",
+    "SectionTitle": "S:9a48bb5df9b321dbd16996e41f56f0b116ae41cd,"
+  }
+}

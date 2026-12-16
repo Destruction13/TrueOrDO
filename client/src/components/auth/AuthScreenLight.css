@@ -1,0 +1,79 @@
+.auth-screen--light {
+  --text: #263147;
+  --muted: #4a625c;
+  --accent: #7144b4;
+  color: #263147;
+  color-scheme: light;
+  font: 400 15px/1.5 "Party Nunito", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.auth-screen--light ::selection { background: #e2c5ff; color: #263147; }
+.auth-screen--light :where(a, button, input):focus-visible { outline: 3px solid #7144b4; outline-offset: 3px; }
+.auth-screen--light .auth-card {
+  max-width: 460px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  background: #fffefa;
+  box-shadow: 0 20px 60px rgb(38 49 71 / 16%);
+  backdrop-filter: none;
+  animation: none;
+}
+.auth-brand { display: flex; align-items: center; justify-content: center; gap: 9px; padding: 28px 58px 22px; font: 400 18px/1.3 "Party Dela", sans-serif; letter-spacing: -.025em; }
+.auth-brand img { display: block; flex-shrink: 0; }
+.auth-screen--light .auth-close-btn { top: 12px; right: 12px; width: 44px; height: 44px; border-radius: 12px; background: transparent; color: #53605c; transition: background-color 160ms ease; }
+.auth-screen--light .auth-close-btn:hover { transform: none; background: #edf4f0; color: #263147; }
+.auth-screen--light .auth-close-btn:active { transform: none; }
+.auth-screen--light .auth-tabs { gap: 4px; margin: 0 28px; padding: 4px; border: 0; border-radius: 14px; background: #edf4f0; }
+.auth-screen--light .auth-tab { min-height: 44px; padding: 10px 12px; border-radius: 10px; color: #4a625c; font: 800 14px/1.4 "Party Nunito", sans-serif; text-transform: none; letter-spacing: normal; transition: background-color 160ms ease, color 160ms ease; }
+.auth-screen--light .auth-tab::after { display: none; }
+.auth-screen--light .auth-tab:hover { background: #e0ece4; }
+.auth-screen--light .auth-tab.active { background: #fffefa; color: #263147; }
+.auth-screen--light .auth-form { padding: 24px 28px 20px; }
+.auth-screen--light .auth-form h2 { margin: 0 0 22px; color: #263147; font: 400 23px/1.35 "Party Dela", sans-serif; letter-spacing: -.02em; text-wrap: balance; }
+.auth-screen--light .auth-form h2:focus { outline: none; }
+.auth-screen--light .auth-oauth { margin: 0 0 22px; }
+.auth-screen--light .auth-oauth__buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.auth-screen--light .oauth-btn { min-width: 0; min-height: 48px; gap: 9px; padding: 12px; border: 1px solid #d5e4df; border-radius: 12px; background: #fffefa; color: #263147; font: 800 14px/1.4 "Party Nunito", sans-serif; letter-spacing: normal; text-transform: none; transition: background-color 160ms ease, border-color 160ms ease; }
+.auth-screen--light .oauth-btn:hover { transform: none; box-shadow: none; background: #edf4f0; border-color: #a4c2b7; }
+.auth-screen--light .oauth-btn--discord { background: #f0eafa; border-color: #ded3ed; color: #554085; }
+.auth-screen--light .oauth-btn--discord:hover { background: #e6dcf5; border-color: #bba6d6; }
+.auth-screen--light .oauth-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; box-shadow: none; }
+.auth-screen--light .auth-oauth__divider { gap: 12px; margin: 18px 0 0; }
+.auth-screen--light .auth-oauth__divider::before, .auth-screen--light .auth-oauth__divider::after { background: #dbe6df; }
+.auth-screen--light .auth-oauth__divider span { color: #53605c; font: 400 12px/1.5 "Party Nunito", sans-serif; text-transform: none; letter-spacing: normal; }
+.auth-screen--light .auth-form .field { gap: 7px; margin: 0 0 16px; color: #4a625c; font: 700 13px/1.5 "Party Nunito", sans-serif; }
+.auth-screen--light .field input { width: 100%; min-width: 0; height: 48px; padding: 12px 14px; border: 1px solid #cfdfd5; border-radius: 12px; background: #f7faf7; color: #263147; font: 400 16px/1.4 "Party Nunito", sans-serif; caret-color: #7144b4; transition: border-color 160ms ease; }
+.auth-screen--light .field input::placeholder { color: #627267; opacity: 1; }
+.auth-screen--light .field input:hover { border-color: #a4c2b7; }
+.auth-screen--light .field input:focus { border-color: #7144b4; box-shadow: none; }
+.auth-screen--light .field input:autofill { -webkit-text-fill-color: #263147; box-shadow: 0 0 0 1000px #edf4f0 inset; }
+.auth-screen--light .auth-form .btn-ds { height: 48px; min-width: 0; margin-top: 4px; border: 0; border-radius: 12px; background: #263147; color: #fffefa; font: 800 15px/1.4 "Party Nunito", sans-serif; text-transform: none; letter-spacing: normal; box-shadow: none; transition: background-color 160ms ease; }
+.auth-screen--light .auth-form .btn-ds:hover:not(:disabled) { transform: none; background: #43516b; box-shadow: none; }
+.auth-screen--light .btn-ds::before, .auth-screen--light .btn-ds::after, .auth-screen--light .btn-ds__glow { display: none; }
+.auth-screen--light .auth-links { margin-top: 12px; }
+.auth-screen--light .auth-links:empty { display: none; }
+.auth-screen--light .auth-link { min-height: 44px; padding: 8px; border-radius: 8px; color: #7144b4; font: 700 13px/1.4 "Party Nunito", sans-serif; }
+.auth-screen--light .auth-subtitle { margin: 0 0 20px; color: #53605c; font: 400 13px/1.6 "Party Nunito", sans-serif; }
+.auth-screen--light .auth-error { border: 1px solid #f1c1b9; border-radius: 12px; background: #fff0ed; color: #a1362c; font-size: 13px; }
+.auth-screen--light .auth-message { border: 1px solid #bfdcca; border-radius: 12px; background: #edf8f0; color: #2b6a47; font-size: 13px; }
+.auth-screen--light .auth-legal { gap: 4px 16px; margin-top: 18px; }
+.auth-screen--light .auth-legal a { display: inline-flex; align-items: center; min-height: 32px; color: #53605c; font: 400 11px/1.5 "Party Nunito", sans-serif; text-decoration: none; text-underline-offset: 3px; }
+.auth-screen--light .auth-legal a:hover { text-decoration: underline; }
+@media (max-width: 480px) {
+  .auth-screen--light .auth-card { border-radius: 20px; }
+  .auth-brand { padding: 24px 52px 18px; font-size: 16px; gap: 7px; }
+  .auth-brand img { width: 28px; height: 28px; }
+  .auth-screen--light .auth-tabs { margin-inline: 20px; }
+  .auth-screen--light .auth-form { padding: 22px 20px 16px; }
+  .auth-screen--light .auth-form h2 { font-size: 20px; }
+  .auth-screen--light .auth-legal a { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-screen--light *, .auth-screen--light *::before, .auth-screen--light *::after { animation: none !important; transition: none !important; }
+}
+@media (forced-colors: active) {
+  .auth-screen--light .auth-card { border: 1px solid CanvasText; }
+  .auth-screen--light .auth-tab.active { outline: 2px solid Highlight; outline-offset: -2px; }
+  .auth-screen--light .oauth-btn, .auth-screen--light .auth-form .btn-ds { border: 1px solid ButtonText; }
+}

@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="360" height="56" viewBox="0 0 360 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Body">
+<path id="role_accent__default___0" d="M31 3H356L350 12H345L325 42H300L291 51H3L31 3Z" fill="url(#paint0_linear_0_444)"/>
+</g>
+<defs>
+<linearGradient id="paint0_linear_0_444" x1="3" y1="27" x2="356" y2="27" gradientUnits="userSpaceOnUse">
+<stop stop-color="#C52843"/>
+<stop offset="0.34" stop-color="#D63850"/>
+<stop offset="0.76" stop-color="#C52843"/>
+<stop offset="1" stop-color="#A91E36"/>
+</linearGradient>
+</defs>
+</svg>

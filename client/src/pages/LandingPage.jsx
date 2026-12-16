@@ -1,128 +1,162 @@
-import { useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
-import { motion } from "framer-motion";
-import { GodRays } from "@paper-design/shaders-react";
+import AccountMenu from "../components/profile/AccountMenu";
+import { useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import { SocialHeaderIcons } from "../components/social";
-import Button from "../components/ui/Button";
-import AvatarFrame from "../components/ui/AvatarFrame";
-import StyledNickname from "../components/ui/StyledNickname";
+import { SocialHeaderIcons } from "../components/social/SocialIntegration";
+import { games } from "../data/games";
 import "./LandingPage.css";
+
+function PartyMark() {
+  return (
+    <img src="/brand/party-mark.svg" alt="" width="40" height="40" />
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user, customization } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const firstGameRef = useRef(null);
 
-  // Установка заголовка страницы
   useEffect(() => {
-    document.title = "PartyChaos";
+    document.title = "PartyChaos — мини-игры для компании";
   }, []);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const frame = requestAnimationFrame(() => firstGameRef.current?.focus({ preventScroll: true }));
+    const handleEscape = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setMenuOpen(false);
+        menuButtonRef.current?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener("keydown", handleEscape);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("keydown", handleEscape);
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => {
+    setMenuOpen(false);
+    menuButtonRef.current?.focus({ preventScroll: true });
+  };
+
   return (
-    <div className="landing-page">
-      {/* GodRays Background */}
-      <div className="landing-shader-bg">
-        <GodRays
-          colorBack="#000000"
-          colors={["#0a0a12", "#08080f", "#050508", "#0c0c18"]}
-          colorBloom="#2a1a4a"
-          offsetX={0.85}
-          offsetY={-1}
-          intensity={0.9}
-          spotty={0.5}
-          midSize={12}
-          midIntensity={0.15}
-          density={0.5}
-          bloom={0.35}
-          speed={0.4}
-          scale={1.8}
-          style={{ 
-            height: "100%", 
-            width: "100%", 
-            position: "absolute", 
-            top: 0, 
-            left: 0 
+    <div className="landing-page" data-menu-open={menuOpen}>
+      <a className="landing-skip" href="#landing-main">К содержимому</a>
+
+      {menuOpen && (
+        <button className="landing-menu-backdrop" type="button" tabIndex={-1} aria-label="Закрыть меню игр" onClick={closeMenu} />
+      )}
+
+      <div className="landing-header-shell">
+        <header
+          className="landing-header"
+          data-open={menuOpen}
+          onBlur={(event) => {
+            if (menuOpen && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
           }}
-        />
-      </div>
+        >
+          <div className="landing-header__row">
+            <Link className="landing-brand" to="/" aria-label="PartyChaos — главная" onClick={() => setMenuOpen(false)}>
+              <span className="landing-brand__mark"><PartyMark /></span>
+              <span className="landing-brand__name">PartyChaos</span>
+            </Link>
 
-      <div className="user-header">
-        {user ? (
-          <>
-            <SocialHeaderIcons />
-            <button className="user-header__profile" onClick={() => navigate("/profile")} type="button">
-              <AvatarFrame size="xs" frameSlug={customization?.frameAll}>
-                {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt="" className="user-header__avatar" />
+            <div className="landing-header__right">
+              <button
+                className="landing-menu-toggle"
+                type="button"
+                ref={menuButtonRef}
+                aria-expanded={menuOpen}
+                aria-controls="landing-games-menu"
+                onClick={() => {
+                  setMenuOpen((open) => !open);
+                }}
+              >
+                Все игры
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+
+              <div className="user-header">
+                {user ? (
+                  <>
+                    <SocialHeaderIcons />
+                    <AccountMenu />
+                  </>
                 ) : (
-                  <span className="user-header__avatar-placeholder">
-                    {(user.nickname || user.email)?.[0]?.toUpperCase() || "?"}
-                  </span>
+                  <button
+                    className="landing-login"
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      navigate("/login", { state: { backgroundLocation: location } });
+                    }}
+                  >Войти</button>
                 )}
-              </AvatarFrame>
-              <span className="user-header__name">
-                <StyledNickname 
-                  name={user.nickname || user.email} 
-                  customization={customization}
-                />
-              </span>
-            </button>
-          </>
-        ) : (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => navigate("/login", { state: { backgroundLocation: location } })}
-          >
-            Войти
-          </Button>
-        )}
+              </div>
+            </div>
+          </div>
+
+          <div className="landing-games-menu" id="landing-games-menu" aria-hidden={!menuOpen} inert={menuOpen ? undefined : ""}>
+            <div className="landing-games-menu__clip">
+              <nav className="landing-games-menu__content" aria-label="Выбор игры">
+                <ul className="landing-game-list">
+                  {games.map((game, index) => (
+                    <li key={game.id}>
+                      {game.available !== false && !game.comingSoon ? (
+                        <Link to={game.path} ref={index === 0 ? firstGameRef : undefined} onClick={() => setMenuOpen(false)}>{game.title}</Link>
+                      ) : (
+                        <span className="landing-game-unavailable">{game.title}<small>Скоро</small></span>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </header>
       </div>
 
-      <div className="landing-content">
-        <motion.div
-          className="landing-badge"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <span className="landing-badge__dot" />
-          Мини-игры для компании
-        </motion.div>
+      <main className="landing-hero" id="landing-main" aria-labelledby="landing-title">
+        <div className="landing-content">
+          <p className="landing-badge">Мини-игры для компании</p>
+          <h1 className="landing-title" id="landing-title">
+            Нормально посидеть<br />не получится.
+          </h1>
+          <Link className="landing-cta" to="/games">
+            Выбрать игру<ArrowIcon />
+          </Link>
+        </div>
 
-        <motion.h1
-          className="landing-title"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.1 }}
-        >
-          Party<span className="landing-title__accent">Chaos</span>
-        </motion.h1>
+        <picture className="landing-world">
+          <source media="(max-width: 640px)" srcSet="/illustrations/party-table-mobile.webp" />
+          <source media="(max-width: 1100px)" srcSet="/illustrations/party-table-wide-small.webp" />
+          <img src="/illustrations/party-table-wide.webp" alt="Друзья собрались за столом, чтобы играть вместе" fetchpriority="high" decoding="async" />
+        </picture>
+      </main>
 
-        <motion.p
-          className="landing-description"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-        >
-          Коллекция мини-игр: выбирайте режим, запускайте комнату, 
-          играйте с друзьями на одном экране или онлайн.
-        </motion.p>
-
-        <motion.button
-          className="landing-cta"
-          onClick={() => navigate("/games")}
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.4, delay: 0.3 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          Перейти к играм
-          <span className="landing-cta__arrow">→</span>
-        </motion.button>
-      </div>
+      <footer className="landing-footer">
+        <div className="landing-legal">
+          <a href="/privacy.html">Конфиденциальность</a>
+          <a href="/terms.html">Условия использования</a>
+        </div>
+      </footer>
     </div>
   );
 }

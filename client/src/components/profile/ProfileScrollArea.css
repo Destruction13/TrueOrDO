@@ -1,0 +1,36 @@
+.pc-scroll-area { position: relative; min-height: 0; overflow: hidden; }
+.pc-profile .pc-scroll-area__view {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none !important;
+  scrollbar-gutter: auto;
+}
+.pc-profile .pc-scroll-area__view::-webkit-scrollbar { display: none !important; width: 0 !important; height: 0 !important; }
+.pc-scroll-area__view:focus-visible { outline: none; }
+.pc-scroll-area__content { min-height: 100%; }
+.pc-scroll-area__rail {
+  position: absolute;
+  z-index: 8;
+  top: 16px;
+  bottom: 16px;
+  right: 0;
+  width: 12px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  touch-action: none;
+  user-select: none;
+}
+.pc-scroll-area__rail[aria-hidden="true"] { visibility: hidden; pointer-events: none; }
+.pc-scroll-area:hover > .pc-scroll-area__rail,
+.pc-scroll-area:has(:focus-visible) > .pc-scroll-area__rail,
+.pc-scroll-area--dragging > .pc-scroll-area__rail { opacity: 1; }
+.pc-scroll-area__thumb { width: 4px; margin-left: 4px; border-radius: 99px; background: #a9bdad; }
+.pc-scroll-area__rail:hover .pc-scroll-area__thumb,
+.pc-scroll-area__rail:focus-visible .pc-scroll-area__thumb,
+.pc-scroll-area--dragging > .pc-scroll-area__rail .pc-scroll-area__thumb { background: #78967f; }
+.pc-scroll-area__rail:focus-visible { outline: none; }
+@media (hover: none) { .pc-scroll-area__rail { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pc-scroll-area__rail { transition: none; } }
+@media (forced-colors: active) { .pc-scroll-area__thumb { background: ButtonText; } }

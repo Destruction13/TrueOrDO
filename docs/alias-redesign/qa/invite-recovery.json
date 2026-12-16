@@ -1,0 +1,36 @@
+{
+  "origin": "http://127.0.0.1:3769",
+  "utc": "2026-11-22T01:30:01.514555+00:00",
+  "browser": "157.0.8103.79",
+  "independentBrowserProcesses": 2,
+  "invalidCode": "000000",
+  "actualJoinRejected": true,
+  "originalMembershipRetained": true,
+  "bothParticipantsOnlineAfterReturn": true,
+  "sameHostFromBothServerSnapshots": true,
+  "returnedToOriginalRoomRoute": true,
+  "hostSettingsEditable": true,
+  "prematureLeaveRequests": 0,
+  "voluntaryHostExitTransferredRole": true,
+  "multiRoomSequence": [
+    "A",
+    "B",
+    "A",
+    "leave(A)",
+    "reload /alias",
+    "B by invitation",
+    "leave(B)"
+  ],
+  "teamInvitationAcceptedOnEntry": true,
+  "restoredTeammateExplicitlyAcceptedSwitch": true,
+  "removedTeamInvitationAdmittedUnassignedWithExplanation": true,
+  "activeTurnInviteAdmittedSpectatorUntilLobbyAcceptance": true,
+  "validInvitationOpenedWithNativeSameDocumentPopstate": true,
+  "samePlayerRecordInEachRevisitedRoom": true,
+  "exitDidNotResumeOtherMembership": true,
+  "intentionalLeavesPerProfile": [
+    2,
+    1,
+    1
+  ]
+}

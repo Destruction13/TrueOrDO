@@ -736,14 +736,14 @@ export default function CodenamesRoomScreen({
                     </div>
                     {player.visitorId ? (
                       <ClickablePlayer
-                        odlerId={player.visitorId}
+                        odlerId={player.profileUserId}
                         odlerNickname={player.name}
                         avatar={player.avatarUrl}
                         frameSlug={player.frameSlug}
                         nicknameStyle={player.nicknameStyle}
                         relationshipStatus={player.id === meId ? "self" : "none"}
                         socket={socket}
-                        disabled={!player.visitorId}
+                        disabled={!player.profileUserId}
                       >
                         <StyledNickname 
                           name={player.name} 
@@ -1093,14 +1093,14 @@ export default function CodenamesRoomScreen({
                     </div>
                     {player.visitorId ? (
                       <ClickablePlayer
-                        odlerId={player.visitorId}
+                        odlerId={player.profileUserId}
                         odlerNickname={player.name}
                         avatar={player.avatarUrl}
                         frameSlug={player.frameSlug}
                         nicknameStyle={player.nicknameStyle}
                         relationshipStatus={player.id === meId ? "self" : "none"}
                         socket={socket}
-                        disabled={!player.visitorId}
+                        disabled={!player.profileUserId}
                       >
                         <StyledNickname 
                           name={player.name} 

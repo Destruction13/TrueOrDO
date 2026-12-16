@@ -43,8 +43,8 @@ export default function PlayerCard({
   const isLeft = connectionStatus === "left";
   const initial = name?.[0]?.toUpperCase() || "?";
   
-  // Проверяем можно ли открыть профиль (есть visitorId = зарегистрированный пользователь)
-  const canViewProfile = Boolean(visitorId) && Boolean(socket);
+  // Device visitor IDs also belong to guests; only the server-resolved account has a profile.
+  const canViewProfile = Boolean(player.profileUserId) && Boolean(socket);
   
   // Обработчик клика на карточку
   const handleCardClick = useCallback((e) => {
@@ -193,9 +193,9 @@ export default function PlayerCard({
     </motion.div>
 
     {/* Mini профиль popup */}
-    {profileOpen && (
+    {canViewProfile && profileOpen && (
       <MiniProfile
-        targetUserId={visitorId}
+        targetUserId={player.profileUserId}
         socket={socket}
         position={clickPosition}
         onClose={() => setProfileOpen(false)}

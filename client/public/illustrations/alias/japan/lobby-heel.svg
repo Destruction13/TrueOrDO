@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 204 68" fill="none">
+  <defs>
+    <linearGradient id="chassis" x1="7" y1="29" x2="189" y2="51" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e9b4fb"/>
+      <stop offset=".21" stop-color="#a861c2"/>
+      <stop offset=".66" stop-color="#cd9ce2"/>
+      <stop offset="1" stop-color="#9761ae" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="36" y1="41" x2="36" y2="67" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#eec4fc"/>
+      <stop offset=".49" stop-color="#a66dbe"/>
+      <stop offset=".51" stop-color="#562d6b"/>
+      <stop offset="1" stop-color="#a570ba"/>
+    </linearGradient>
+  </defs>
+  <path d="M4 56 16 44h19l9 9h143l6 6H48L38 67H4l10-7h13l4-5-3-4H11Z" fill="url(#rim)"/>
+  <path d="M4.5 56 16.5 44.5h18.3l9 9h144l3.5 3.5H48.5L38 66.5H6" stroke="url(#chassis)"/>
+  <path d="M14 9v19l13 12h11l8 8h79l8-4h27l5 3h28" stroke="#ad82bb"/>
+  <path d="M8 27v12l7 6m35 3h25m5 0h15m5 0h9m42-5h13m3 4h17" stroke="url(#chassis)"/>
+  <path d="m21 46 3 3m2-3 3 3m2-3 3 3M7 61h5" stroke="#ffce66"/>
+  <path d="m16 35 8 7h9m19 18h74" stroke="#ed83a7" stroke-opacity=".6"/>
+  <path d="M13 57h15l4-4 4 4-6 6H16z" fill="#120e18"/>
+</svg>

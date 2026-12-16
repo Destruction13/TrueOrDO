@@ -1,50 +1,42 @@
-﻿# PartyChaos — Мультиплеерные игры для вечеринок
+# PartyChaos — Мультиплеерные игры для вечеринок
 
 > Многопользовательская SPA-платформа для вечеринок с 4 игровыми модулями, системой аутентификации, социальными функциями и подпиской.
 
-## 📚 Документация
+**[Начать разработку и редизайн](docs/DEVELOPER_HANDOVER.md)** · [Макет Alias V11](docs/alias-redesign/references/v11/approved-v11.png) · [Развёртывание через Docker](deploy/vps/README.md)
 
-### 🎨 Визуальная документация (рекомендуется!)
+## Первый запуск
 
-Откройте **`docs/home.html`** в браузере для красивой визуальной документации:
+Установите Node.js 24 и npm 11. Для просмотра сайта на пустой локальной базе выполните
 
-- ✨ Современный дизайн с градиентами и анимациями
-- 📱 Адаптивная вёрстка для всех устройств  
-- 🎯 Понятная навигация без вложенных списков
-- 💻 Подсветка кода и интерактивные диаграммы
-- 🚀 Работает локально без сервера
-
-**Просто откройте файл в браузере!**
-
-### 📝 Markdown документация
-
-Полная документация проекта находится в папке [`docs/`](./docs/):
-
-- **[INDEX.md](./docs/INDEX.md)** — главная страница документации со ссылками на все разделы
-- **[OVERVIEW.md](./docs/OVERVIEW.md)** — обзор проекта, архитектура, технологический стек
-- **[SERVER.md](./docs/SERVER.md)** — серверная часть, API endpoints, игровая логика
-- **[CLIENT.md](./docs/CLIENT.md)** — клиентская часть, компоненты, роутинг
-- **[GAMES.md](./docs/GAMES.md)** — подробное описание всех игр
-- **[AUTH.md](./docs/AUTH.md)** — система аутентификации
-- **[SOCIAL.md](./docs/SOCIAL.md)** — социальные функции (друзья, чаты, кланы)
-- **[SUBSCRIPTION.md](./docs/SUBSCRIPTION.md)** — система подписки VIP/PRO
-- **[DESIGN.md](./docs/DESIGN.md)** — дизайн, UI компоненты, анимации
-- **[DEPLOY.md](./docs/DEPLOY.md)** — деплой на VPS, настройка окружения
-- **[DATABASE.md](./docs/DATABASE.md)** — схема базы данных, модели Prisma
-- **[STATS.md](./docs/STATS.md)** — статистика и достижения
-
-### 🔧 Обновление документации
-
-После редактирования `.md` файлов запустите:
-```bash
-node scripts/build-docs-site.js
+```sh
+git clone https://github.com/Destruction13/TrueOrDO.git
+cd TrueOrDO
+npm ci
+node docs/alias-redesign/qa/preview.cjs 3769
 ```
 
----
+Откройте [главную](http://127.0.0.1:3769/) или [Alias](http://127.0.0.1:3769/alias). Для второго игрока используйте отдельный профиль браузера. Чтобы остановить сервер, нажмите Ctrl+C.
 
-Одностраничная SPA с мультиплеерными играми для вечеринок. Комнаты, синхронизация через WebSocket, адаптивный интерфейс.
+Для работы с автоматическим обновлением страниц после `npm ci` выполните `npm run setup:local` один раз в новом клоне. Запустите `npm --prefix server run dev` и `npm --prefix client run dev -- --strictPort` в двух терминалах. Откройте [Vite](http://127.0.0.1:5173). Перед отправкой правок выполните `npm test` и `npm run build`.
 
-## 🎮 Доступные игры
+## Справочные материалы
+
+В [`docs/`](./docs/) сохранились справочные материалы предыдущих версий. Для запуска используйте [актуальную инструкцию](docs/DEVELOPER_HANDOVER.md).
+
+- **[INDEX.md](./docs/overview/INDEX.md)** — главная страница документации со ссылками на все разделы
+- **[OVERVIEW.md](./docs/overview/OVERVIEW.md)** — обзор проекта, архитектура, технологический стек
+- **[SERVER.md](./docs/technical/SERVER.md)** — серверная часть, API endpoints, игровая логика
+- **[CLIENT.md](./docs/technical/CLIENT.md)** — клиентская часть, компоненты, роутинг
+- **[GAMES.md](./docs/technical/GAMES.md)** — подробное описание всех игр
+- **[AUTH.md](./docs/technical/AUTH.md)** — система аутентификации
+- **[SOCIAL.md](./docs/technical/SOCIAL.md)** — социальные функции (друзья, чаты, кланы)
+- **[SUBSCRIPTION.md](./docs/technical/SUBSCRIPTION.md)** — система подписки VIP/PRO
+- **[DESIGN.md](./docs/technical/DESIGN.md)** — дизайн, UI компоненты, анимации
+- **[DEPLOY.md](./docs/technical/DEPLOY.md)** — деплой на VPS, настройка окружения
+- **[DATABASE.md](./docs/technical/DATABASE.md)** — схема базы данных, модели Prisma
+- **[STATS.md](./docs/technical/STATS.md)** — статистика и достижения
+
+## Игры
 
 ### Правда или Действие
 Классическая игра с колёсами выбора категорий и заданий, таймером, голосованием и системой страйков.
@@ -56,62 +48,17 @@ node scripts/build-docs-site.js
 - Штраф за пропуск (опционально)
 - Неограниченное количество команд
 
-## Требования
+### Codenames
 
-- Node.js LTS (18+)
-- npm
+Вход по `/codenames`. Две команды ищут свои слова на общем поле.
 
-## Быстрый старт (dev)
+### Эмоциональный интеллект
 
-```bash
-npm install
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
+Вход по `/emotional`. Участники передают и угадывают эмоции.
 
-Откройте `http://localhost:5173`.
+## Локальные данные
 
-## Продакшн (локально)
-
-```bash
-npm install
-npm run db:migrate
-npm run db:seed
-npm run build
-npm run start
-
-cd C:\cloudflared
-.\cloudflared.exe tunnel --url http://localhost:3001
-
-```
-
-Сервер отдаёт API и статический клиент из `client/dist`.
-
-## Скрипты
-
-- `npm run dev` — сервер + клиент параллельно.
-- `npm run build` — сборка клиента.
-- `npm run start` — запуск сервера (API + статика).
-- `npm run db:migrate` — миграции Prisma.
-- `npm run db:seed` — проверка/инициализация seed-контента.
-- `npm run db:reset` — сброс БД.
-
-## База данных
-
-SQLite файл хранится по пути:
-
-```
-server/prisma/dev.db
-```
-
-### Сброс БД
-
-```bash
-npm run db:reset
-npm run db:migrate
-npm run db:seed
-```
+`npm run setup:local` создаёт `server/.env` и `server/prisma/dev.db` для разработки. Предпросмотр на 3769 хранит отдельные данные во временной папке. Конфигурация сервисов перечислена в [шаблоне](server/.env.example). Команда `npm run db:reset` удаляет данные выбранной базы.
 
 ## Контент игр
 
@@ -133,52 +80,7 @@ Seed-контент находится в `server/data/wheels.json`.
 
 Формат: одно слово на строку.
 
-После изменения контента выполните `npm run db:seed` и перезапустите сервер.
-
-## Настройки окружения
-
-Создайте файл `server/.env` на основе `server/.env.example`:
-
-```env
-# Database
-DATABASE_URL="file:./dev.db"
-
-# Server
-PORT=3001
-CLIENT_ORIGIN=http://localhost:5173
-
-# Session
-SESSION_SECRET=your-super-secret-session-key-change-in-production
-
-# App URLs (для ссылок в письмах)
-# Локально: http://localhost:5173
-# Cloudflare tunnel: https://your-tunnel.trycloudflare.com
-# Production: https://your-domain.com
-APP_BASE_URL=http://localhost:5173
-
-# SMTP (Gmail)
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-app-password
-SMTP_FROM="True or Do <your-email@gmail.com>"
-```
-
-### Настройка Gmail SMTP
-
-1. Перейдите в [Google Account Security](https://myaccount.google.com/security)
-2. Включите **2-Step Verification**
-3. Перейдите в **App passwords**
-4. Создайте пароль для приложения "Mail"
-5. Используйте 16-символьный пароль как `SMTP_PASS`
-
-### Переменные
-
-- `PORT` — порт сервера (по умолчанию `3001`)
-- `CLIENT_ORIGIN` — origin клиента для CORS
-- `SESSION_SECRET` — секрет для подписи cookies (обязательно поменяйте в production!)
-- `APP_BASE_URL` — базовый URL для ссылок в письмах
-- `SMTP_*` — настройки SMTP для отправки писем
+При повторном запуске `npm run db:seed` импорт слов пропускается, если в таблице уже есть слова.
 
 ## Игровая логика
 
@@ -195,15 +97,12 @@ SMTP_FROM="True or Do <your-email@gmail.com>"
 
 ### Alias
 
-- Неограниченное число команд и игроков.
-- Команды ходят по очереди, объясняющие в команде чередуются.
-- Перед стартом все игроки (кроме зрителей) должны нажать "Готов".
-- Объясняющий видит слово, остальные — угадывают.
-- **Угадали (+1)** — следующее слово.
-- **Пропустить (0 или -1)** — следующее слово, штраф по настройкам (счёт не уходит ниже 0).
-- По истечении таймера ход переходит к следующей команде.
-- Победитель — команда, первой набравшая целевой счёт.
-- Ведущий может: ставить на паузу, пропускать ход, сбрасывать игру.
+Утверждённый тёмный V11 доступен по `/alias`. [Локальный запуск](docs/alias-redesign/STATUS.md) · [Правила и права игроков](docs/alias-redesign/RULES_AND_CONTRACTS.md)
+
+- Команды ходят по очереди. Для начала нужны два подключённых участника одной команды и готовность играющего состава.
+- Слово видит объясняющий. «Угадано» приносит одно очко. Пропуск даёт 0 или −1 по настройкам комнаты, счёт может стать отрицательным.
+- Когда время истекает, открывается проверка слов. После достижения цели команды доигрывают круг. Побеждает команда с наибольшим счётом, при равенстве лидеры делят победу.
+- Ведущий может поставить ход на паузу, завершить его и начать новую партию с теми же командами.
 
 ## Авторизация
 
@@ -296,210 +195,6 @@ deploy/                   # Скрипты деплоя
 
 ---
 
-## 🚀 Production Deployment (VPS)
+## Размещение
 
-Инструкция для деплоя на Ubuntu 24.04 VPS с доменом **partychaos.ru**.
-
-### Требования
-
-- VPS с Ubuntu 24.04 LTS
-- Минимум 1 GB RAM, 10 GB диска
-- Публичный IPv4 адрес
-- Доступ по SSH (root или sudo)
-- Домен с настроенными DNS записями
-
-### 1. Настройка DNS
-
-В панели управления доменом создайте A-записи:
-
-| Тип | Имя | Значение |
-|-----|-----|----------|
-| A | @ | `ВАШ_IP_VPS` |
-| A | www | `ВАШ_IP_VPS` |
-
-> ⚠️ DNS изменения могут применяться до 24 часов. Проверьте: `dig partychaos.ru +short`
-
-### 2. Установка
-
-Подключитесь к VPS по SSH и выполните:
-
-```bash
-# Клонируем репозиторий во временную папку
-cd /tmp
-git clone https://github.com/Destruction13/TrueOrDO.git
-cd TrueOrDO
-
-# Запускаем установку
-sudo bash deploy/install.sh
-```
-
-Скрипт автоматически:
-- Установит Node.js 20 LTS, nginx, certbot, PM2
-- Создаст системного пользователя `partychaos`
-- Склонирует проект в `/opt/partychaos`
-- Соберёт фронтенд
-- Настроит базу данных SQLite
-- Получит SSL сертификат Let's Encrypt
-- Настроит nginx и запустит бэкенд
-
-### 3. Настройка SMTP (обязательно для email)
-
-После установки отредактируйте `/opt/partychaos/server/.env`:
-
-```bash
-sudo nano /opt/partychaos/server/.env
-```
-
-Заполните SMTP настройки для работы подтверждения email и восстановления пароля:
-
-```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USER=your-email@gmail.com
-SMTP_PASS=your-16-character-app-password
-SMTP_FROM="PartyСhaos <your-email@gmail.com>"
-```
-
-После изменения перезапустите:
-
-```bash
-sudo -u partychaos pm2 restart partychaos
-```
-
-### 4. Проверка
-
-```bash
-sudo bash /opt/partychaos/deploy/selftest.sh
-```
-
-Все проверки должны показать ✓
-
-### 5. Обновление
-
-При появлении новых коммитов в репозитории:
-
-```bash
-sudo bash /opt/partychaos/deploy/update.sh
-```
-
-Скрипт автоматически:
-- Создаст бэкап базы данных
-- Обновит код из git
-- Пересоберёт фронтенд
-- Применит миграции Prisma
-- Перезапустит бэкенд без даунтайма
-
-### Полезные команды
-
-```bash
-# Статус бэкенда
-sudo -u partychaos pm2 status
-
-# Логи бэкенда (последние 100 строк)
-sudo -u partychaos pm2 logs partychaos --lines 100
-
-# Логи в реальном времени
-sudo -u partychaos pm2 logs partychaos
-
-# Перезапуск бэкенда
-sudo -u partychaos pm2 restart partychaos
-
-# Перезапуск nginx
-sudo systemctl restart nginx
-
-# Статус nginx
-sudo systemctl status nginx
-
-# Обновление SSL сертификата (автоматически по cron, но можно вручную)
-sudo certbot renew
-```
-
-### Расположение файлов
-
-| Что | Путь |
-|-----|------|
-| Приложение | `/opt/partychaos/` |
-| База данных (SQLite) | `/opt/partychaos/server/prisma/prod.db` |
-| Бэкапы БД | `/opt/partychaos/backups/` |
-| Environment | `/opt/partychaos/server/.env` |
-| Загруженные аватары | `/opt/partychaos/server/uploads/avatars/` |
-| Nginx конфиг | `/etc/nginx/sites-available/partychaos.ru` |
-| SSL сертификаты | `/etc/letsencrypt/live/partychaos.ru/` |
-| PM2 логи | `~partychaos/.pm2/logs/` |
-
-### Бэкап базы данных
-
-Бэкапы создаются автоматически при каждом `update.sh`. Для ручного бэкапа:
-
-```bash
-cp /opt/partychaos/server/prisma/prod.db /opt/partychaos/backups/prod.db.$(date +%Y%m%d_%H%M%S).bak
-```
-
-### Восстановление из бэкапа
-
-```bash
-# Остановить бэкенд
-sudo -u partychaos pm2 stop partychaos
-
-# Восстановить БД
-cp /opt/partychaos/backups/prod.db.TIMESTAMP.bak /opt/partychaos/server/prisma/prod.db
-
-# Запустить бэкенд
-sudo -u partychaos pm2 start partychaos
-```
-
-### Архитектура деплоя
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│                         Internet                            │
-└─────────────────────────┬───────────────────────────────────┘
-                          │ HTTPS (443)
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                     Nginx (reverse proxy)                   │
-│  - SSL termination (Let's Encrypt)                          │
-│  - Static files: /opt/partychaos/client/dist               │
-│  - Proxy /api/* → localhost:3001                           │
-│  - Proxy /socket.io/* → localhost:3001 (WebSocket)         │
-│  - Proxy /uploads/* → localhost:3001                       │
-└─────────────────────────┬───────────────────────────────────┘
-                          │ HTTP (3001, localhost only)
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   Node.js Backend (PM2)                     │
-│  - Express API (/api/*)                                     │
-│  - Socket.IO (WebSocket)                                    │
-│  - Prisma ORM                                               │
-└─────────────────────────┬───────────────────────────────────┘
-                          │
-                          ▼
-┌─────────────────────────────────────────────────────────────┐
-│                   SQLite Database                           │
-│  /opt/partychaos/server/prisma/prod.db                     │
-└─────────────────────────────────────────────────────────────┘
-```
-
-### Troubleshooting
-
-**Сайт не открывается:**
-1. Проверьте DNS: `dig partychaos.ru +short` должен показать IP вашего VPS
-2. Проверьте nginx: `sudo systemctl status nginx`
-3. Проверьте firewall: `sudo ufw status` (порты 80, 443 должны быть открыты)
-
-**502 Bad Gateway:**
-1. Бэкенд не запущен: `sudo -u partychaos pm2 status`
-2. Смотрите логи: `sudo -u partychaos pm2 logs partychaos --lines 50`
-
-**WebSocket не работает (игра не синхронизируется):**
-1. Проверьте selftest: `sudo bash /opt/partychaos/deploy/selftest.sh`
-2. Убедитесь что nginx проксирует `/socket.io/`
-
-**SSL сертификат не получен:**
-1. DNS ещё не обновился — подождите и повторите
-2. Порт 80 закрыт — `sudo ufw allow 80`
-3. Вручную: `sudo certbot certonly --nginx -d partychaos.ru -d www.partychaos.ru`
-
-**База данных повреждена:**
-1. Восстановите из бэкапа (см. выше)
-2. Или сбросьте: `cd /opt/partychaos/server && sudo -u partychaos npx prisma migrate reset`
+[Основной сценарий](deploy/vps/README.md) использует Docker Compose, Nginx и SQLite. Для [отдельной копии Alias](deploy/vps/ALIAS_PREVIEW.md) предусмотрены собственные база и загрузки. Прежние скрипты PM2 в корне `deploy/` и старые инструкции в `docs/` относятся к другой конфигурации.

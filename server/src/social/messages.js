@@ -4,6 +4,7 @@
  */
 
 const { toPublicUser } = require("./userPublic");
+const { roomLink, hydrateMessages, validReply } = require("./chat-message-model");
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ПОЛУЧЕНИЕ ИЛИ СОЗДАНИЕ ДИАЛОГА
@@ -149,10 +150,10 @@ async function getOrCreateConversation(prisma, userId1, userId2) {
  * @param {object} metadata - Дополнительные данные (для game_invite)
  * @returns {Promise<{success: boolean, message?: object, error?: string}>}
  */
-async function sendMessage(prisma, senderId, receiverId, content, type = "text", metadata = null) {
+async function sendMessage(prisma, senderId, receiverId, content, type = "text", metadata = null, context = {}) {
   try {
     // Валидация
-    if (!content || content.trim().length === 0) {
+    if (typeof content !== "string" || content.trim().length === 0) {
       return { success: false, error: "Сообщение не может быть пустым" };
     }
 
@@ -188,6 +189,9 @@ async function sendMessage(prisma, senderId, receiverId, content, type = "text",
     if (!convResult.success) {
       return convResult;
     }
+    if (!await validReply(prisma, "direct", convResult.conversation.id, context.replyToId)) return { success: false, error: "Сообщение для ответа недоступно в этом чате." };
+    const link = type === "text" && roomLink(content);
+    if (link) { type = "game_invite"; metadata = link; }
 
     // Создаём сообщение и обновляем диалог в транзакции
     const result = await prisma.$transaction(async (tx) => {
@@ -207,6 +211,8 @@ async function sendMessage(prisma, senderId, receiverId, content, type = "text",
           type,
           metadata: metadata ? JSON.stringify(metadata) : null,
           seq: nextSeq,
+          replyToId: context.replyToId || null,
+          forwardedFrom: context.forwardedFrom || null,
         },
         include: {
           sender: {
@@ -239,11 +245,10 @@ async function sendMessage(prisma, senderId, receiverId, content, type = "text",
 
     return {
       success: true,
-      message: {
+      message: (await hydrateMessages(prisma, "direct", [{
         ...result,
         sender: toPublicUser(result.sender),
-        metadata: result.metadata ? JSON.parse(result.metadata) : null,
-      },
+      }]))[0],
       conversationId: convResult.conversation.id,
       receiverId,
     };
@@ -355,7 +360,7 @@ async function getMessages(prisma, userId, conversationId, options = {}) {
       isIgnored: isPartnerIgnored && m.senderId === partnerId,
     }));
 
-    return { success: true, messages: parsedMessages, hasMore };
+    return { success: true, messages: await hydrateMessages(prisma, "direct", parsedMessages), hasMore };
   } catch (error) {
     console.error("[messages] getMessages error:", error);
     return { success: false, error: "Ошибка при загрузке сообщений" };
@@ -505,6 +510,8 @@ async function getConversations(prisma, userId, options = {}) {
               },
             },
             onlineStatus: true,
+            currentGameType: true,
+            currentRoomCode: true,
             lastSeenAt: true,
           },
         },
@@ -523,6 +530,8 @@ async function getConversations(prisma, userId, options = {}) {
               },
             },
             onlineStatus: true,
+            currentGameType: true,
+            currentRoomCode: true,
             lastSeenAt: true,
           },
         },
@@ -580,8 +589,8 @@ async function getConversations(prisma, userId, options = {}) {
           lastMessage: lastMessage
             ? {
               id: lastMessage.id,
-              content: lastMessage.content,
-              type: lastMessage.type,
+              content: lastMessage.deletedAt ? "Сообщение удалено" : lastMessage.content,
+              type: lastMessage.deletedAt ? "deleted" : lastMessage.type,
               senderId: lastMessage.senderId,
               senderNickname: lastMessage.sender.nickname,
               createdAt: lastMessage.createdAt,

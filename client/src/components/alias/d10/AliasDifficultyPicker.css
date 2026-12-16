@@ -1,0 +1,135 @@
+.alias-d10 .d10-difficulty {
+  container-type: inline-size;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.d10-difficulty legend {
+  margin: 0 0 14px;
+  padding: 0;
+  color: #e9e4dd;
+  font: 500 22px/1.25 var(--d10-font-display);
+}
+.d10-difficulty__cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(10px, 1.4vw, 20px);
+}
+.d10-difficulty__option {
+  --frame: #505057;
+  --paper: #121316;
+  --cut: 14px;
+  --silhouette: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+  --art-x: 55%;
+  --fallback: #403030;
+  display: grid;
+  position: relative;
+  min-width: 0;
+  color: #f0ece7;
+  cursor: pointer;
+}
+.d10-difficulty__option[data-level="normal"] { --art-x: 47%; --fallback: #273735; }
+.d10-difficulty__option[data-level="hard"] { --art-x: 45%; --fallback: #49272c; }
+.d10-difficulty__option:has(:checked) { --frame: #ee6a7c; --paper: #24181c; }
+.d10-difficulty__option:has(:enabled):not(:has(:checked)):hover { --frame: #a7a9ab; }
+.d10-difficulty__option:has(:focus-visible) { outline: 2px solid #f2eae3; outline-offset: 3px; }
+.d10-difficulty__option:has(:disabled) { cursor: default; }
+.d10-difficulty__option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  clip-path: inset(50%);
+}
+.d10-difficulty__poster {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: clamp(300px, 43vw, 422px);
+  overflow: hidden;
+  padding: 1px;
+  background: var(--frame);
+  clip-path: var(--silhouette);
+}
+.d10-difficulty__poster::before {
+  position: absolute;
+  z-index: -1;
+  inset: 1px;
+  background: var(--paper);
+  clip-path: var(--silhouette);
+  content: "";
+}
+.d10-difficulty__image {
+  display: block;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: linear-gradient(145deg, var(--fallback), var(--paper));
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+.d10-difficulty__image::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 67%, var(--paper) 100%);
+  content: "";
+}
+.d10-difficulty__image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--art-x) center;
+}
+.d10-difficulty__image img[hidden] { display: none; }
+.d10-difficulty__text {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 116px;
+  padding: 0 clamp(13px, 1.7vw, 25px) 24px;
+}
+.d10-difficulty__text strong {
+  color: #f0ece7;
+  font: 550 clamp(26px, 3vw, 40px)/1.12 var(--d10-font-display);
+}
+.d10-difficulty__text > span { color: #c9c6c4; font: 500 14px/1.48 var(--d10-font-body); }
+.d10-difficulty__mark {
+  display: grid;
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid #b4b4b6;
+  background: #131316;
+}
+.d10-difficulty__option:has(:checked) .d10-difficulty__mark { border-color: #ef8091; background: #ac263e; }
+.d10-difficulty__option:has(:checked) .d10-difficulty__mark::after {
+  width: 6px;
+  height: 11px;
+  margin-top: -3px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  content: "";
+}
+@container (max-width: 550px) {
+  .d10-difficulty__cards { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .d10-difficulty__poster { grid-template: 1fr / clamp(66px, 27%, 105px) minmax(0, 1fr) 30px; min-height: 102px; }
+  .d10-difficulty__image { clip-path: polygon(0 0, 100% 0, 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+  .d10-difficulty__image::after { background: linear-gradient(90deg, transparent 70%, var(--paper)); }
+  .d10-difficulty__text { align-content: center; min-height: 0; padding: 10px 7px; gap: 4px; }
+  .d10-difficulty__text strong { font-size: 24px; }
+  .d10-difficulty__text > span { font-size: 13px; line-height: 1.4; }
+  .d10-difficulty__mark { position: static; align-self: center; width: 19px; height: 19px; }
+}
+@media (forced-colors: active) {
+  .d10-difficulty__poster { clip-path: none; border: 1px solid CanvasText; }
+  .d10-difficulty__option:has(:checked) .d10-difficulty__poster { border: 2px solid Highlight; }
+  .d10-difficulty__option:has(:checked) .d10-difficulty__mark::after { border-color: Highlight; }
+}

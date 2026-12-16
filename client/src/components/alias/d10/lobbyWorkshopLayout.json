@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "frame": "alias-ronin",
+  "scene": "lobby",
+  "parts": [
+    {
+      "id": "part-a6eb39be-b779-47f9-a251-c44ef16370fa",
+      "type": "signal-rail-ribs",
+      "anchor": "top-left",
+      "x": 8,
+      "y": 64,
+      "scale": 1,
+      "rotation": 270,
+      "flip": false,
+      "width": 468.77790036408794,
+      "height": 66.35010282076323
+    },
+    {
+      "id": "part-c7aa1b1c-3624-479b-be20-3b70ab8adf17",
+      "type": "frame-led-track",
+      "anchor": "top-left",
+      "x": 428,
+      "y": 500,
+      "scale": 1,
+      "rotation": 0,
+      "flip": false,
+      "width": 362.5118408203125,
+      "height": 53.115288032280226
+    },
+    {
+      "id": "part-e56aefa8-4e05-4f80-8e19-c57ec68c81a5",
+      "type": "signal-receiver",
+      "anchor": "top-left",
+      "x": 39,
+      "y": 78,
+      "scale": 1,
+      "rotation": 90,
+      "flip": false,
+      "width": 131.55953979492188,
+      "height": 40.32729611804138
+    },
+    {
+      "id": "part-bf6cc15f-e5e7-46f9-b574-7d70a0dc079d",
+      "type": "signal-chevron",
+      "anchor": "top-left",
+      "x": -22,
+      "y": 474,
+      "scale": 1,
+      "rotation": 90,
+      "flip": false,
+      "width": 77.85714721679688,
+      "height": 70.83724050052831
+    },
+    {
+      "id": "part-4f2470da-c792-430f-8441-92023ff1405d",
+      "type": "signal-rail-bus",
+      "anchor": "top-left",
+      "x": 777,
+      "y": 141,
+      "scale": 1,
+      "rotation": 270,
+      "flip": false,
+      "width": 315.55950927734375,
+      "height": 27.439957328464672
+    },
+    {
+      "id": "part-75b30eb5-8d34-4661-9391-9b2706b0ad36",
+      "type": "frame-slotted-guide",
+      "anchor": "top-left",
+      "x": 9,
+      "y": 189,
+      "scale": 1,
+      "rotation": 90,
+      "flip": false
+    },
+    {
+      "id": "part-fcb10c12-005c-4af2-8142-02886e016f03",
+      "type": "signal-loading-cursor",
+      "anchor": "top-left",
+      "x": 82,
+      "y": 249,
+      "scale": 1,
+      "rotation": 0,
+      "flip": false,
+      "width": 257.9285583496094
+    },
+    {
+      "id": "part-2ed23c16-f323-411d-b52e-1b4cd8d052a5",
+      "type": "signal-warning",
+      "anchor": "top-left",
+      "x": 376,
+      "y": 504,
+      "scale": 1,
+      "rotation": 0,
+      "flip": false,
+      "height": 24.03570556640625,
+      "width": 24.035675048828125
+    },
+    {
+      "id": "part-3612292a-0cb4-40a2-a8eb-ed4ab27f6d16",
+      "type": "signal-barcode-tab",
+      "anchor": "top-left",
+      "x": 312,
+      "y": 73,
+      "scale": 1,
+      "rotation": 0,
+      "flip": false,
+      "width": 229.72613525390625,
+      "height": 34.180705245390904
+    },
+    {
+      "id": "part-9600d0c8-ac4e-4e44-8113-6422552c9f85",
+      "type": "signal-folded",
+      "anchor": "top-left",
+      "x": 501,
+      "y": 32,
+      "scale": 1,
+      "rotation": 0,
+      "flip": false,
+      "width": 43.714324951171875,
+      "height": 37.75328063964844
+    },
+    {
+      "id": "part-d412f5b2-ca2f-4059-bfe6-bc2e2ce5a410",
+      "type": "frame-notched-sill",
+      "anchor": "top-left",
+      "x": 766,
+      "y": 82,
+      "scale": 1,
+      "rotation": 90,
+      "flip": false,
+      "width": 286.1675966702974,
+      "height": 29.723322179195655
+    },
+    {
+      "id": "part-23cc0f1e-6a75-4165-8cac-af039ff850c1",
+      "type": "signal-triangle-frame",
+      "anchor": "top-left",
+      "x": 597,
+      "y": 47,
+      "scale": 1,
+      "rotation": 0,
+      "flip": false,
+      "width": 185.2261962890625,
+      "height": 37.15477752685547
+    }
+  ]
+}

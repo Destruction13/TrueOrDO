@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLofiPlayer } from "../../context/LofiPlayerContext";
 import { useSocial } from "../social/SocialIntegration";
@@ -85,12 +86,20 @@ export default function LofiPlayer() {
     volume,
     currentStation,
     stations,
+    pause,
     toggle,
     setVolume,
     setStation,
   } = useLofiPlayer();
 
   const { isMessengerModalOpen } = useSocial();
+  const location = useLocation();
+  const pagePath = location.state?.backgroundLocation?.pathname || location.pathname;
+  const isAliasPage = /^\/alias(?:\/|$)/.test(pagePath);
+
+  useEffect(() => {
+    if (isAliasPage && isPlaying) pause();
+  }, [isAliasPage, isPlaying, pause]);
 
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [isStationDropdownOpen, setIsStationDropdownOpen] = useState(false);
@@ -145,7 +154,7 @@ export default function LofiPlayer() {
     setIsStationDropdownOpen(false);
   };
 
-  if (isMessengerModalOpen) return null;
+  if (isMessengerModalOpen || pagePath === "/games" || isAliasPage) return null;
 
   return (
     <div className="lofi-player-container">
@@ -157,6 +166,7 @@ export default function LofiPlayer() {
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.95 }}
         aria-label="Lo-Fi Radio"
+        aria-expanded={isPanelOpen}
       >
         {isLoading ? <LoadingSpinner /> : <MusicIcon />}
         {isPlaying && !isLoading && <span className="lofi-fab__pulse" />}

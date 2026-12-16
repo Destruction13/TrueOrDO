@@ -266,7 +266,7 @@ PartyChaos включает 4 полностью реализованные мн
 - `AliasJoinScreen.jsx` — экран создания/присоединения
 - `AliasRoomScreen.jsx` — главный экран игры
 - `AliasSettingsModal.jsx` — настройки игры
-- `AliasRulesModal.jsx` — правила игры
+- `AliasTraining.jsx` — правила игры
 - `CyberRunner.jsx` — анимация бегущего текста
 - `CyberRunnerLeaderboard.jsx` — таблица лидеров
 

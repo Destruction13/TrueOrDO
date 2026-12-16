@@ -72,72 +72,22 @@ async function checkAndUpdateAliasTurn(prisma, roomId, io) {
  * Используется при завершении раунда
  */
 async function getNextFullTeamAndExplainer(prisma, roomId, currentTeamId, currentExplainerId) {
-  try {
-    const teams = await prisma.aliasTeam.findMany({
-      where: { roomId },
-      orderBy: { turnOrder: 'asc' }
-    });
+  const teams = await prisma.aliasTeam.findMany({
+    where: { roomId },
+    orderBy: { turnOrder: 'asc' }
+  });
+  const players = await prisma.aliasPlayer.findMany({
+    where: { roomId, connectionStatus: { not: 'left' } },
+    orderBy: { joinedAt: 'asc' }
+  });
+  const nextTeam = findNextFullTeam(teams, players, currentTeamId);
+  if (!nextTeam) return { teamId: null, explainerId: null, nextExplainerIndex: 0 };
 
-    const players = await prisma.aliasPlayer.findMany({
-      where: { roomId, connectionStatus: { not: 'left' } },
-      orderBy: { joinedAt: 'asc' }
-    });
-
-    // Используем стандартную функцию для получения следующей команды
-    const next = getNextTeamAndExplainer(teams, players, currentTeamId, currentExplainerId);
-    
-    // Проверяем, полная ли команда
-    const nextTeam = teams.find(t => t.id === next.teamId);
-    
-    if (nextTeam && isTeamFull(nextTeam, players)) {
-      // Команда полная - возвращаем её
-      return next;
-    }
-    
-    // Команда неполная - ищем следующую полную
-    const fullTeam = findNextFullTeam(teams, players, currentTeamId);
-    
-    if (!fullTeam) {
-      // Нет полных команд - возвращаем результат по умолчанию
-      console.log('[Alias Turn] No full teams available');
-      return next;
-    }
-    
-    // Нашли полную команду - получаем объясняющего
-    const finalResult = getNextTeamAndExplainer(teams, players, currentTeamId, currentExplainerId);
-    
-    // Если результат - не полная команда, ищем дальше
-    let attempts = 0;
-    let currentCheckTeamId = currentTeamId;
-    
-    while (attempts < teams.length) {
-      const result = getNextTeamAndExplainer(teams, players, currentCheckTeamId, currentExplainerId);
-      const resultTeam = teams.find(t => t.id === result.teamId);
-      
-      if (resultTeam && isTeamFull(resultTeam, players)) {
-        return result;
-      }
-      
-      currentCheckTeamId = result.teamId;
-      attempts++;
-    }
-    
-    // Если не нашли - возвращаем дефолт
-    return finalResult;
-    
-  } catch (error) {
-    console.error('[Alias Turn] Error getting next full team:', error);
-    // Возвращаем стандартную функцию при ошибке
-    const teams = await prisma.aliasTeam.findMany({
-      where: { roomId },
-      orderBy: { turnOrder: 'asc' }
-    });
-    const players = await prisma.aliasPlayer.findMany({
-      where: { roomId, connectionStatus: { not: 'left' } },
-      orderBy: { joinedAt: 'asc' }
-    });
-    return getNextTeamAndExplainer(teams, players, currentTeamId, currentExplainerId);
-  }
+  // Choose the eligible team before rotating its explainer. Looking ahead by
+  // calling getNextTeamAndExplainer repeatedly silently skipped players' turns.
+  return getNextTeamAndExplainer(
+    [nextTeam], players.filter(p => p.connectionStatus === 'online'), null, currentExplainerId
+  );
 }
 
 module.exports = { checkAndUpdateAliasTurn, getNextFullTeamAndExplainer };

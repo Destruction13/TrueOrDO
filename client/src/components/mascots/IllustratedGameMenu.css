@@ -1,0 +1,197 @@
+.illustrated-game-menu {
+  position: relative;
+  isolation: isolate;
+  min-height: 100svh;
+  padding: 24px var(--game-menu-gutter) 40px;
+  background: var(--stage-paper);
+  color: var(--stage-ink);
+  font: 400 16px/1.5 "Party Nunito", system-ui, sans-serif;
+}
+
+.illustrated-game-menu__inner {
+  display: flex;
+  min-height: calc(100svh - 64px);
+  flex-direction: column;
+  max-width: var(--game-menu-max-width);
+  margin-inline: auto;
+}
+
+.illustrated-game-menu[data-game="emotional"] {
+  --glass-accent: #a99be9;
+  --game-menu-title-size: clamp(26px, 2.57vw, 46px);
+  --game-menu-mobile-title-size: clamp(23px, 6.25vw, 36px);
+}
+
+.illustrated-game-menu[data-game="codenames"] {
+  --glass-accent: #7babed;
+  --game-menu-title-size: clamp(30px, 3.25vw, 52px);
+}
+
+.illustrated-game-menu[data-game="truth-or-dare"] {
+  --glass-accent: #e2a482;
+}
+
+.illustrated-game-menu[data-game="emotional"] .game-menu-console > p {
+  color: var(--stage-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 920px), (max-aspect-ratio: 6/5) {
+  .illustrated-game-menu[data-game="codenames"] .game-menu-layout {
+    padding-top: clamp(292px, 86vw, 910px);
+  }
+
+  .illustrated-game-menu[data-game="codenames"] .game-menu-scene__plate {
+    mask-image: linear-gradient(180deg, #000 82%, transparent 99%);
+  }
+
+}
+
+.illustrated-game-menu__nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.illustrated-game-menu__body {
+  flex: 1;
+}
+
+.illustrated-game-menu .user-header {
+  position: static;
+  gap: 7px;
+  margin-inline-start: auto;
+}
+
+.illustrated-game-menu .user-header__name {
+  max-width: 138px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.illustrated-game-menu :is(.user-header__profile, .user-header .btn-ds, .rules-btn-header, .back-to-games-link, .battery-mode-btn) {
+  min-height: 44px;
+  margin: 0;
+  border: 1px solid var(--stage-line);
+  border-radius: 8px;
+  background: var(--stage-paper);
+  color: var(--stage-ink);
+  box-shadow: none;
+  transition: none;
+  font: 800 14px/1.2 "Party Nunito", system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.illustrated-game-menu :is(.user-header__profile, .user-header .btn-ds, .rules-btn-header, .back-to-games-link, .battery-mode-btn):hover {
+  background: var(--stage-fill);
+}
+
+.illustrated-game-menu .battery-mode-btn--active {
+  background: var(--stage-active);
+  color: var(--stage-active-ink);
+}
+
+.illustrated-game-menu .game-menu-console .glass-card {
+  height: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  animation: none;
+}
+
+.illustrated-game-menu .glass-card h2 {
+  display: none;
+}
+
+.illustrated-game-menu :is(.field, .field-info, .field-info > span, .status-bar) {
+  color: var(--stage-muted);
+}
+
+.illustrated-game-menu .field-user {
+  color: var(--stage-ink);
+}
+
+.illustrated-game-menu .glass-card .btn-ds {
+  min-height: 46px;
+  height: auto;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--stage-active);
+  color: var(--stage-active-ink);
+  box-shadow: none;
+  font: 800 15px/1.35 "Party Nunito", system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  transition: none;
+}
+
+.illustrated-game-menu .glass-card .btn-ds__glow {
+  display: none;
+}
+
+.illustrated-game-menu .glass-card .btn-ds:disabled {
+  border: 1px solid var(--stage-line);
+  background: var(--stage-fill);
+  color: var(--stage-muted);
+  opacity: 1;
+}
+
+.illustrated-game-menu .glass-card .btn-ds:hover:not(:disabled) {
+  opacity: .85;
+}
+
+.illustrated-game-menu :where(button):focus-visible {
+  outline: 2px solid var(--stage-focus);
+  outline-offset: 3px;
+}
+
+.illustrated-game-menu .status-bar {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 16px;
+  font-size: 13px;
+}
+
+.illustrated-game-menu .status-bar .error {
+  color: var(--stage-alert);
+}
+
+@media (max-width: 900px) {
+  .illustrated-game-menu .user-header__name {
+    display: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .illustrated-game-menu {
+    --scene-mobile-top: 118px;
+    padding-block-start: 12px;
+  }
+
+  .illustrated-game-menu__nav {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  .illustrated-game-menu__nav .back-to-games-link {
+    justify-self: start;
+  }
+
+  .illustrated-game-menu__nav .user-header {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .illustrated-game-menu__nav .game-menu-theme {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

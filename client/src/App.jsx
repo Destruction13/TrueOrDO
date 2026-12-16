@@ -114,7 +114,6 @@ function App() {
     }
     return (
       <>
-        <AuthBackground />
         <ProfileScreen onBack={() => navigate(-1)} />
       </>
     );

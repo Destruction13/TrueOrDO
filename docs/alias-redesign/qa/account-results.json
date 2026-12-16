@@ -1,0 +1,82 @@
+{
+  "origin": "http://127.0.0.1:3768",
+  "browser": "157.0.8103.79",
+  "startedUTC": "2026-11-22T01:30:54.057753+00:00",
+  "checks": [
+    {
+      "id": "header-entry",
+      "evidence": "Header controls are at least 44×44, do not overlap, and receive pointer hits inside all four corners at (320, 360, 390, 520, 720, 768, 900, 960, 1000, 1258, 1440, 1920)."
+    },
+    {
+      "id": "entry-controls",
+      "evidence": "Rules opened directly from the entry screen. Its sound control changed in both directions with Space and Enter."
+    },
+    {
+      "id": "header-room",
+      "evidence": "Header controls are at least 44×44, do not overlap, and receive pointer hits inside all four corners at (320, 360, 390, 520, 720, 768, 900, 960, 1000, 1258, 1440, 1920)."
+    },
+    {
+      "id": "room-header",
+      "evidence": "Keyboard copy returned the actual room invitation. Tab then reached the distinct room exit."
+    },
+    {
+      "id": "real-password-login",
+      "evidence": "Local bcrypt fixture authenticated through the real site login form. Modal returned to the original invite, code intact, with profile nickname in place of guest name."
+    },
+    {
+      "id": "room-rules",
+      "evidence": "Both the host and a guest opened and dismissed the rules from the illustrated lobby scene on desktop and mobile."
+    },
+    {
+      "id": "header-account",
+      "evidence": "Header controls are at least 44×44, do not overlap, and receive pointer hits inside all four corners at (320, 360, 390, 520, 720, 768, 900, 960, 1000, 1258, 1440, 1920)."
+    },
+    {
+      "id": "account-profile",
+      "evidence": "Authenticated nickname appeared in the host roster. Reload preserved membership. The profile menu loaded the real self-profile with nickname and edit-profile action, then closed."
+    },
+    {
+      "id": "portal-theme",
+      "evidence": "Computed styles: Manrope and Oswald on both night portals, D10 vector frame on login, neutral #101114 profile and D10 cover. The site-day login kept its white surface."
+    },
+    {
+      "id": "catalog-codenames",
+      "evidence": "After leaving Alias, the real catalogue opened Codenames under the same account. Both its create panel and join-by-code form worked; no Codenames session was created."
+    }
+  ],
+  "screens": {
+    "login-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "login-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "account-profile-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    }
+  },
+  "passed": true,
+  "pageErrors": [],
+  "fixture": "Synthetic verified user, random password, dedicated preview SQLite only."
+}
