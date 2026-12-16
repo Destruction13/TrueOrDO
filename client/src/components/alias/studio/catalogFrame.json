@@ -1,0 +1,450 @@
+[
+  {
+    "id": "frame-terminal",
+    "label": "Терминал",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/terminal.svg",
+    "width": 294,
+    "height": 158
+  },
+  {
+    "id": "frame-clip-screen",
+    "label": "Экран с зажимами",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/clip-screen.svg",
+    "width": 71,
+    "height": 77
+  },
+  {
+    "id": "frame-stacked-slots",
+    "label": "Двойной слот",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/frame/stacked-slots.svg",
+    "width": 61,
+    "height": 73
+  },
+  {
+    "id": "frame-status-tabs",
+    "label": "Окно с вкладками",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/status-tabs.svg",
+    "width": 167,
+    "height": 87
+  },
+  {
+    "id": "frame-error-screen",
+    "label": "Системная ошибка",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/error-screen.svg",
+    "width": 175,
+    "height": 75
+  },
+  {
+    "id": "frame-signal-scale",
+    "label": "Шкала сигнала",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/frame/signal-scale.svg",
+    "width": 143,
+    "height": 54
+  },
+  {
+    "id": "frame-warning-field",
+    "label": "Окно диагностики",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/warning-field.svg",
+    "width": 166,
+    "height": 62
+  },
+  {
+    "id": "frame-guard-grille",
+    "label": "Защитная решётка",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/guard-grille.svg",
+    "width": 173,
+    "height": 64
+  },
+  {
+    "id": "frame-notched-wide",
+    "label": "Панель с выемками",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/notched-wide.svg",
+    "width": 293,
+    "height": 150
+  },
+  {
+    "id": "frame-octagonal-screen",
+    "label": "Восьмигранный экран",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/octagonal-screen.svg",
+    "width": 192,
+    "height": 157
+  },
+  {
+    "id": "frame-node-badge",
+    "label": "Узел со скосами",
+    "category": "Знаки",
+    "src": "/alias-workshop/frame/node-badge.svg",
+    "width": 66,
+    "height": 68
+  },
+  {
+    "id": "frame-hex-contact",
+    "label": "Шестигранный контакт",
+    "category": "Знаки",
+    "src": "/alias-workshop/frame/hex-contact.svg",
+    "width": 77,
+    "height": 68
+  },
+  {
+    "id": "frame-crosshair-screen",
+    "label": "Экран с крестом",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/crosshair-screen.svg",
+    "width": 64,
+    "height": 63
+  },
+  {
+    "id": "frame-corner-posts",
+    "label": "Угловые стойки",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/corner-posts.svg",
+    "width": 85,
+    "height": 71
+  },
+  {
+    "id": "frame-latched-square",
+    "label": "Боковые фиксаторы",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/latched-square.svg",
+    "width": 100,
+    "height": 73
+  },
+  {
+    "id": "frame-three-lamps",
+    "label": "Три индикатора",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/frame/three-lamps.svg",
+    "width": 59,
+    "height": 68
+  },
+  {
+    "id": "frame-turquoise-field",
+    "label": "Бирюзовый экран",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/turquoise-field.svg",
+    "width": 293,
+    "height": 167
+  },
+  {
+    "id": "frame-offset-panel",
+    "label": "Ступенчатый экран",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/offset-panel.svg",
+    "width": 201,
+    "height": 157
+  },
+  {
+    "id": "frame-octagonal-ring",
+    "label": "Восьмигранная обойма",
+    "category": "Кольца",
+    "src": "/alias-workshop/frame/octagonal-ring.svg",
+    "width": 88,
+    "height": 69
+  },
+  {
+    "id": "frame-octagonal-flange",
+    "label": "Фланец",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/octagonal-flange.svg",
+    "width": 105,
+    "height": 66
+  },
+  {
+    "id": "frame-file-tab",
+    "label": "Прямоугольная вкладка",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/file-tab.svg",
+    "width": 62,
+    "height": 65
+  },
+  {
+    "id": "frame-double-lens",
+    "label": "Парные ячейки",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/double-lens.svg",
+    "width": 126,
+    "height": 73
+  },
+  {
+    "id": "frame-socket-cover",
+    "label": "Крышка разъёма",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/socket-cover.svg",
+    "width": 80,
+    "height": 62
+  },
+  {
+    "id": "frame-hex-cap",
+    "label": "Шестигранник с козырьком",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/hex-cap.svg",
+    "width": 77,
+    "height": 71
+  },
+  {
+    "id": "frame-barcode",
+    "label": "Системный штрихкод",
+    "category": "Знаки",
+    "src": "/alias-workshop/frame/barcode.svg",
+    "width": 281,
+    "height": 79
+  },
+  {
+    "id": "frame-arrow-lattice",
+    "label": "Каркасное остриё",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-lattice.svg",
+    "width": 47,
+    "height": 47
+  },
+  {
+    "id": "frame-arrow-spear",
+    "label": "Раздвоенное остриё",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-spear.svg",
+    "width": 53,
+    "height": 49
+  },
+  {
+    "id": "frame-arrow-dart",
+    "label": "Дротик",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-dart.svg",
+    "width": 51,
+    "height": 49
+  },
+  {
+    "id": "frame-arrow-fork",
+    "label": "Направляющая вилка",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-fork.svg",
+    "width": 71,
+    "height": 35
+  },
+  {
+    "id": "frame-arrow-joint",
+    "label": "Шарнирная стрела",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-joint.svg",
+    "width": 50,
+    "height": 46
+  },
+  {
+    "id": "frame-arrow-fin",
+    "label": "Стрела с оперением",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-fin.svg",
+    "width": 54,
+    "height": 40
+  },
+  {
+    "id": "frame-arrow-circuit",
+    "label": "Контурная стрела",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-circuit.svg",
+    "width": 54,
+    "height": 40
+  },
+  {
+    "id": "frame-arrow-diamond",
+    "label": "Ромбовидный наконечник",
+    "category": "Стрелки",
+    "src": "/alias-workshop/frame/arrow-diamond.svg",
+    "width": 70,
+    "height": 38
+  },
+  {
+    "id": "frame-split-signal",
+    "label": "Разрезная линия",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/split-signal.svg",
+    "width": 276,
+    "height": 16
+  },
+  {
+    "id": "frame-elbow-track",
+    "label": "Ломаная с метками",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/elbow-track.svg",
+    "width": 274,
+    "height": 26
+  },
+  {
+    "id": "frame-raised-track",
+    "label": "Рейка со штриховкой",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/raised-track.svg",
+    "width": 272,
+    "height": 24
+  },
+  {
+    "id": "frame-crown-track",
+    "label": "Ступенчатый гребень",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/crown-track.svg",
+    "width": 276,
+    "height": 38
+  },
+  {
+    "id": "frame-led-track",
+    "label": "Рейка с индикаторами",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/led-track.svg",
+    "width": 273,
+    "height": 40
+  },
+  {
+    "id": "frame-comb-track",
+    "label": "Рейка с делениями",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/comb-track.svg",
+    "width": 270,
+    "height": 41
+  },
+  {
+    "id": "frame-notched-sill",
+    "label": "Рейка с уступом",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/notched-sill.svg",
+    "width": 274,
+    "height": 26
+  },
+  {
+    "id": "frame-twin-louvres",
+    "label": "Парные жалюзи",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/twin-louvres.svg",
+    "width": 277,
+    "height": 29
+  },
+  {
+    "id": "frame-corner-lamps",
+    "label": "Угловые огни",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/corner-lamps.svg",
+    "width": 143,
+    "height": 66
+  },
+  {
+    "id": "frame-twin-corners",
+    "label": "Верхние замки",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/twin-corners.svg",
+    "width": 136,
+    "height": 54
+  },
+  {
+    "id": "frame-slanted-base",
+    "label": "Нижняя фаска",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/slanted-base.svg",
+    "width": 127,
+    "height": 52
+  },
+  {
+    "id": "frame-beveled-pill",
+    "label": "Узкая трапеция",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/beveled-pill.svg",
+    "width": 133,
+    "height": 48
+  },
+  {
+    "id": "frame-hex-display",
+    "label": "Шестиугольный дисплей",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/hex-display.svg",
+    "width": 137,
+    "height": 57
+  },
+  {
+    "id": "frame-central-latch",
+    "label": "Центральный замок",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/central-latch.svg",
+    "width": 126,
+    "height": 67
+  },
+  {
+    "id": "frame-bridge-frame",
+    "label": "Рама с перемычкой",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/bridge-frame.svg",
+    "width": 140,
+    "height": 72
+  },
+  {
+    "id": "frame-striped-window",
+    "label": "Окно со штриховкой",
+    "category": "Рамки",
+    "src": "/alias-workshop/frame/striped-window.svg",
+    "width": 142,
+    "height": 82
+  },
+  {
+    "id": "frame-side-collars",
+    "label": "Боковые муфты",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/side-collars.svg",
+    "width": 143,
+    "height": 50
+  },
+  {
+    "id": "frame-hinged-bracket",
+    "label": "Скоба с упорами",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/hinged-bracket.svg",
+    "width": 147,
+    "height": 69
+  },
+  {
+    "id": "frame-double-rim",
+    "label": "Двойной обод",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/double-rim.svg",
+    "width": 145,
+    "height": 55
+  },
+  {
+    "id": "frame-lateral-pins",
+    "label": "Панель со штифтами",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/lateral-pins.svg",
+    "width": 160,
+    "height": 58
+  },
+  {
+    "id": "frame-slotted-guide",
+    "label": "Рейка с прорезями",
+    "category": "Линии",
+    "src": "/alias-workshop/frame/slotted-guide.svg",
+    "width": 285,
+    "height": 43
+  },
+  {
+    "id": "frame-wide-posts",
+    "label": "Широкие стойки",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/wide-posts.svg",
+    "width": 146,
+    "height": 61
+  },
+  {
+    "id": "frame-wide-recess",
+    "label": "Широкая ниша",
+    "category": "Панели",
+    "src": "/alias-workshop/frame/wide-recess.svg",
+    "width": 157,
+    "height": 63
+  }
+]

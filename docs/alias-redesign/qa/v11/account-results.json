@@ -1,0 +1,87 @@
+{
+  "origin": "http://127.0.0.1:3769",
+  "browser": "158.0.8127.38",
+  "startedUTC": "2026-11-24T17:06:59.915255+00:00",
+  "checks": [
+    {
+      "id": "header-entry",
+      "evidence": "Header controls are at least 44×44, do not overlap, and receive pointer hits inside all four corners at (320, 360, 390, 520, 720, 768, 900, 960, 1000, 1258, 1440, 1585, 1920, 3440)."
+    },
+    {
+      "id": "entry-controls",
+      "evidence": "Rules opened directly from the entry screen. Its sound control changed in both directions with Space and Enter."
+    },
+    {
+      "id": "alias-theme",
+      "evidence": "Day and night site preferences changed by keyboard in settings. The game surface kept the approved night theme."
+    },
+    {
+      "id": "header-room",
+      "evidence": "Header controls are at least 44×44, do not overlap, and receive pointer hits inside all four corners at (320, 360, 390, 520, 720, 768, 900, 960, 1000, 1258, 1440, 1585, 1920, 3440)."
+    },
+    {
+      "id": "room-header",
+      "evidence": "Keyboard copy returned the six-character code. The roster returned a same-room invitation targeting the host's actual team."
+    },
+    {
+      "id": "real-password-login",
+      "evidence": "Local bcrypt fixture authenticated through the real site login form. Modal returned to the original invite, code intact, with profile nickname in place of guest name."
+    },
+    {
+      "id": "team-invite-and-restore",
+      "evidence": "Two profiles saw the signed-in participant in the invited team. Reload restored the same player record and team with both members online."
+    },
+    {
+      "id": "room-rules",
+      "evidence": "Both the host and a guest opened and dismissed the rules from the illustrated lobby scene on desktop and mobile."
+    },
+    {
+      "id": "header-account",
+      "evidence": "Header controls are at least 44×44, do not overlap, and receive pointer hits inside all four corners at (320, 360, 390, 520, 720, 768, 900, 960, 1000, 1258, 1440, 1585, 1920, 3440)."
+    },
+    {
+      "id": "account-profile",
+      "evidence": "Authenticated nickname appeared in the host roster. Reload preserved membership. The profile menu loaded the real self-profile with nickname and edit-profile action, then closed."
+    },
+    {
+      "id": "catalog-codenames",
+      "evidence": "After leaving Alias, the real catalogue opened Codenames under the same account. Both its create panel and join-by-code form worked; no Codenames session was created."
+    }
+  ],
+  "screens": {
+    "login-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "login-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "account-profile-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    }
+  },
+  "headerDefects": [],
+  "passed": true,
+  "pageErrors": [],
+  "fixture": "Synthetic verified user, random password, dedicated preview SQLite only."
+}

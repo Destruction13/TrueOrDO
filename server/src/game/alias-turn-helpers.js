@@ -57,6 +57,10 @@ function findNextFullTeam(teams, players, currentTeamId) {
  * @returns {Object} - { shouldChange: boolean, newTeamId: string|null, newExplainerId: string|null }
  */
 function checkTurnChange(room, teams, players, getNextTeamAndExplainer) {
+  // Never move the turn during play (including a pause), review, or final results.
+  if (room.status !== "lobby") {
+    return { shouldChange: false, newTeamId: null, newExplainerId: null };
+  }
   // Если нет текущей команды (игра не начата) - ничего не меняем
   if (!room.currentTeamId) {
     console.log('[Alias Turn Check] No current team set, skipping');
@@ -93,7 +97,9 @@ function checkTurnChange(room, teams, players, getNextTeamAndExplainer) {
     }
     
     // Находим объясняющего для новой команды
-    const result = getNextTeamAndExplainer(teams, players, room.currentTeamId, room.currentExplainerId);
+    // Select only eligible teams: finding a full team and then advancing over the
+    // original list used to send the turn to the very next incomplete team.
+    const result = getNextTeamAndExplainer([nextFullTeam], players.filter(p => p.connectionStatus === "online"), null, null);
     
     console.log('[Alias Turn Check] Changing to team:', result.teamId);
     return {
@@ -101,6 +107,13 @@ function checkTurnChange(room, teams, players, getNextTeamAndExplainer) {
       newTeamId: result.teamId,
       newExplainerId: result.explainerId
     };
+  }
+
+  const explainer = players.find(p => p.id === room.currentExplainerId);
+  if (!explainer || explainer.teamId !== currentTeam.id || explainer.isSpectator || explainer.connectionStatus !== "online") {
+    const onlinePlayers = players.filter(p => p.connectionStatus === "online");
+    const result = getNextTeamAndExplainer([currentTeam], onlinePlayers, null, null);
+    return { shouldChange: true, newTeamId: result.teamId, newExplainerId: result.explainerId };
   }
   
   // Текущая команда полная - всё ОК

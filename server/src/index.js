@@ -9,6 +9,7 @@ const session = require("express-session");
 const cookieParser = require("cookie-parser");
 const { Server } = require("socket.io");
 const { PrismaClient } = require("@prisma/client");
+const { attachPlayerProfiles } = require("./social/player-profiles");
 
 async function resolveUserId(prisma, targetId) {
   if (!targetId) return null;
@@ -33,8 +34,16 @@ const { PrismaSessionStore } = require("./auth/session-store");
 const { createAuthRouter } = require("./auth/routes");
 const { createOAuthRouter } = require("./auth/oauth");
 const { createSubscriptionRouter, registerUserSocket, unregisterUserSocket } = require("./subscription/routes");
+const { registerProfileStatus } = require("./social/profile-status");
+const { registerFriendCodes } = require("./social/friend-codes");
+const { registerChatActions } = require("./social/chat-actions");
+const { sendClanInvite } = require("./social/clan-invites");
+const { createGamePresence } = require("./social/game-presence");
 const {
-  getDefaultAliasSettings,
+  withAliasRoomLock,
+  transferOfflineAliasHost, aliasHostGraceMs,
+  createAliasSettings, aliasRejoinToken, canRestoreAliasPlayer, aliasPhaseKey, aliasWordKey,
+  getAliasReceipt, saveAliasReceipt, newAliasGameKey,
   normalizeAliasSettings,
   serializeSettings: serializeAliasSettings,
   generateAliasRoomCode,
@@ -43,15 +52,14 @@ const {
   buildAliasRoomState,
   stopAliasTimer,
   isAliasPaused,
-  buildDeck,
   getNextWord,
   getNextTeamAndExplainer,
   resetExplainerIndexes,
-  addWordToHistory,
   getRoundHistory,
+  getAliasProgress,
+  setAliasHistory,
   getRoundTeamId,
   clearRoundHistory,
-  updateWordInHistory,
   updateCyberLeaderboard,
   getCyberLeaderboard,
   clearCyberLeaderboard,
@@ -87,6 +95,11 @@ const {
   recordPlayerJoin,
   recordPlayerLeave
 } = require("./game/stats");
+const { createCodenamesStatsRecorder } = require("./game/codenames-stats");
+const recordCodenamesRevealStats = createCodenamesStatsRecorder({
+  recordRound: recordCodenamesRoundComplete,
+  recordGame: recordCodenamesGameComplete,
+});
 
 const {
   TEAMS: CODENAMES_TEAMS,
@@ -598,8 +611,28 @@ app.use("/api", createOAuthRouter(prisma));
 // ===========================================================================
 // STATIC FILES (Client)
 // ===========================================================================
-const clientDist = path.join(__dirname, "..", "..", "client", "dist");
+const clientDist = process.env.PARTYCHAOS_CLIENT_DIST || path.join(__dirname, "..", "..", "client", "dist");
 if (fs.existsSync(clientDist)) {
+  const indexPath = path.join(clientDist, "index.html");
+  app.get(["/alias", "/alias/:code"], (_req, res, next) => {
+    const origin = new URL(CLIENT_ORIGIN).origin.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+    const tags = [
+      '<title>Alias — PartyChaos</title>',
+      '<meta property="og:type" content="website">',
+      '<meta property="og:title" content="Alias — PartyChaos">',
+      '<meta property="og:description" content="Объясняйте слова на время и играйте командами с друзьями.">',
+      '<meta name="twitter:card" content="summary_large_image">',
+      `<meta property="og:url" content="${origin}/alias">`,
+      `<meta property="og:image" content="${origin}/alias-art/partychaos-alias.jpg">`,
+      '<meta property="og:image:width" content="1200">',
+      '<meta property="og:image:height" content="630">',
+      '<meta property="og:image:alt" content="PartyChaos. Alias — командная игра в слова.">'
+    ].join("\n");
+    fs.readFile(indexPath, "utf8", (error, html) => {
+      if (error) return next(error);
+      res.type("html").send(html.replace(/<title>[^<]*<\/title>/, tags));
+    });
+  });
   app.use(express.static(clientDist));
   app.get("*", (req, res, next) => {
     // �� ������������� API � uploads
@@ -673,8 +706,7 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     if (socket.data.userId) {
       unregisterUserSocket(socket.data.userId, socket.id);
-      // End activity session when user disconnects
-      endActivitySession(socket.data.userId).catch(e => console.error("[Activity] End session error:", e));
+      gamePresence.release(socket);
     }
   });
 });
@@ -747,6 +779,7 @@ function emitToSocialUser(userId, event, data) {
     io.to(sid).emit(event, data);
   });
 }
+const gamePresence = createGamePresence({ prisma, sockets: () => io.sockets.sockets.values(), emitToUser: emitToSocialUser, startSession: startActivitySession, endSession: endActivitySession });
 
 // Emotional (in-memory)
 const emotionalPlayerSockets = new Map(); // playerId -> socketId
@@ -792,7 +825,7 @@ async function trackGameSession(socket, gameType, roomCode) {
 
   if (userId) {
     try {
-      await startActivitySession(userId, gameType, roomCode);
+      await gamePresence.enter(socket, gameType, roomCode);
       console.log(`[Activity] Started ${gameType} session for user ${userId} in room ${roomCode}`);
     } catch (e) {
       console.error(`[Activity] ${gameType} session start error:`, e);
@@ -924,6 +957,7 @@ async function buildRoomState(roomId) {
     where: { roomId },
     orderBy: { joinedAt: "asc" }
   });
+  await attachPlayerProfiles(prisma, players);
   const round = await prisma.round.findFirst({
     where: { roomId },
     orderBy: { startedAt: "desc" },
@@ -1753,53 +1787,7 @@ async function leaveAllRooms(socket) {
 
   // ����� �� Alias
   if (socket.data.aliasRoomId && socket.data.aliasPlayerId) {
-    const roomId = socket.data.aliasRoomId;
-    const playerId = socket.data.aliasPlayerId;
-    try {
-      const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-      const player = await prisma.aliasPlayer.findUnique({ where: { id: playerId } });
-      const oldTeamId = player?.teamId;
-
-      // ���������� ����� � ����
-      if (player?.visitorId) {
-        recordPlayerLeave(player.visitorId, "alias", io);
-      }
-
-      // �������� �����
-      if (room && room.hostId === playerId) {
-        const remainingPlayers = await prisma.aliasPlayer.findMany({
-          where: { roomId, id: { not: playerId } },
-          orderBy: { joinedAt: "asc" }
-        });
-        const newHost = remainingPlayers[0];
-        if (newHost) {
-          await prisma.aliasRoom.update({
-            where: { id: roomId },
-            data: { hostId: newHost.id }
-          });
-          io.to(`alias:${roomId}`).emit("alias:host:changed", { newHostId: newHost.id, newHostName: newHost.name });
-        }
-      }
-
-      await prisma.aliasPlayer.delete({ where: { id: playerId } }).catch(() => { });
-
-      if (oldTeamId) {
-        const remaining = await prisma.aliasPlayer.count({ where: { teamId: oldTeamId } });
-        if (remaining === 0) {
-          await prisma.aliasTeam.delete({ where: { id: oldTeamId } }).catch(() => { });
-        }
-      }
-
-      socket.leave(`alias:${roomId}`);
-      aliasPlayerSockets.delete(playerId);
-
-      const state = await buildAliasRoomState(prisma, roomId);
-      io.to(`alias:${roomId}`).emit("alias:state:sync", state);
-    } catch (e) {
-      console.error("leaveAllRooms: Alias error:", e);
-    }
-    socket.data.aliasRoomId = null;
-    socket.data.aliasPlayerId = null;
+    await withAliasRoomLock(socket.data.aliasRoomId, () => socket.leaveAliasMembership());
   }
 
   // ����� �� Emotional � ���������� disconnect ������ leave, ����� ��������� �����
@@ -3672,11 +3660,145 @@ io.on("connection", (socket) => {
   // ALIAS GAME EVENTS
   // ===========================================================================
 
-  socket.on("alias:room:create", async (payload, ack) => {
-    const name = normalizeName(payload?.name);
+  function onAliasRoomAction(event, handler) {
+    socket.on(event, (payload, ack) => {
+      const entering = event === "alias:room:create" || event === "alias:room:join";
+      const actor = entering ? payload?.visitorId || socket.id : socket.data.aliasPlayerId;
+      const actionId = payload?.actionId;
+      const receiptKey = typeof actionId === "string" && actionId.length > 0 && actionId.length <= 128
+        ? JSON.stringify([actor, event, actionId]) : null;
+      const lock = entering || event === "alias:room:rejoin"
+        ? `alias-entry:${payload?.visitorId || socket.id}`
+        : socket.data.aliasRoomId || `alias-socket:${socket.id}`;
+      return withAliasRoomLock(lock, async () => {
+        const receipt = receiptKey && getAliasReceipt(receiptKey);
+        if (receipt) {
+          if (entering && receipt.roomId) {
+            const room = await prisma.aliasRoom.findUnique({ where: { id: receipt.roomId } });
+            const player = room && await prisma.aliasPlayer.findUnique({ where: { id: receipt.playerId } });
+            if (!player) return ack?.({ ok: false, error: "Это участие в комнате уже завершилось." });
+            return restoreAliasMembership(room, player, ack);
+          }
+          return ack?.(receipt);
+        }
+        if (payload?.expectedPhase !== undefined || payload?.expectedWord !== undefined) {
+          const roomId = socket.data.aliasRoomId;
+          const room = roomId && await prisma.aliasRoom.findUnique({ where: { id: roomId } });
+          if (!room || (payload.expectedPhase !== undefined && payload.expectedPhase !== aliasPhaseKey(room)) ||
+              (payload.expectedWord !== undefined && payload.expectedWord !== aliasWordKey(room))) {
+            const state = room ? await buildAliasRoomState(prisma, room.id) : null;
+            if (room) await restoreAliasPrivateState(room.id, socket.data.aliasPlayerId);
+            return ack?.({ ok: false, errorCode: "STALE_ACTION", error: "Состояние игры изменилось. Данные обновлены.", state });
+          }
+        }
+        return handler(payload, result => {
+          if (receiptKey && result?.ok) saveAliasReceipt(receiptKey, entering
+            ? { roomId: result.state.room.id, playerId: result.playerId } : result);
+          ack?.(result);
+        });
+      }).catch(error => {
+        console.error(`[Alias] ${event} failed:`, error);
+        if (typeof ack === "function") ack({ ok: false, error: "Не удалось выполнить действие. Попробуйте ещё раз." });
+      });
+    });
+  }
+
+  async function restoreAliasMembership(room, player, ack) {
+    if (socket.data.aliasRoomId && socket.data.aliasRoomId !== room.id) await leaveAllRooms(socket);
+    return withAliasRoomLock(room.id, () => bindAliasMembership(room, player, ack));
+  }
+
+  async function bindAliasMembership(room, player, ack) {
+    const playerId = player.id;
+    const existingSocketId = aliasPlayerSockets.get(playerId);
+    if (existingSocketId && existingSocketId !== socket.id) {
+      const existingSocket = io.sockets.sockets.get(existingSocketId);
+      if (existingSocket) {
+        console.log("[Alias Rejoin] Disconnecting old socket for player:", playerId);
+        existingSocket.data.aliasRoomId = null;
+        existingSocket.data.aliasPlayerId = null;
+        existingSocket.emit("alias:session:replaced", { message: "Игра открыта в другой вкладке." });
+        existingSocket.disconnect(true);
+      }
+    }
+
+    // ��������� ������ �� online
+    await prisma.aliasPlayer.update({
+      where: { id: playerId },
+      data: { connectionStatus: "online", lastSeen: new Date() }
+    });
+
+    await transferOfflineAliasHost(prisma, io, room.id);
+    socket.data.aliasRoomId = room.id;
+    socket.data.aliasPlayerId = player.id;
+    socket.data.visitorId = player.visitorId; // ��������� ��� ������ ������� ��� ������
+    aliasPlayerSockets.set(player.id, socket.id);
+    socket.join(`alias:${room.id}`);
+
+    // Activity tracking: start session on rejoin
+    if (player.visitorId) {
+      trackGameSession(socket, "alias", room.code);
+    }
+
+    // ���������� � ����������
+    io.to(`alias:${room.id}`).emit("alias:player:reconnected", {
+      playerId: player.id,
+      playerName: player.name
+    });
+
+    await recoverAliasClock(room.id);
+    const state = await buildAliasRoomState(prisma, room.id);
+    io.to(`alias:${room.id}`).emit("alias:state:sync", state);
+
+    // �������������� ������� ��������� CyberRunner ������ ��� ������������������� �������
+    socket.emit("alias:cyber:leaderboard", { leaderboard: getCyberLeaderboard(room.id) });
+
+    // ��������� ���������� �������� �������� ������ ��� ������������������� �������
+    const timer = aliasTimers.get(room.id);
+    if (timer) {
+      socket.emit("alias:timer:tick", { remaining: timer.remaining });
+    }
+    const review = aliasReviewTimers.get(room.id);
+    if (review?.endsAt) {
+      const remaining = Math.max(0, Math.ceil((review.endsAt - Date.now()) / 1000));
+      socket.emit("alias:review:tick", { remaining });
+    }
+
+    await restoreAliasPrivateState(room.id, player.id);
+    if (ack) ack({ ok: true, state, playerId, rejoinToken: aliasRejoinToken(room, playerId), reconnected: true });
+  }
+
+  async function restoreAliasPrivateState(roomId, playerId) {
+    const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
+    if (!room) return;
+    socket.emit("alias:paused", { isPaused: isAliasPaused(roomId) });
+    if (room.status === "playing") {
+      socket.emit("alias:history:updated", { history: getAliasProgress(roomId) });
+    }
+    if (room.status === "playing" && room.currentExplainerId === playerId && room.currentWordId) {
+      const word = await prisma.aliasWord.findUnique({ where: { id: room.currentWordId } });
+      if (word) socket.emit("alias:word:current", { word: word.text, wordKey: aliasWordKey(room) });
+    }
+    if (room.status === "reviewing") {
+      socket.emit("alias:turn:ended", { reason: "restored", roundHistory: getRoundHistory(roomId) });
+    }
+    if (room.status === "finished") {
+      const teams = await prisma.aliasTeam.findMany({ where: { roomId }, orderBy: { turnOrder: "asc" } });
+      const winner = [...teams].sort((a, b) => b.score - a.score || a.turnOrder - b.turnOrder)[0];
+      if (winner) socket.emit("alias:game:finished", {
+        winnerId: winner.id, winnerName: winner.name,
+        winnerIds: teams.filter(t => t.score === winner.score).map(t => t.id),
+        isDraw: teams.filter(t => t.score === winner.score).length > 1,
+        finalScores: teams.map(t => ({ id: t.id, name: t.name, score: t.score }))
+      });
+    }
+  }
+
+  onAliasRoomAction("alias:room:create", async (payload, ack) => {
+    const name = normalizeAliasName(payload?.name);
     const visitorId = payload?.visitorId || null;
     if (!name) {
-      if (ack) ack({ ok: false, error: "Name required" });
+      if (ack) ack({ ok: false, error: "Введите имя игрока." });
       return;
     }
 
@@ -3718,30 +3840,16 @@ io.on("connection", (socket) => {
     }
 
     const code = await generateAliasRoomCode(prisma);
-    const settings = getDefaultAliasSettings();
+    const settings = createAliasSettings(payload?.difficulty);
 
-    const room = await prisma.aliasRoom.create({
-      data: {
-        code,
-        hostId: "pending",
-        settings: JSON.stringify(settings)
-      }
-    });
-
-    const player = await prisma.aliasPlayer.create({
-      data: {
-        roomId: room.id,
-        name,
-        avatarUrl,
-        frameSlug,
-        nicknameStyle: nicknameStyle ? JSON.stringify(nicknameStyle) : null,
-        visitorId
-      }
-    });
-
-    await prisma.aliasRoom.update({
-      where: { id: room.id },
-      data: { hostId: player.id }
+    const { room, player } = await prisma.$transaction(async tx => {
+      const room = await tx.aliasRoom.create({ data: { code, hostId: "pending", settings: serializeAliasSettings(settings) } });
+      const player = await tx.aliasPlayer.create({ data: {
+        roomId: room.id, name, avatarUrl, frameSlug, visitorId,
+        nicknameStyle: nicknameStyle ? JSON.stringify(nicknameStyle) : null
+      } });
+      await tx.aliasRoom.update({ where: { id: room.id }, data: { hostId: player.id } });
+      return { room, player };
     });
 
     socket.data.aliasRoomId = room.id;
@@ -3762,24 +3870,23 @@ io.on("connection", (socket) => {
     // �������������� ������� ��������� CyberRunner
     socket.emit("alias:cyber:leaderboard", { leaderboard: getCyberLeaderboard(room.id) });
 
-    if (ack) ack({ ok: true, state, playerId: player.id });
+    await restoreAliasPrivateState(room.id, player.id);
+    if (ack) ack({ ok: true, state, playerId: player.id, rejoinToken: aliasRejoinToken(room, player.id) });
   });
 
-  socket.on("alias:room:join", async (payload, ack) => {
-    const name = normalizeName(payload?.name);
-    const code = normalizeName(payload?.code).toUpperCase();
+  onAliasRoomAction("alias:room:join", async (payload, ack) => {
+    const name = normalizeAliasName(payload?.name);
+    const code = normalizeAliasName(payload?.code).toUpperCase();
     const visitorId = payload?.visitorId || null;
     if (!name || !code) {
-      if (ack) ack({ ok: false, error: "��� � ��� �����������" });
+      if (ack) ack({ ok: false, error: "Имя и код комнаты обязательны." });
       return;
     }
 
     // ������� �� ���� ���������� ������ ����� ��������������
-    await leaveAllRooms(socket);
-
     const room = await prisma.aliasRoom.findUnique({ where: { code } });
     if (!room) {
-      if (ack) ack({ ok: false, error: "������� �� �������" });
+      if (ack) ack({ ok: false, errorCode: "ROOM_NOT_FOUND", error: "Комната не найдена. Проверьте код." });
       return;
     }
 
@@ -3792,51 +3899,15 @@ io.on("connection", (socket) => {
     }
 
     if (player) {
-      // ��������� ������������� ������
-      await prisma.aliasPlayer.update({
-        where: { id: player.id },
-        data: { connectionStatus: "online", lastSeen: new Date() }
-      });
-
-      socket.data.aliasRoomId = room.id;
-      socket.data.aliasPlayerId = player.id;
-      socket.data.visitorId = visitorId; // ��������� ��� ������ ������� ��� ������
-      aliasPlayerSockets.set(player.id, socket.id);
-      socket.join(`alias:${room.id}`);
-      setAutoLeaveTimer(socket);
-
-      io.to(`alias:${room.id}`).emit("alias:player:reconnected", { playerId: player.id, playerName: player.name });
-
-      const state = await buildAliasRoomState(prisma, room.id);
-      io.to(`alias:${room.id}`).emit("alias:state:sync", state);
-
-      // �������������� ������� ��������� CyberRunner ������ ��� ������������������� �������
-      socket.emit("alias:cyber:leaderboard", { leaderboard: getCyberLeaderboard(room.id) });
-
-      // ��������� ���������� �������� �������� ������ ��� ������������������� �������
-      const timer = aliasTimers.get(room.id);
-      if (timer) {
-        socket.emit("alias:timer:tick", { remaining: timer.remaining });
+      if (!canRestoreAliasPlayer(room, player, payload, socket)) {
+        return ack?.({ ok: false, errorCode: "SESSION_MISMATCH", error: "Это место уже занято. Восстановите игру из исходной вкладки." });
       }
-      const review = aliasReviewTimers.get(room.id);
-      if (review?.endsAt) {
-        const remaining = Math.max(0, Math.ceil((review.endsAt - Date.now()) / 1000));
-        socket.emit("alias:review:tick", { remaining });
-      }
-
-      // ���������� ����� ����� � ���� ��� ����������
-      if (visitorId) {
-        recordPlayerJoin(visitorId, "alias");
-        trackGameSession(socket, "alias", room.code);
-      }
-
-      if (ack) ack({ ok: true, state, playerId: player.id, reconnected: true });
-      return;
+      return restoreAliasMembership(room, player, ack);
     }
 
-    // ����� �����
+    await leaveAllRooms(socket);
     const takenNames = players.filter(p => p.connectionStatus !== "left").map(p => p.name.toLowerCase());
-    const finalName = makeUniqueName(name, takenNames);
+    const finalName = makeUniqueAliasName(name, takenNames);
 
     // ���� avatarUrl, frameSlug � nicknameStyle �� payload ��� �� ������ ������������
     let avatarUrl = payload?.avatarUrl || null;
@@ -3906,97 +3977,48 @@ io.on("connection", (socket) => {
       trackGameSession(socket, "alias", room.code);
     }
 
-    if (ack) ack({ ok: true, state, playerId: player.id });
+    await restoreAliasPrivateState(room.id, player.id);
+    if (ack) ack({ ok: true, state, playerId: player.id, rejoinToken: aliasRejoinToken(room, player.id) });
   });
 
-  socket.on("alias:room:rejoin", async (payload, ack) => {
-    console.log("[Alias Rejoin] Received rejoin request:", payload);
+  onAliasRoomAction("alias:room:rejoin", async (payload, ack) => {
     const { playerId, roomCode } = payload || {};
     if (!playerId || !roomCode) {
-      if (ack) ack({ ok: false, error: "Missing data" });
+      if (ack) ack({ ok: false, error: "Не хватает данных. Обновите комнату и повторите действие." });
       return;
     }
 
     const room = await prisma.aliasRoom.findUnique({ where: { code: roomCode.toUpperCase() } });
     if (!room) {
-      if (ack) ack({ ok: false, error: "Room not found" });
+      if (ack) ack({ ok: false, error: "Комната закрыта или код введён неверно." });
       return;
     }
 
     const player = await prisma.aliasPlayer.findUnique({ where: { id: playerId } });
     if (!player || player.roomId !== room.id) {
-      if (ack) ack({ ok: false, error: "Player not found" });
+      if (ack) ack({ ok: false, error: "Участник не найден в этой комнате." });
       return;
     }
 
     // ���� � ������ ��� ���� �������� ����� � ��������� ������ (��� ������� ��� reconnect)
-    const existingSocketId = aliasPlayerSockets.get(playerId);
-    if (existingSocketId && existingSocketId !== socket.id) {
-      const existingSocket = io.sockets.sockets.get(existingSocketId);
-      if (existingSocket) {
-        console.log("[Alias Rejoin] Disconnecting old socket for player:", playerId);
-        existingSocket.data.aliasRoomId = null;
-        existingSocket.data.aliasPlayerId = null;
-        existingSocket.emit("alias:session:replaced", { message: "Session replaced by another tab" });
-        existingSocket.disconnect(true);
-      }
+    if (!canRestoreAliasPlayer(room, player, payload, socket)) {
+      return ack?.({ ok: false, errorCode: "SESSION_MISMATCH", error: "Участие не подтверждено. Войдите в комнату как новый участник с другого устройства." });
     }
-
-    // ��������� ������ �� online
-    await prisma.aliasPlayer.update({
-      where: { id: playerId },
-      data: { connectionStatus: "online", lastSeen: new Date() }
-    });
-
-    socket.data.aliasRoomId = room.id;
-    socket.data.aliasPlayerId = player.id;
-    socket.data.visitorId = player.visitorId; // ��������� ��� ������ ������� ��� ������
-    aliasPlayerSockets.set(player.id, socket.id);
-    socket.join(`alias:${room.id}`);
-
-    // Activity tracking: start session on rejoin
-    if (player.visitorId) {
-      trackGameSession(socket, "alias", room.code);
-    }
-
-    // ���������� � ����������
-    io.to(`alias:${room.id}`).emit("alias:player:reconnected", {
-      playerId: player.id,
-      playerName: player.name
-    });
-
-    const state = await buildAliasRoomState(prisma, room.id);
-    io.to(`alias:${room.id}`).emit("alias:state:sync", state);
-
-    // �������������� ������� ��������� CyberRunner ������ ��� ������������������� �������
-    socket.emit("alias:cyber:leaderboard", { leaderboard: getCyberLeaderboard(room.id) });
-
-    // ��������� ���������� �������� �������� ������ ��� ������������������� �������
-    const timer = aliasTimers.get(room.id);
-    if (timer) {
-      socket.emit("alias:timer:tick", { remaining: timer.remaining });
-    }
-    const review = aliasReviewTimers.get(room.id);
-    if (review?.endsAt) {
-      const remaining = Math.max(0, Math.ceil((review.endsAt - Date.now()) / 1000));
-      socket.emit("alias:review:tick", { remaining });
-    }
-
-    if (ack) ack({ ok: true, state, playerId: player.id });
+    return restoreAliasMembership(room, player, ack);
   });
 
-  socket.on("alias:teams:create", async (payload, ack) => {
+  onAliasRoomAction("alias:teams:create", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
     // ���������, �� ��� �� ����
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (room && (room.status === "playing" || room.status === "reviewing")) {
-      if (ack) ack({ ok: false, error: "������ ��������� ������� �� ����� ����" });
+    if (room && room.status !== "lobby") {
+      if (ack) ack({ ok: false, error: "Создавать команды можно между ходами." });
       return;
     }
 
@@ -4005,13 +4027,13 @@ io.on("connection", (socket) => {
     const oldTeamId = player?.teamId;
 
     const teams = await prisma.aliasTeam.findMany({ where: { roomId } });
-    const teamName = normalizeName(payload?.name) || `������� ${teams.length + 1}`;
+    const teamName = normalizeAliasName(payload?.name) || `Команда ${teams.length + 1}`;
 
     const team = await prisma.aliasTeam.create({
       data: {
         roomId,
         name: teamName,
-        turnOrder: teams.length,
+        turnOrder: Math.max(-1, ...teams.map(t => t.turnOrder)) + 1,
         creatorId: playerId // ��������� ��������� �������
       }
     });
@@ -4023,7 +4045,7 @@ io.on("connection", (socket) => {
     });
 
     // ������� ������ �������, ���� � ��� ������ �� ��������
-    if (oldTeamId) {
+    if (oldTeamId && !room?.gameStartedAt) {
       const remaining = await prisma.aliasPlayer.count({ where: { teamId: oldTeamId } });
       if (remaining === 0) {
         await prisma.aliasTeam.delete({ where: { id: oldTeamId } });
@@ -4036,31 +4058,33 @@ io.on("connection", (socket) => {
     if (ack) ack({ ok: true, teamId: team.id });
   });
 
-  socket.on("alias:teams:rename", async (payload, ack) => {
+  onAliasRoomAction("alias:teams:rename", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
     const { teamId, name } = payload || {};
 
     if (!roomId || !teamId || !name?.trim()) {
-      if (ack) ack({ ok: false, error: "Missing data" });
+      if (ack) ack({ ok: false, error: "Не хватает данных. Обновите комнату и повторите действие." });
       return;
     }
 
     const team = await prisma.aliasTeam.findUnique({ where: { id: teamId } });
     if (!team || team.roomId !== roomId) {
-      if (ack) ack({ ok: false, error: "Team not found" });
+      if (ack) ack({ ok: false, error: "Команда больше не существует. Выберите другую." });
       return;
     }
 
     // ��������������� ����� ����� �����, ������� ������� � ���� �������.
     const player = await prisma.aliasPlayer.findUnique({ where: { id: playerId } });
     if (!player || player.roomId !== roomId) {
-      if (ack) ack({ ok: false, error: "����� �� ������" });
+      if (ack) ack({ ok: false, error: "Участник не найден." });
       return;
     }
 
+    const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
+    if (room?.status !== "lobby") return ack?.({ ok: false, error: "Команду можно переименовать между ходами." });
     if (player.teamId !== teamId) {
-      if (ack) ack({ ok: false, error: "������������� ����� ������ �������� ���� �������" });
+      if (ack) ack({ ok: false, error: "Переименовать можно только свою команду." });
       return;
     }
 
@@ -4075,26 +4099,26 @@ io.on("connection", (socket) => {
     if (ack) ack({ ok: true });
   });
 
-  socket.on("alias:teams:join", async (payload, ack) => {
+  onAliasRoomAction("alias:teams:join", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
     const teamId = payload?.teamId;
 
     if (!roomId || !playerId || !teamId) {
-      if (ack) ack({ ok: false, error: "Missing data" });
+      if (ack) ack({ ok: false, error: "Не хватает данных. Обновите комнату и повторите действие." });
       return;
     }
 
     // ������ �������������� �� ����� ����
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (room && (room.status === "playing" || room.status === "reviewing")) {
-      if (ack) ack({ ok: false, error: "������ �������� � ������� �� ����� ����" });
+    if (room && room.status !== "lobby") {
+      if (ack) ack({ ok: false, error: "Вступить в команду можно между ходами." });
       return;
     }
 
     const team = await prisma.aliasTeam.findUnique({ where: { id: teamId } });
     if (!team || team.roomId !== roomId) {
-      if (ack) ack({ ok: false, error: "Team not found" });
+      if (ack) ack({ ok: false, error: "Команда больше не существует. Выберите другую." });
       return;
     }
 
@@ -4110,7 +4134,7 @@ io.on("connection", (socket) => {
     });
 
     // ������� ������ �������, ���� � ��� ������ �� ��������
-    if (oldTeamId && oldTeamId !== teamId) {
+    if (oldTeamId && oldTeamId !== teamId && !room?.gameStartedAt) {
       const remaining = await prisma.aliasPlayer.count({ where: { teamId: oldTeamId } });
       if (remaining === 0) {
         await prisma.aliasTeam.delete({ where: { id: oldTeamId } });
@@ -4126,19 +4150,19 @@ io.on("connection", (socket) => {
     if (ack) ack({ ok: true });
   });
 
-  socket.on("alias:teams:leave", async (payload, ack) => {
+  onAliasRoomAction("alias:teams:leave", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
 
     if (!roomId || !playerId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
     // ������ ������ �� ������� �� ����� ����
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (room && room.status === "playing") {
-      if (ack) ack({ ok: false, error: "Cannot leave team during game" });
+    if (room && room.status !== "lobby") {
+      if (ack) ack({ ok: false, error: "Выйти из команды можно между ходами." });
       return;
     }
 
@@ -4152,7 +4176,7 @@ io.on("connection", (socket) => {
     });
 
     // ������� ������� ������ ���� � ��� ������ �� ��������
-    if (oldTeamId) {
+    if (oldTeamId && !room?.gameStartedAt) {
       const remaining = await prisma.aliasPlayer.count({ where: { teamId: oldTeamId } });
       if (remaining === 0) {
         await prisma.aliasTeam.delete({ where: { id: oldTeamId } });
@@ -4168,12 +4192,12 @@ io.on("connection", (socket) => {
     if (ack) ack({ ok: true });
   });
 
-  socket.on("alias:teams:shuffle", async (payload, ack) => {
+  onAliasRoomAction("alias:teams:shuffle", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
 
     if (!roomId || !playerId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
@@ -4189,33 +4213,37 @@ io.on("connection", (socket) => {
     if (ack) ack({ ok: true });
   });
 
-  socket.on("alias:settings:update", async (payload, ack) => {
+  onAliasRoomAction("alias:settings:update", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
 
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
     if (!room || room.hostId !== playerId) {
-      if (ack) ack({ ok: false, error: "Host only" });
+      if (ack) ack({ ok: false, error: "Это действие доступно ведущему комнаты." });
       return;
     }
 
+    if (room.status !== "lobby") {
+      if (ack) ack({ ok: false, error: "Настройки можно менять между ходами" });
+      return;
+    }
     const currentSettings = normalizeAliasSettings(room.settings);
-    const newSettings = {
+    const newSettings = normalizeAliasSettings({
       ...currentSettings,
-      ...(payload?.difficulty && { difficulty: payload.difficulty }),
-      ...(payload?.turnSeconds && { turnSeconds: Math.max(30, Math.min(300, payload.turnSeconds)) }),
-      ...(payload?.targetScore && { targetScore: Math.max(10, Math.min(100, payload.targetScore)) }),
-      ...(typeof payload?.skipPenalty === "number" && { skipPenalty: payload.skipPenalty === -1 ? -1 : 0 })
-    };
-
+      ...Object.fromEntries(["difficulty", "turnSeconds", "targetScore", "skipPenalty"]
+        .filter(key => payload?.[key] !== undefined).map(key => [key, payload[key]]))
+    });
     await prisma.aliasRoom.update({
       where: { id: roomId },
-      data: { settings: JSON.stringify(newSettings) }
+      data: {
+        settings: serializeAliasSettings(newSettings),
+        ...(newSettings.difficulty !== currentSettings.difficulty ? { deck: "[]" } : {})
+      }
     });
 
     const state = await buildAliasRoomState(prisma, roomId);
@@ -4224,12 +4252,12 @@ io.on("connection", (socket) => {
     if (ack) ack({ ok: true });
   });
 
-  socket.on("alias:ready:set", async (payload, ack) => {
+  onAliasRoomAction("alias:ready:set", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
 
     if (!roomId || !playerId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
@@ -4237,11 +4265,11 @@ io.on("connection", (socket) => {
 
     // ��������� ������ ������� - ������ ���������� �� ����� ��������� ������
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (room?.status === "reviewing") {
-      if (ack) ack({ ok: false, error: "��������� ������������� ������" });
+    const player = await prisma.aliasPlayer.findUnique({ where: { id: playerId } });
+    if (!room || room.status !== "lobby" || !player?.teamId || player.isSpectator || player.connectionStatus !== "online") {
+      if (ack) ack({ ok: false, error: "Готовность доступна участникам команды перед ходом" });
       return;
     }
-
     await prisma.aliasPlayer.update({
       where: { id: playerId },
       data: { isReady }
@@ -4271,7 +4299,7 @@ io.on("connection", (socket) => {
 
     if (allReady && teamsWithEnoughPlayers.length > 0 && room.status === "lobby" && !room.currentExplainerId) {
       // �������� ������ ������� � ����������� ����������� ������� � ������� ������������
-      const { teamId, explainerId } = getNextTeamAndExplainer(teamsWithEnoughPlayers, players, null, null);
+      const { teamId, explainerId } = getNextTeamAndExplainer(teamsWithEnoughPlayers, players.filter(p => p.connectionStatus === "online"), null, null);
 
       if (teamId && explainerId) {
         await prisma.aliasRoom.update({
@@ -4287,27 +4315,28 @@ io.on("connection", (socket) => {
     if (ack) ack({ ok: true });
   });
 
-  socket.on("alias:turn:start", async (payload, ack) => {
+  onAliasRoomAction("alias:turn:start", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
+    await checkAndUpdateAliasTurn(prisma, roomId, io);
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (!room || room.status === "playing") {
-      if (ack) ack({ ok: false, error: "Cannot start now" });
+    if (!room || room.status !== "lobby") {
+      if (ack) ack({ ok: false, error: "Начать ход можно на этапе подготовки." });
       return;
     }
 
     // ������ ������ ����� �����, ���� �� ���������� ����� �����������
     if (room.status === "reviewing") {
-      if (ack) ack({ ok: false, error: "������� ����������� ����� ����������� ������" });
+      if (ack) ack({ ok: false, error: "Сначала подтвердите результат предыдущего хода." });
       return;
     }
 
     if (isAliasPaused(roomId)) {
-      if (ack) ack({ ok: false, error: "Game is paused" });
+      if (ack) ack({ ok: false, error: "Игра приостановлена. Дождитесь продолжения хода." });
       return;
     }
 
@@ -4315,7 +4344,7 @@ io.on("connection", (socket) => {
     const teams = await prisma.aliasTeam.findMany({ where: { roomId }, orderBy: { turnOrder: "asc" } });
 
     if (teams.length < 1) {
-      if (ack) ack({ ok: false, error: "����� ������� 1 �������" });
+      if (ack) ack({ ok: false, error: "Создайте хотя бы одну команду." });
       return;
     }
 
@@ -4331,7 +4360,7 @@ io.on("connection", (socket) => {
     }
 
     if (!activeTeamId) {
-      if (ack) ack({ ok: false, error: "��� ������� � ����������� ����������� �������" });
+      if (ack) ack({ ok: false, error: "Нужна команда минимум с двумя игроками онлайн." });
       return;
     }
 
@@ -4339,7 +4368,7 @@ io.on("connection", (socket) => {
     const activeTeamPlayers = players.filter(p => p.teamId === activeTeamId && p.connectionStatus === "online" && !p.isSpectator);
 
     if (activeTeamPlayers.length < 2) {
-      if (ack) ack({ ok: false, error: "� ������� ������������ ������� (����� ������� 2)" });
+      if (ack) ack({ ok: false, error: "Для хода нужны хотя бы два игрока команды онлайн." });
       return;
     }
 
@@ -4347,7 +4376,7 @@ io.on("connection", (socket) => {
     const allReady = activeTeamPlayers.every(p => p.isReady);
 
     if (!allReady) {
-      if (ack) ack({ ok: false, error: "�� ��� ������ ������� ������" });
+      if (ack) ack({ ok: false, error: "Дождитесь готовности всех игроков команды." });
       return;
     }
 
@@ -4360,46 +4389,29 @@ io.on("connection", (socket) => {
     // ������ ����������� ����������� ����� ������ ���
     const startingPlayerId = socket.data.aliasPlayerId;
     if (room.currentExplainerId && room.currentExplainerId !== startingPlayerId) {
-      if (ack) ack({ ok: false, error: "������ ����������� ����� ������ ���" });
+      if (ack) ack({ ok: false, error: "Начать ход может только объясняющий." });
       return;
     }
 
     const settings = normalizeAliasSettings(room.settings);
 
     // Build deck if needed
-    let deck = JSON.parse(room.deck || "[]");
-    if (deck.length === 0) {
-      deck = await buildDeck(prisma, settings.difficulty);
-      await prisma.aliasRoom.update({
-        where: { id: roomId },
-        data: { deck: JSON.stringify(deck) }
-      });
-    }
-
-    // ���������� ��� ������������ ������������, ���� �� ����
-    // �� �������� getNextTeamAndExplainer �����, �.�. �� ��� ��� ������ � alias:ready:set
     let teamId = room.currentTeamId;
     let explainerId = room.currentExplainerId;
 
     // ���� �� �����-�� ������� ����������� �� ��������, ��������� (������ �� ������ � ������� 2 ��������)
     if (!teamId || !explainerId) {
-      const result = getNextTeamAndExplainer(teamsWithPlayers, players, null, null);
+      const result = getNextTeamAndExplainer(teamsWithPlayers, players.filter(p => p.connectionStatus === "online"), null, null);
       teamId = result.teamId;
       explainerId = result.explainerId;
     }
 
-    if (!explainerId) {
-      if (ack) ack({ ok: false, error: "No explainer available" });
+    if (!explainerId || explainerId !== startingPlayerId) {
+      if (ack) ack({ ok: false, error: "Начать ход может выбранный объясняющий." });
       return;
     }
 
     // Get first word
-    const word = await getNextWord(prisma, roomId);
-    if (!word) {
-      if (ack) ack({ ok: false, error: "No words available" });
-      return;
-    }
-
     const turnEndsAt = new Date(Date.now() + settings.turnSeconds * 1000);
 
     // ������� ������� ����������� ������ ����� ������� ������ ����
@@ -4414,40 +4426,29 @@ io.on("connection", (socket) => {
       turnEndsAt
     };
 
+    const turnOrder = teams.find(team => team.id === teamId).turnOrder;
     if (!room.gameStartedAt) {
       updateData.gameStartedAt = new Date();
+      settings.roundNumber = 1;
+    } else if (settings.roundNumber && turnOrder <= settings.lastTurnOrder) {
+      settings.roundNumber += 1;
     }
-
-    await prisma.aliasRoom.update({
-      where: { id: roomId },
-      data: updateData
+    if (settings.roundNumber) settings.lastTurnOrder = turnOrder;
+    delete settings.history;
+    delete settings.reviewEndsAt;
+    delete settings.pausedSeconds;
+    settings.turnNumber = (settings.turnNumber || 0) + 1;
+    updateData.settings = serializeAliasSettings(settings);
+    const word = await prisma.$transaction(async tx => {
+      const nextWord = await getNextWord(tx, roomId);
+      if (!nextWord) return null;
+      await tx.aliasRoom.update({ where: { id: roomId }, data: updateData });
+      await tx.aliasPlayer.updateMany({ where: { roomId }, data: { isReady: false } });
+      return nextWord;
     });
-
-    // Reset ready status
-    await prisma.aliasPlayer.updateMany({
-      where: { roomId },
-      data: { isReady: false }
-    });
-
-    // Start timer
-    const timerCallback = async () => {
-      await endAliasTurnInternal(roomId, "timeout");
-    };
-
-    const timerState = { intervalId: null, remaining: settings.turnSeconds, roomId };
-    io.to(`alias:${roomId}`).emit("alias:timer:tick", { remaining: timerState.remaining });
-
-    timerState.intervalId = setInterval(async () => {
-      if (isAliasPaused(roomId)) return;
-      timerState.remaining -= 1;
-      io.to(`alias:${roomId}`).emit("alias:timer:tick", { remaining: timerState.remaining });
-      if (timerState.remaining <= 0) {
-        clearInterval(timerState.intervalId);
-        aliasTimers.delete(roomId);
-        await timerCallback();
-      }
-    }, 1000);
-    aliasTimers.set(roomId, timerState);
+    if (!word) return ack?.({ ok: false, error: "Для этой сложности пока нет слов. Ведущий может изменить сложность в настройках." });
+    clearRoundHistory(roomId);
+    startAliasDeadline(roomId, turnEndsAt);
 
     const state = await buildAliasRoomState(prisma, roomId);
     io.to(`alias:${roomId}`).emit("alias:state:sync", state);
@@ -4456,53 +4457,60 @@ io.on("connection", (socket) => {
     io.to(`alias:${roomId}`).emit("alias:history:updated", { history: [] });
 
     // Send word only to explainer
-    const explainerSocketId = aliasPlayerSockets.get(explainerId);
-    if (explainerSocketId) {
-      io.to(explainerSocketId).emit("alias:word:current", { word });
-    }
+    await emitAliasWord(roomId, explainerId, word);
 
     if (ack) ack({ ok: true });
   });
 
-  async function endAliasTurnInternal(roomId, reason) {
-    stopAliasTimer(roomId);
-
+  async function emitAliasWord(roomId, explainerId, word) {
+    const target = aliasPlayerSockets.get(explainerId);
+    if (!target) return;
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (!room) return;
+    io.to(target).emit("alias:word:current", { word, wordKey: aliasWordKey(room) });
+  }
 
-    // ��������� ��������� ����� � ������� (���� ����), ����� ����� ���� �������� ��� � ������
-    // �� ��������� �������� ��� �� ����������, �� ������ ����� �������� ��� � ������
+  function startAliasDeadline(roomId, deadline) {
+    stopAliasTimer(roomId);
+    const endsAt = new Date(deadline).getTime();
+    const remaining = () => Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+    const timer = { intervalId: null, remaining: remaining(), roomId };
+    io.to(`alias:${roomId}`).emit("alias:timer:tick", { remaining: timer.remaining });
+    timer.intervalId = setInterval(async () => {
+      if (aliasTimers.get(roomId) !== timer) return;
+      timer.remaining = remaining();
+      io.to(`alias:${roomId}`).emit("alias:timer:tick", { remaining: timer.remaining });
+      if (timer.remaining !== 0) return;
+      clearInterval(timer.intervalId);
+      await withAliasRoomLock(roomId, async () => {
+        if (aliasTimers.get(roomId) === timer) await endAliasTurnInternal(roomId, "timeout");
+      }).catch(error => console.error("[Alias] Ending expired turn:", error));
+    }, 1000);
+    aliasTimers.set(roomId, timer);
+  }
+
+  async function endAliasTurnInternal(roomId, reason) {
+    const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
+    if (!room || room.status !== "playing") return;
+    const settings = normalizeAliasSettings(room.settings);
+    const history = [...getRoundHistory(roomId)];
     if (room.currentWordId) {
-      const currentWord = await prisma.aliasWord.findUnique({ where: { id: room.currentWordId } });
-      if (currentWord) {
-        addWordToHistory(roomId, currentWord.text, false, room.currentTeamId);
-      }
+      const current = await prisma.aliasWord.findUnique({ where: { id: room.currentWordId } });
+      if (current?.text) history.push({ word: current.text, correct: false, points: 0, unanswered: true, timestamp: Date.now() });
     }
+    const reviewEndsAt = Date.now() + 60000;
+    delete settings.pausedSeconds;
+    await prisma.aliasRoom.update({ where: { id: roomId }, data: {
+      status: "reviewing", currentWordId: null, turnStartedAt: null, turnEndsAt: null,
+      settings: serializeAliasSettings({ ...settings, history, reviewEndsAt })
+    } });
+    stopAliasTimer(roomId);
+    setAliasHistory(roomId, history, room.currentTeamId);
+    io.to(`alias:${roomId}`).emit("alias:turn:ended", { reason, roundHistory: history });
+    startAliasReviewDeadline(roomId, reviewEndsAt);
+    io.to(`alias:${roomId}`).emit("alias:state:sync", await buildAliasRoomState(prisma, roomId));
+  }
 
-    // ��������� � ������ reviewing (�������� ������)
-    // �������� ���������� ����� ����� ������������� ������
-    await prisma.aliasRoom.update({
-      where: { id: roomId },
-      data: {
-        status: "reviewing",
-        currentWordId: null,
-        turnStartedAt: null,
-        turnEndsAt: null
-      }
-    });
-
-    // ���������� ��������� ������� ������
-    const finalHistory = getRoundHistory(roomId);
-    io.to(`alias:${roomId}`).emit("alias:turn:ended", {
-      reason,
-      roundHistory: finalHistory
-    });
-
-    // ��������� ������ ����������������� (60 ������)
-    const REVIEW_TIMEOUT_SECONDS = 60;
-    const reviewEndsAt = Date.now() + REVIEW_TIMEOUT_SECONDS * 1000;
-
-    // ������������� ���������� ������ review ���� ����
+  function startAliasReviewDeadline(roomId, reviewEndsAt) {
     const existingReviewTimer = aliasReviewTimers.get(roomId);
     if (existingReviewTimer?.interval) {
       clearInterval(existingReviewTimer.interval);
@@ -4510,24 +4518,39 @@ io.on("connection", (socket) => {
 
     // ���������� ���� ������� review ������ �������
     const reviewInterval = setInterval(() => {
+      if (aliasReviewTimers.get(roomId)?.interval !== reviewInterval) return;
       const remaining = Math.max(0, Math.ceil((reviewEndsAt - Date.now()) / 1000));
       io.to(`alias:${roomId}`).emit("alias:review:tick", { remaining });
-
       if (remaining <= 0) {
         clearInterval(reviewInterval);
-        aliasReviewTimers.delete(roomId);
-        // �����������������
-        confirmReportInternal(roomId);
+        withAliasRoomLock(roomId, async () => {
+          if (aliasReviewTimers.get(roomId)?.interval === reviewInterval) await confirmReportInternal(roomId);
+        }).catch(error => console.error("[Alias] Auto-confirm failed:", error));
       }
     }, 1000);
 
     aliasReviewTimers.set(roomId, { interval: reviewInterval, endsAt: reviewEndsAt });
+    io.to(`alias:${roomId}`).emit("alias:review:tick", { remaining: Math.max(0, Math.ceil((reviewEndsAt - Date.now()) / 1000)) });
 
-    const state = await buildAliasRoomState(prisma, roomId);
-    io.to(`alias:${roomId}`).emit("alias:state:sync", state);
   }
 
-  // ������� ������������� ������ (���������� ������� ��� �������������)
+  async function recoverAliasClock(roomId) {
+    const state = await buildAliasRoomState(prisma, roomId);
+    if (!state) return;
+    if (state.room.status === "playing" && !aliasTimers.has(roomId) && !state.room.isPaused) {
+      if (state.room.turnEndsAt && new Date(state.room.turnEndsAt).getTime() > Date.now()) {
+        startAliasDeadline(roomId, state.room.turnEndsAt);
+      } else {
+        await endAliasTurnInternal(roomId, "timeout");
+      }
+    } else if (state.room.status === "reviewing" && !aliasReviewTimers.has(roomId)) {
+      const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
+      const end = normalizeAliasSettings(room.settings).reviewEndsAt || Date.now() + 60000;
+      if (end <= Date.now()) await confirmReportInternal(roomId);
+      else startAliasReviewDeadline(roomId, end);
+    }
+  }
+
   async function confirmReportInternal(roomId) {
     // ������������� ������ review
     const reviewTimer = aliasReviewTimers.get(roomId);
@@ -4542,6 +4565,9 @@ io.on("connection", (socket) => {
     const teams = await prisma.aliasTeam.findMany({ where: { roomId }, orderBy: { turnOrder: "asc" } });
     const players = await prisma.aliasPlayer.findMany({ where: { roomId } });
     const settings = normalizeAliasSettings(room.settings);
+    delete settings.history;
+    delete settings.reviewEndsAt;
+    delete settings.pausedSeconds;
 
     // ���������� ������������ ������ ����� ����, ��� ��� ������� �������� ������� ����.
     // ������� ����� �� ����:
@@ -4553,41 +4579,43 @@ io.on("connection", (socket) => {
       return teamPlayers.length >= 2;
     });
 
-    const targetReachedTeams = teamsWithEnoughPlayers.filter(t => t.score >= settings.targetScore);
-    const pendingWinnerTeamId = settings.pendingWinnerTeamId || null;
+    const targetReachedTeams = teams.filter(t => t.score >= settings.targetScore);
+    const pendingWinnerTeamId = targetReachedTeams.length ? settings.pendingWinnerTeamId || null : null;
+    if (!targetReachedTeams.length && settings.pendingWinnerTeamId) {
+      settings.pendingWinnerTeamId = null;
+    }
 
     // ���� ���-�� ��� ������ ����, �� pendingWinner ��� �� ���������� � ��������� ������� ����������.
     if (!pendingWinnerTeamId && targetReachedTeams.length > 0) {
       // �������� "�������" ���������������� �� turnOrder (���������).
       const firstReached = [...targetReachedTeams].sort((a, b) => a.turnOrder - b.turnOrder)[0];
       settings.pendingWinnerTeamId = firstReached.id;
-      await prisma.aliasRoom.update({
-        where: { id: roomId },
-        data: { settings: serializeAliasSettings(settings) }
-      });
     }
 
     // ���� pendingWinner �����, �� ���� ������������� ������ ����� ����,
     // ��� �������� ������� � ������������ turnOrder � ������� ������ �������� ������.
     if (settings.pendingWinnerTeamId) {
       const lastTurnOrder = Math.max(...teamsWithEnoughPlayers.map(t => t.turnOrder));
-      const currentTeam = teamsWithEnoughPlayers.find(t => t.id === room.currentTeamId);
-      const isEndOfCycle = currentTeam && currentTeam.turnOrder === lastTurnOrder;
+      const currentTeam = teams.find(t => t.id === room.currentTeamId);
+      const isEndOfCycle = currentTeam && currentTeam.turnOrder >= lastTurnOrder;
 
       if (isEndOfCycle) {
-        const winner = [...teamsWithEnoughPlayers].sort((a, b) => {
+        const winner = [...teams].sort((a, b) => {
           if (b.score !== a.score) return b.score - a.score;
           return a.turnOrder - b.turnOrder;
         })[0];
 
+        const winnerIds = teams.filter(t => t.score === winner.score).map(t => t.id);
         await prisma.aliasRoom.update({
           where: { id: roomId },
-          data: { status: "finished" }
+          data: { status: "finished", settings: serializeAliasSettings(settings) }
         });
 
         io.to(`alias:${roomId}`).emit("alias:game:finished", {
           winnerId: winner.id,
           winnerName: winner.name,
+          winnerIds,
+          isDraw: winnerIds.length > 1,
           finalScores: teams.map(t => ({ id: t.id, name: t.name, score: t.score }))
         });
 
@@ -4596,7 +4624,7 @@ io.on("connection", (socket) => {
           try {
             const history = getRoundHistory(roomId) || [];
             const wordsGuessed = history.filter(w => w.correct === true).length;
-            const wordsSkipped = history.filter(w => w.correct === false).length;
+            const wordsSkipped = history.filter(w => w.correct === false && !w.unanswered).length;
 
             const explainerSocketId = aliasPlayerSockets.get(room.currentExplainerId);
             let explainerUserId = null;
@@ -4633,8 +4661,8 @@ io.on("connection", (socket) => {
 
         // ���������� ���������� ��� ���� �������
         try {
-          for (const player of players) {
-            const isWinner = player.teamId === winner.id;
+          for (const player of players.filter(p => p.teamId && !p.isSpectator && p.connectionStatus !== "left")) {
+            const isWinner = winnerIds.includes(player.teamId);
 
             // ���� ����� ������ ��� ��������� userId
             const playerSocketId = aliasPlayerSockets.get(player.id);
@@ -4684,6 +4712,7 @@ io.on("connection", (socket) => {
       where: { id: roomId },
       data: {
         status: "lobby",
+        settings: serializeAliasSettings(settings),
         currentTeamId: teamId,
         currentExplainerId: explainerId
       }
@@ -4699,7 +4728,7 @@ io.on("connection", (socket) => {
       try {
         const history = getRoundHistory(roomId) || [];
         const wordsGuessed = history.filter(w => w.correct === true).length;
-        const wordsSkipped = history.filter(w => w.correct === false).length;
+        const wordsSkipped = history.filter(w => w.correct === false && !w.unanswered).length;
 
         // ���� ����� explainer'� ��� ��������� userId
         const explainerSocketId = aliasPlayerSockets.get(room.currentExplainerId);
@@ -4744,262 +4773,180 @@ io.on("connection", (socket) => {
     clearRoundHistory(roomId);
   }
 
-  socket.on("alias:turn:next", async (payload, ack) => {
+  async function answerAliasWord(correct, ack) {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
-
-    if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
-      return;
-    }
-
-    const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
+    const room = roomId && await prisma.aliasRoom.findUnique({ where: { id: roomId } });
     if (!room || room.status !== "playing" || room.currentExplainerId !== playerId) {
-      if (ack) ack({ ok: false, error: "Not allowed" });
-      return;
+      return ack?.({ ok: false, error: "Отвечать может только объясняющий во время своего хода." });
     }
-
-    if (isAliasPaused(roomId)) {
-      if (ack) ack({ ok: false, error: "Game is paused" });
-      return;
+    if (isAliasPaused(roomId)) return ack?.({ ok: false, error: "Игра приостановлена. Дождитесь продолжения хода." });
+    if (!room.turnEndsAt || new Date(room.turnEndsAt).getTime() <= Date.now()) {
+      await endAliasTurnInternal(roomId, "timeout");
+      return ack?.({ ok: false, error: "Время хода закончилось." });
     }
-
-    // Add point to team
-    await prisma.aliasTeam.update({
-      where: { id: room.currentTeamId },
-      data: { score: { increment: 1 } }
-    });
-
-    // �������� ������� ����� ��� ������ � �������
-    const currentRoom = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (currentRoom?.currentWordId) {
-      const currentWord = await prisma.aliasWord.findUnique({ where: { id: currentRoom.currentWordId } });
-      if (currentWord) {
-        addWordToHistory(roomId, currentWord.text, true, room.currentTeamId);
-        // ���������� ���������� ������� ���� �������
-        const updatedHistory = getRoundHistory(roomId);
-        io.to(`alias:${roomId}`).emit("alias:history:updated", { history: updatedHistory });
-      }
-    }
-
-    io.to(`alias:${roomId}`).emit("alias:word:result", { correct: true, word: null });
-
-    // Get next word
-    const word = await getNextWord(prisma, roomId);
-    if (!word) {
+    const current = room.currentWordId && await prisma.aliasWord.findUnique({ where: { id: room.currentWordId } });
+    if (!current?.text) {
       await endAliasTurnInternal(roomId, "no_words");
-      if (ack) ack({ ok: true });
-      return;
+      return ack?.({ ok: false, error: "Слово больше недоступно. Ход завершён." });
     }
-
-    // Send word only to explainer
-    const explainerSocketId = aliasPlayerSockets.get(playerId);
-    if (explainerSocketId) {
-      io.to(explainerSocketId).emit("alias:word:current", { word });
-    }
-
-    const state = await buildAliasRoomState(prisma, roomId);
-    io.to(`alias:${roomId}`).emit("alias:state:sync", state);
-
-    if (ack) ack({ ok: true });
-  });
-
-  socket.on("alias:turn:skip", async (payload, ack) => {
-    const roomId = socket.data.aliasRoomId;
-    const playerId = socket.data.aliasPlayerId;
-
-    if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
-      return;
-    }
-
-    const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (!room || room.status !== "playing" || room.currentExplainerId !== playerId) {
-      if (ack) ack({ ok: false, error: "Not allowed" });
-      return;
-    }
-
-    if (isAliasPaused(roomId)) {
-      if (ack) ack({ ok: false, error: "Game is paused" });
-      return;
-    }
-
     const settings = normalizeAliasSettings(room.settings);
-
-    // �������� ������� ����� ��� ������ � �������
-    if (room.currentWordId) {
-      const currentWord = await prisma.aliasWord.findUnique({ where: { id: room.currentWordId } });
-      if (currentWord) {
-        addWordToHistory(roomId, currentWord.text, false, room.currentTeamId);
-        // ���������� ���������� ������� ���� �������
-        const updatedHistory = getRoundHistory(roomId);
-        io.to(`alias:${roomId}`).emit("alias:history:updated", { history: updatedHistory });
-      }
-    }
-
-    // Apply skip penalty
-    // � ������ "������� -1" ���� ����� ������� � ����� (��� ����� ������).
-    if (settings.skipPenalty === -1) {
-      await prisma.aliasTeam.update({
-        where: { id: room.currentTeamId },
-        data: { score: { decrement: 1 } }
-      });
-    }
-
-    io.to(`alias:${roomId}`).emit("alias:word:result", { correct: false, skipped: true });
-
-    // Get next word
-    const word = await getNextWord(prisma, roomId);
+    const points = correct ? 1 : settings.skipPenalty;
+    const history = [...getRoundHistory(roomId), { word: current.text, correct, points, unanswered: false, timestamp: Date.now() }];
+    const word = await prisma.$transaction(async tx => {
+      const nextWord = await getNextWord(tx, roomId);
+      if (points) await tx.aliasTeam.update({ where: { id: room.currentTeamId }, data: { score: { increment: points } } });
+      await tx.aliasRoom.update({ where: { id: roomId }, data: { settings: serializeAliasSettings({ ...settings, history }) } });
+      return nextWord;
+    });
+    setAliasHistory(roomId, history, room.currentTeamId);
+    io.to(`alias:${roomId}`).emit("alias:history:updated", { history: getAliasProgress(roomId) });
+    io.to(`alias:${roomId}`).emit("alias:word:result", correct ? { correct, word: null } : { correct, skipped: true });
     if (!word) {
       await endAliasTurnInternal(roomId, "no_words");
-      if (ack) ack({ ok: true });
-      return;
+    } else {
+      await emitAliasWord(roomId, playerId, word);
+      io.to(`alias:${roomId}`).emit("alias:state:sync", await buildAliasRoomState(prisma, roomId));
     }
+    ack?.({ ok: true });
+  }
 
-    // Send word only to explainer
-    const explainerSocketId = aliasPlayerSockets.get(playerId);
-    if (explainerSocketId) {
-      io.to(explainerSocketId).emit("alias:word:current", { word });
-    }
+  onAliasRoomAction("alias:turn:next", (payload, ack) => answerAliasWord(true, ack));
+  onAliasRoomAction("alias:turn:skip", (payload, ack) => answerAliasWord(false, ack));
 
-    const state = await buildAliasRoomState(prisma, roomId);
-    io.to(`alias:${roomId}`).emit("alias:state:sync", state);
-
-    if (ack) ack({ ok: true });
-  });
-
-  socket.on("alias:turn:skipTurn", async (payload, ack) => {
+  onAliasRoomAction("alias:turn:skipTurn", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
 
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
     if (!room || room.hostId !== playerId) {
-      if (ack) ack({ ok: false, error: "Host only" });
+      if (ack) ack({ ok: false, error: "Это действие доступно ведущему комнаты." });
       return;
     }
 
+    if (room.status !== "playing") {
+      if (ack) ack({ ok: false, error: "Сейчас нет активного хода" });
+      return;
+    }
     await endAliasTurnInternal(roomId, "skipped");
     if (ack) ack({ ok: true });
   });
 
-  socket.on("alias:pause", async (payload, ack) => {
+  onAliasRoomAction("alias:pause", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
 
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
     if (!room || room.hostId !== playerId) {
-      if (ack) ack({ ok: false, error: "Host only" });
+      if (ack) ack({ ok: false, error: "Это действие доступно ведущему комнаты." });
       return;
     }
 
+    if (room.status !== "playing") {
+      if (ack) ack({ ok: false, error: "Пауза доступна во время хода" });
+      return;
+    }
     const pauseState = aliasPausedRooms.get(roomId);
     const isPaused = pauseState?.isPaused || false;
+    const settings = normalizeAliasSettings(room.settings);
+    settings.controlRevision = (settings.controlRevision || 0) + 1;
 
     if (isPaused) {
       // Resume - ��������������� ������
       const { remainingWhenPaused } = pauseState;
-      aliasPausedRooms.delete(roomId);
-      io.to(`alias:${roomId}`).emit("alias:paused", { isPaused: false });
+      delete settings.pausedSeconds;
 
       // ������������� ������ � ���������� ��������
       if (remainingWhenPaused > 0 && room.status === "playing") {
-        const settings = normalizeAliasSettings(room.settings);
+        const turnEndsAt = new Date(Date.now() + remainingWhenPaused * 1000);
+        await prisma.aliasRoom.update({ where: { id: roomId }, data: { turnEndsAt, settings: serializeAliasSettings(settings) } });
 
-        const timerState = { intervalId: null, remaining: remainingWhenPaused, roomId };
-        io.to(`alias:${roomId}`).emit("alias:timer:tick", { remaining: timerState.remaining });
-
-        timerState.intervalId = setInterval(async () => {
-          if (isAliasPaused(roomId)) return;
-          timerState.remaining -= 1;
-          io.to(`alias:${roomId}`).emit("alias:timer:tick", { remaining: timerState.remaining });
-          if (timerState.remaining <= 0) {
-            clearInterval(timerState.intervalId);
-            aliasTimers.delete(roomId);
-            await endAliasTurnInternal(roomId, "timeout");
-          }
-        }, 1000);
-        aliasTimers.set(roomId, timerState);
+        startAliasDeadline(roomId, turnEndsAt);
+        io.to(`alias:${roomId}`).emit("alias:paused", { isPaused: false });
       }
     } else {
-      // Pause - ������������� ������ � ��������� ���������� �����
-      const timer = aliasTimers.get(roomId);
-      if (timer) {
-        clearInterval(timer.intervalId);
-        aliasPausedRooms.set(roomId, { isPaused: true, remainingWhenPaused: timer.remaining });
-        aliasTimers.delete(roomId);
-      } else {
-        aliasPausedRooms.set(roomId, { isPaused: true, remainingWhenPaused: 0 });
+      const remaining = room.turnEndsAt ? Math.ceil((new Date(room.turnEndsAt).getTime() - Date.now()) / 1000) : 0;
+      if (remaining <= 0) {
+        await endAliasTurnInternal(roomId, "timeout");
+        return ack?.({ ok: false, error: "Время хода закончилось." });
       }
+      await prisma.aliasRoom.update({ where: { id: roomId }, data: {
+        turnEndsAt: null, settings: serializeAliasSettings({ ...settings, pausedSeconds: remaining })
+      } });
+      stopAliasTimer(roomId);
+      aliasPausedRooms.set(roomId, { isPaused: true, remainingWhenPaused: remaining });
       io.to(`alias:${roomId}`).emit("alias:paused", { isPaused: true });
     }
 
+    const state = await buildAliasRoomState(prisma, roomId);
+    io.to(`alias:${roomId}`).emit("alias:state:sync", state);
     if (ack) ack({ ok: true, isPaused: !isPaused });
   });
 
-  socket.on("alias:reset", async (payload, ack) => {
+  onAliasRoomAction("alias:reset", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
 
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
     if (!room || room.hostId !== playerId) {
-      if (ack) ack({ ok: false, error: "Host only" });
+      if (ack) ack({ ok: false, error: "Это действие доступно ведущему комнаты." });
       return;
     }
 
+    const currentSettings = normalizeAliasSettings(room.settings);
+    currentSettings.pendingWinnerTeamId = null;
+    currentSettings.gameKey = newAliasGameKey();
+    delete currentSettings.history;
+    delete currentSettings.reviewEndsAt;
+    delete currentSettings.pausedSeconds;
+    delete currentSettings.turnNumber;
+    delete currentSettings.controlRevision;
+    delete currentSettings.roundNumber;
+    delete currentSettings.lastTurnOrder;
+
+    const teams = await prisma.aliasTeam.findMany({ where: { roomId }, select: { id: true } });
+    await prisma.$transaction(async tx => {
+      await tx.aliasTeam.updateMany({ where: { roomId }, data: { score: 0 } });
+      await tx.aliasPlayer.updateMany({ where: { roomId }, data: { isReady: false } });
+      await tx.aliasRoom.update({
+        where: { id: roomId },
+        data: {
+          status: "lobby",
+          currentTeamId: null,
+          currentExplainerId: null,
+          currentWordId: null,
+          turnStartedAt: null,
+          turnEndsAt: null,
+          gameStartedAt: null, // ����� ������� ������ ����
+          deck: "[]",
+          usedWordIds: "[]",
+          settings: serializeAliasSettings(currentSettings)
+        }
+      });
+    });
+    resetExplainerIndexes(teams.map(t => t.id));
     stopAliasTimer(roomId);
+    const reviewTimer = aliasReviewTimers.get(roomId);
+    if (reviewTimer?.interval) clearInterval(reviewTimer.interval);
+    aliasReviewTimers.delete(roomId);
     aliasPausedRooms.delete(roomId);
 
     // �������� ID ������ ��� ������ �������� �����������
-    const teams = await prisma.aliasTeam.findMany({ where: { roomId }, select: { id: true } });
-    resetExplainerIndexes(teams.map(t => t.id));
-
-    // Reset teams scores
-    await prisma.aliasTeam.updateMany({
-      where: { roomId },
-      data: { score: 0 }
-    });
-
-    // Reset players
-    await prisma.aliasPlayer.updateMany({
-      where: { roomId },
-      data: { isReady: false }
-    });
-
-    // Reset room
-    const currentSettings = normalizeAliasSettings(room.settings);
-    currentSettings.pendingWinnerTeamId = null;
-
-    await prisma.aliasRoom.update({
-      where: { id: roomId },
-      data: {
-        status: "lobby",
-        currentTeamId: null,
-        currentExplainerId: null,
-        currentWordId: null,
-        turnStartedAt: null,
-        turnEndsAt: null,
-        gameStartedAt: null, // ����� ������� ������ ����
-        deck: "[]",
-        usedWordIds: "[]",
-        settings: serializeAliasSettings(currentSettings)
-      }
-    });
-
     io.to(`alias:${roomId}`).emit("alias:paused", { isPaused: false });
     io.to(`alias:${roomId}`).emit("alias:reset", {});
 
@@ -5017,78 +4964,77 @@ io.on("connection", (socket) => {
   });
 
   // �������� ������� ���� �������� ������
-  socket.on("alias:history:get", async (payload, ack) => {
+  onAliasRoomAction("alias:history:get", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "�� � �������" });
-      return;
-    }
-
-    const history = getRoundHistory(roomId);
-    if (ack) ack({ ok: true, history });
-  });
-
-  // �������� ��������� ����� � ������� (��� ������������� �����)
-  socket.on("alias:history:update", async (payload, ack) => {
-    const roomId = socket.data.aliasRoomId;
-    const { index, correct } = payload || {};
-
-    if (!roomId) {
-      if (ack) ack({ ok: false, error: "�� � �������" });
-      return;
-    }
-
-    if (typeof index !== "number" || typeof correct !== "boolean") {
-      if (ack) ack({ ok: false, error: "�������� ���������" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате." });
       return;
     }
 
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
-    if (!room) {
-      if (ack) ack({ ok: false, error: "������� �� �������" });
+    const history = room?.status === "reviewing" ? getRoundHistory(roomId) : getAliasProgress(roomId);
+    if (ack) ack({ ok: true, history });
+  });
+
+  async function mayReviewAliasRound(room) {
+    const playerId = socket.data.aliasPlayerId;
+    if (room.hostId === playerId) return true;
+    const player = playerId && await prisma.aliasPlayer.findUnique({ where: { id: playerId } });
+    return Boolean(player?.roomId === room.id && player.teamId && !player.isSpectator && player.connectionStatus === "online");
+  }
+
+  // �������� ��������� ����� � ������� (��� ������������� �����)
+  onAliasRoomAction("alias:history:update", async (payload, ack) => {
+    const roomId = socket.data.aliasRoomId;
+    const { index, correct } = payload || {};
+
+    if (!roomId) {
+      if (ack) ack({ ok: false, error: "Вы не в комнате." });
       return;
+    }
+
+    if (!Number.isInteger(index) || typeof correct !== "boolean") {
+      if (ack) ack({ ok: false, error: "Не удалось распознать изменение результата." });
+      return;
+    }
+
+    const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
+    if (!room || room.status !== "reviewing") {
+      if (ack) ack({ ok: false, error: "Результат можно изменить во время проверки хода." });
+      return;
+    }
+    if (!await mayReviewAliasRound(room)) {
+      return ack?.({ ok: false, error: "Результат могут изменить ведущий и игроки команд." });
     }
 
     const history = getRoundHistory(roomId);
     if (index < 0 || index >= history.length) {
-      if (ack) ack({ ok: false, error: "�������� ������" });
+      if (ack) ack({ ok: false, error: "Этой записи уже нет в результате хода." });
       return;
     }
 
     const oldCorrect = history[index].correct;
-    if (oldCorrect === correct) {
+    const oldPoints = history[index].points ?? (oldCorrect ? 1 : normalizeAliasSettings(room.settings).skipPenalty);
+    if (oldCorrect === correct && !history[index].unanswered) {
       if (ack) ack({ ok: true, history });
       return;
     }
 
     // ��������� �������
-    updateWordInHistory(roomId, index, correct);
 
     // ������������ ���� ������� (���������� ���������� teamId ������, � �� �������)
     const roundTeamId = getRoundTeamId(roomId) || room.currentTeamId;
-    const team = await prisma.aliasTeam.findUnique({ where: { id: roundTeamId } });
-    if (team) {
-      const settings = normalizeAliasSettings(room.settings);
-
-      // � ����������� �� ������, "false" (�������) �������� ���� 0 �����, ���� -1 ����.
-      const pointsForWord = (isCorrect) => {
-        if (isCorrect) return 1;
-        return settings.skipPenalty === -1 ? -1 : 0;
-      };
-
-      const scoreDelta = pointsForWord(correct) - pointsForWord(oldCorrect);
-      const nextScore = team.score + scoreDelta;
-
-      // � ������� ������ ������������� ���� �� ���������.
-      const newScore = settings.skipPenalty === -1 ? nextScore : Math.max(0, nextScore);
-
-      await prisma.aliasTeam.update({
-        where: { id: team.id },
-        data: { score: newScore }
-      });
-    }
-
-    const updatedHistory = getRoundHistory(roomId);
+    const settings = normalizeAliasSettings(room.settings);
+    settings.controlRevision = (settings.controlRevision || 0) + 1;
+    const points = correct ? 1 : settings.skipPenalty;
+    const updatedHistory = history.map((item, i) => i === index ? { ...item, correct, points, unanswered: false } : item);
+    await prisma.$transaction(async tx => {
+      if (roundTeamId && points !== oldPoints) {
+        await tx.aliasTeam.update({ where: { id: roundTeamId }, data: { score: { increment: points - oldPoints } } });
+      }
+      await tx.aliasRoom.update({ where: { id: roomId }, data: { settings: serializeAliasSettings({ ...settings, history: updatedHistory }) } });
+    });
+    setAliasHistory(roomId, updatedHistory, roundTeamId);
     io.to(`alias:${roomId}`).emit("alias:history:updated", { history: updatedHistory });
 
     const state = await buildAliasRoomState(prisma, roomId);
@@ -5101,26 +5047,26 @@ io.on("connection", (socket) => {
   // CYBERRUNNER LEADERBOARD
   // ===========================================================================
 
-  socket.on("alias:cyber:score", async (payload, ack) => {
+  onAliasRoomAction("alias:cyber:score", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
     const { score } = payload || {};
 
     if (!roomId || !playerId) {
-      if (ack) ack({ ok: false, error: "�� � �������" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате." });
       return;
     }
 
     // �� ������ ������ ���������� �� NaN � ������������� ��������
     if (typeof score !== "number" || !Number.isFinite(score) || score <= 0) {
-      if (ack) ack({ ok: false, error: "�������� score" });
+      if (ack) ack({ ok: false, error: "Результат должен быть положительным числом." });
       return;
     }
 
     try {
       const player = await prisma.aliasPlayer.findUnique({ where: { id: playerId } });
       if (!player) {
-        if (ack) ack({ ok: false, error: "����� �� ������" });
+        if (ack) ack({ ok: false, error: "Участник не найден." });
         return;
       }
 
@@ -5132,16 +5078,16 @@ io.on("connection", (socket) => {
       if (ack) ack({ ok: true, leaderboard });
     } catch (error) {
       console.error("alias:cyber:score error:", error);
-      if (ack) ack({ ok: false, error: "�� ������� �������� ���������" });
+      if (ack) ack({ ok: false, error: "Не удалось сохранить результат мини-игры." });
     }
   });
 
   // ������������� ������ (������)
-  socket.on("alias:report:confirm", async (payload, ack) => {
+  onAliasRoomAction("alias:report:confirm", async (payload, ack) => {
     const roomId = socket.data.aliasRoomId;
 
     if (!roomId) {
-      if (ack) ack({ ok: false, error: "�� � �������" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате." });
       return;
     }
 
@@ -5154,12 +5100,15 @@ io.on("connection", (socket) => {
       if (ack) ack({ ok: true, alreadyConfirmed: true });
       return;
     }
+    if (!await mayReviewAliasRound(room)) {
+      return ack?.({ ok: false, error: "Подтверждают результат ведущий или игрок команды." });
+    }
 
     await confirmReportInternal(roomId);
     if (ack) ack({ ok: true, alreadyConfirmed: false });
   });
 
-  socket.on("alias:room:leave", async (payload, ack) => {
+  socket.leaveAliasMembership = async function leaveAliasMembership(payload, ack) {
     const roomId = socket.data.aliasRoomId;
     const playerId = socket.data.aliasPlayerId;
     const visitorId = socket.data.visitorId;
@@ -5177,6 +5126,10 @@ io.on("connection", (socket) => {
     const room = await prisma.aliasRoom.findUnique({ where: { id: roomId } });
     const player = await prisma.aliasPlayer.findUnique({ where: { id: playerId } });
     const oldTeamId = player?.teamId;
+    if (room?.status === "playing" && room.currentExplainerId === playerId) {
+      await endAliasTurnInternal(roomId, "explainer_left");
+    }
+
 
     // �������� ����� ���������� ������, ���� ������� ����
     if (room && room.hostId === playerId) {
@@ -5185,7 +5138,7 @@ io.on("connection", (socket) => {
         orderBy: { joinedAt: "asc" }
       });
 
-      const newHost = remainingPlayers[0];
+      const newHost = remainingPlayers.find(p => p.connectionStatus === "online") || remainingPlayers.find(p => p.connectionStatus !== "left");
       if (newHost) {
         await prisma.aliasRoom.update({
           where: { id: roomId },
@@ -5199,7 +5152,7 @@ io.on("connection", (socket) => {
     await prisma.aliasPlayer.delete({ where: { id: playerId } });
 
     // Auto-delete empty teams
-    if (oldTeamId) {
+    if (oldTeamId && !room?.gameStartedAt) {
       const remaining = await prisma.aliasPlayer.count({ where: { teamId: oldTeamId } });
       if (remaining === 0) {
         await prisma.aliasTeam.delete({ where: { id: oldTeamId } }).catch(() => { });
@@ -5217,19 +5170,27 @@ io.on("connection", (socket) => {
     });
 
     if (activePlayersCount === 0) {
+      stopAliasTimer(roomId);
+      const reviewTimer = aliasReviewTimers.get(roomId);
+      if (reviewTimer?.interval) clearInterval(reviewTimer.interval);
+      aliasReviewTimers.delete(roomId);
+      clearRoundHistory(roomId);
+      clearCyberLeaderboard(roomId);
       await prisma.aliasRoom.delete({ where: { id: roomId } }).catch(() => { });
     } else {
+      await checkAndUpdateAliasTurn(prisma, roomId, io);
       const state = await buildAliasRoomState(prisma, roomId);
       io.to(`alias:${roomId}`).emit("alias:state:sync", state);
     }
 
     if (ack) ack({ ok: true });
-  });
+  };
+  onAliasRoomAction("alias:room:leave", socket.leaveAliasMembership);
 
   // ���������� ������� ������ Alias � ������� (�������, ������, nicknameStyle)
-  socket.on("alias:player:update_profile", async (payload, ack) => {
+  onAliasRoomAction("alias:player:update_profile", async (payload, ack) => {
     if (!socket.data.aliasRoomId || !socket.data.aliasPlayerId) {
-      if (ack) ack({ ok: false, error: "Not in room" });
+      if (ack) ack({ ok: false, error: "Вы не в комнате. Откройте приглашение заново." });
       return;
     }
 
@@ -5244,7 +5205,7 @@ io.on("connection", (socket) => {
       });
 
       if (!player || player.roomId !== roomId) {
-        if (ack) ack({ ok: false, error: "Player not found" });
+        if (ack) ack({ ok: false, error: "Участник не найден в этой комнате." });
         return;
       }
 
@@ -5284,6 +5245,9 @@ io.on("connection", (socket) => {
   // ===========================================================================
 
   // Register user socket for friends notifications
+  registerProfileStatus(socket, prisma, emitToSocialUser);
+  registerFriendCodes(socket, prisma, emitToSocialUser);
+  registerChatActions(socket, prisma, emitToSocialUser);
   socket.on("friends:register", async (payload, ack) => {
     const userId = socket.data.userId;
     if (!userId) {
@@ -5303,10 +5267,12 @@ io.on("connection", (socket) => {
 
     // Update online status
     try {
+      const previousPresence = await prisma.user.findUnique({ where: { id: userId }, select: { onlineStatus: true, currentGameType: true, currentRoomCode: true } });
+      const onlineStatus = ["idle", "dnd", "invisible", "in_game"].includes(previousPresence?.onlineStatus) ? previousPresence.onlineStatus : previousPresence?.currentGameType ? "in_game" : "online";
       await prisma.user.update({
         where: { id: userId },
         data: {
-          onlineStatus: "online",
+          onlineStatus,
           lastSeenAt: new Date()
         }
       });
@@ -5319,14 +5285,16 @@ io.on("connection", (socket) => {
       for (const f of friendships) {
         emitToSocialUser(f.userId, "friends:status:update", {
           userId,
-          onlineStatus: "online",
+          onlineStatus: onlineStatus === "invisible" ? "offline" : onlineStatus,
+          currentGameType: onlineStatus === "invisible" ? null : previousPresence.currentGameType,
+          currentRoomCode: onlineStatus === "invisible" ? null : previousPresence.currentRoomCode,
         });
       }
 
       // Get pending requests count
       const pendingCount = await getPendingRequestsCount(prisma, userId);
 
-      if (ack) ack({ ok: true, pendingCount });
+      if (ack) ack({ ok: true, pendingCount, presence: { onlineStatus, currentGameType: previousPresence?.currentGameType, currentRoomCode: previousPresence?.currentRoomCode } });
     } catch (e) {
       console.error("[friends:register] error:", e);
       if (ack) ack({ ok: false, error: "Server error" });
@@ -5378,6 +5346,30 @@ io.on("connection", (socket) => {
           sender: result.request.sender,
           createdAt: result.request.createdAt,
         },
+      });
+    } else if (result.success && result.friendship && result.friend) {
+      // Sending across an incoming request accepts it; notify its sender too.
+      const currentUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: {
+          id: true,
+          nickname: true,
+          avatarUrl: true,
+          customization: {
+            select: {
+              frameAll: true,
+              nicknameColorType: true,
+              nicknameCustomColor: true,
+              nicknameGradient: { select: { cssValue: true } },
+              nicknameGlow: { select: { cssValue: true } },
+            },
+          },
+          onlineStatus: true,
+          level: true,
+        },
+      });
+      emitToSocialUser(result.friend.id, "friends:request:accepted", {
+        friend: require("./social/userPublic").toPublicUser(currentUser),
       });
     }
 
@@ -5667,7 +5659,7 @@ io.on("connection", (socket) => {
 
     const resolvedTargetId = await resolveUserId(prisma, targetUserId);
     if (!resolvedTargetId) {
-      if (ack) ack({ ok: false, error: "Пользователь не найден" });
+      if (ack) ack({ success: false, code: "PROFILE_NOT_FOUND", error: "Профиль недоступен" });
       return;
     }
 
@@ -5685,10 +5677,8 @@ io.on("connection", (socket) => {
 
     const { bio } = payload || {};
 
-    // Validate bio length (max 80 characters)
-    const sanitizedBio = (bio || "").trim().slice(0, 80);
-
     try {
+      const sanitizedBio = require("./auth/profile-fields").profileDetails({ bio: bio ?? "" }).bio;
       await prisma.user.update({
         where: { id: userId },
         data: { bio: sanitizedBio },
@@ -5697,7 +5687,7 @@ io.on("connection", (socket) => {
       if (ack) ack({ success: true });
     } catch (e) {
       console.error("[social:bio:set] error:", e);
-      if (ack) ack({ success: false, error: "Failed to update bio" });
+      if (ack) ack({ success: false, error: e.message || "Не удалось сохранить комментарий" });
     }
   });
 
@@ -5727,50 +5717,9 @@ io.on("connection", (socket) => {
     }
   });
 
-  // Set Discord ID manually (for users who registered via Google/email)
-  socket.on("social:discord:set", async (payload, ack) => {
-    const userId = socket.data.userId;
-    if (!userId) {
-      if (ack) ack({ success: false, error: "Not authenticated" });
-      return;
-    }
-
-    const { discordId } = payload || {};
-
-    // Validate Discord ID format (17-19 digit number)
-    const sanitizedDiscordId = (discordId || "").trim();
-
-    if (sanitizedDiscordId && !/^\d{17,19}$/.test(sanitizedDiscordId)) {
-      if (ack) ack({ success: false, error: "Неверный формат Discord ID. Должен содержать 17-19 цифр." });
-      return;
-    }
-
-    try {
-      // Check if this Discord ID is already used by another user
-      if (sanitizedDiscordId) {
-        const existingUser = await prisma.user.findFirst({
-          where: {
-            discordId: sanitizedDiscordId,
-            id: { not: userId }
-          }
-        });
-
-        if (existingUser) {
-          if (ack) ack({ success: false, error: "Этот Discord ID уже привязан к другому аккаунту" });
-          return;
-        }
-      }
-
-      await prisma.user.update({
-        where: { id: userId },
-        data: { discordId: sanitizedDiscordId || null },
-      });
-
-      if (ack) ack({ success: true, discordId: sanitizedDiscordId || null });
-    } catch (e) {
-      console.error("[social:discord:set] error:", e);
-      if (ack) ack({ success: false, error: "Не удалось сохранить Discord ID" });
-    }
+  // OAuth identity cannot be edited as a public profile contact.
+  socket.on("social:discord:set", (payload, ack) => {
+    if (typeof ack === "function") ack({ success: false, error: require("./auth/profile-fields").DISCORD_IDENTITY_ERROR });
   });
 
   // Set Discord Username manually
@@ -6170,7 +6119,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    const { receiverId, odlerId, content, type = "text", metadata } = payload || {};
+    const { receiverId, odlerId, content, type = "text", metadata, replyToId } = payload || {};
 
     const rawReceiverId = receiverId || odlerId;
     if (!rawReceiverId || !content) {
@@ -6184,7 +6133,7 @@ io.on("connection", (socket) => {
       return;
     }
 
-    const result = await sendMessage(prisma, userId, resolvedReceiverId, content, type, metadata);
+    const result = await sendMessage(prisma, userId, resolvedReceiverId, content, type, metadata, { replyToId });
 
     if (result.success) {
       // Проверяем, игнорирует ли получатель отправителя
@@ -6406,10 +6355,10 @@ io.on("connection", (socket) => {
       let isValid = false;
 
       if (gameType === "tod" || gameType === "Правда или Действие") {
-        const room = await prisma.room.findUnique({ where: { id: roomCode } });
+        const room = await prisma.room.findUnique({ where: { code: roomCode } });
         isValid = !!room;
       } else if (gameType === "alias" || gameType === "Alias") {
-        const room = await prisma.aliasRoom.findUnique({ where: { id: roomCode } });
+        const room = await prisma.aliasRoom.findUnique({ where: { code: roomCode } });
         isValid = !!room;
       } else if (gameType === "codenames" || gameType === "Codenames") {
         // Use imported getter
@@ -6588,7 +6537,8 @@ io.on("connection", (socket) => {
 
     if (result.success) {
       // Leave Socket.IO room
-      socket.leave(`clan:${result.clanId}`);
+      forEachSocialUserSocket(userId, sid => io.sockets.sockets.get(sid)?.leave(`clan:${result.clanId}`));
+      emitToSocialUser(userId, "clans:member:left", { clanId: result.clanId, userId });
       // Notify clan members
       socket.to(`clan:${result.clanId}`).emit("clans:member:left", {
         clanId: result.clanId,
@@ -6884,21 +6834,19 @@ io.on("connection", (socket) => {
       return;
     }
 
-    const { clanId, content } = payload || {};
+    const { clanId, content, replyToId } = payload || {};
 
     if (!clanId || !content) {
       if (ack) ack({ success: false, error: "clanId and content required" });
       return;
     }
 
-    const result = await sendClanMessage(prisma, userId, clanId, content);
+    const result = await sendClanMessage(prisma, userId, clanId, content, { replyToId });
 
     if (result.success) {
       // Broadcast message to all clan members
-      io.to(`clan:${clanId}`).emit("clans:message:received", {
-        clanId,
-        message: result.message,
-      });
+      const members = await prisma.clanMember.findMany({ where: { clanId }, select: { userId: true } });
+      for (const member of members) emitToSocialUser(member.userId, "clans:message:received", { clanId, message: result.message });
     }
 
     if (ack) ack(result);
@@ -7056,50 +7004,9 @@ io.on("connection", (socket) => {
     }
 
     try {
-      // Check if user is leader or moderator of the clan
-      const membership = await prisma.clanMember.findFirst({
-        where: { clanId, userId, role: { in: ["leader", "moderator"] } }
-      });
-
-      if (!membership) {
-        if (ack) ack({ ok: false, error: "Only clan leader or moderator can invite" });
-        return;
-      }
-
-      // Check if target is already in a clan
-      const targetMembership = await prisma.clanMember.findFirst({
-        where: { userId: targetUserId }
-      });
-
-      if (targetMembership) {
-        if (ack) ack({ ok: false, error: "User is already in a clan" });
-        return;
-      }
-
-      // Check for existing pending invite
-      const existingInvite = await prisma.clanInvite.findFirst({
-        where: { clanId, inviteeId: targetUserId, status: "pending" }
-      });
-
-      if (existingInvite) {
-        if (ack) ack({ ok: false, error: "Invite already sent" });
-        return;
-      }
-
-      // Create invite (expires in 7 days)
-      const invite = await prisma.clanInvite.create({
-        data: {
-          clanId,
-          inviterId: userId,
-          inviteeId: targetUserId,
-          message: message || null,
-          expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-        },
-        include: {
-          clan: { select: { id: true, name: true, tag: true, avatarUrl: true } },
-          inviter: { select: { id: true, nickname: true, avatarUrl: true } }
-        }
-      });
+      const result = await sendClanInvite(prisma, userId, clanId, targetUserId, message);
+      if (!result.success) { if (ack) ack({ ok: false, error: result.error }); return; }
+      const { invite } = result;
 
       // Notify target user
       const resolvedTargetId = await resolveUserId(prisma, targetUserId);
@@ -7188,10 +7095,6 @@ io.on("connection", (socket) => {
             userId,
             role: "member"
           }
-        }),
-        prisma.clan.update({
-          where: { id: invite.clanId },
-          data: { memberCount: { increment: 1 } }
         })
       ]);
 
@@ -7282,7 +7185,7 @@ io.on("connection", (socket) => {
           expiresAt: { gt: new Date() }
         },
         include: {
-          clan: { select: { id: true, name: true, tag: true, avatarUrl: true, memberCount: true } },
+          clan: { select: { id: true, name: true, avatarUrl: true, _count: { select: { members: true } } } },
           inviter: { select: { id: true, nickname: true, avatarUrl: true } }
         },
         orderBy: { createdAt: "desc" }
@@ -7395,6 +7298,7 @@ io.on("connection", (socket) => {
     }
 
     const { room, playerId } = createEmotionalRoom(name, avatarUrl, visitorId, frameSlug, nicknameStyle);
+    await attachPlayerProfiles(prisma, room.players);
 
     socket.data.emotionalRoomCode = room.code;
     socket.data.emotionalPlayerId = playerId;
@@ -7472,6 +7376,8 @@ io.on("connection", (socket) => {
       return;
     }
 
+    await attachPlayerProfiles(prisma, result.room.players);
+
     socket.data.emotionalRoomCode = result.room.code;
     socket.data.emotionalPlayerId = result.playerId;
     socket.data.visitorId = visitorId; // ��������� ��� ������ ������� ��� ������
@@ -7482,7 +7388,7 @@ io.on("connection", (socket) => {
     // ���������� ����� ����� � ���� ��� ����������
     if (visitorId) {
       recordPlayerJoin(visitorId, "emotional");
-      trackGameSession(socket, "emotional", room.code);
+      trackGameSession(socket, "emotional", result.room.code);
     }
 
     // ���������� ��������� ����
@@ -7523,6 +7429,7 @@ io.on("connection", (socket) => {
     }
 
     const result = leaveEmotionalRoom(roomCode, playerId);
+    if (socket.data.gamePresence?.type === "emotional") gamePresence.release(socket);
 
     // ���� ����� ��������� ��� ���� �����������/������� ������� � ������������� ������
     stopEmotionalTimer(roomCode);
@@ -8003,6 +7910,7 @@ io.on("connection", (socket) => {
     }
 
     const { room, playerId } = createCodenamesRoom(name, avatarUrl, visitorId, frameSlug, nicknameStyle);
+    await attachPlayerProfiles(prisma, room.players);
 
     socket.data.codenamesRoomCode = room.code;
     socket.data.codenamesPlayerId = playerId;
@@ -8073,6 +7981,8 @@ io.on("connection", (socket) => {
       return;
     }
 
+    await attachPlayerProfiles(prisma, result.room.players);
+
     // Получаем комнату для использования
     const room = result.room;
     
@@ -8121,6 +8031,7 @@ io.on("connection", (socket) => {
 
     player.connectionStatus = "online";
     player.lastSeen = new Date();
+    await attachPlayerProfiles(prisma, room.players);
 
     socket.data.codenamesRoomCode = room.code;
     socket.data.codenamesPlayerId = playerId;
@@ -8159,6 +8070,7 @@ io.on("connection", (socket) => {
     }
 
     const result = leaveCodenamesRoom(roomCode, playerId);
+    if (socket.data.gamePresence?.type === "codenames") gamePresence.release(socket);
 
     socket.leave(`codenames:${roomCode}`);
     codenamesPlayerSockets.delete(playerId);
@@ -8402,6 +8314,7 @@ io.on("connection", (socket) => {
         const pendingTimeout = setTimeout(async () => {
           const confirmResult = confirmCodenamesPendingCard(roomCode);
           if (!confirmResult.error) {
+            await recordCodenamesRevealStats(confirmResult, io);
             confirmResult.room.players.forEach(p => {
               const socketId = codenamesPlayerSockets.get(p.id);
               if (socketId) {
@@ -8514,11 +8427,12 @@ io.on("connection", (socket) => {
     });
 
     // ��������� ������ ������������� (2.5 ���)
-    const timeoutId = setTimeout(() => {
+    const timeoutId = setTimeout(async () => {
       const confirmResult = confirmCodenamesPendingCard(roomCode);
       if (confirmResult.error) {
         return;
       }
+      await recordCodenamesRevealStats(confirmResult, io);
 
       // �������������� ��������� ����� reveal
       confirmResult.room.players.forEach(p => {
@@ -8663,6 +8577,7 @@ io.on("connection", (socket) => {
       if (ack) ack({ ok: false, error: result.error });
       return;
     }
+    await recordCodenamesRevealStats(result, io);
 
     result.room.players.forEach(p => {
       const socketId = codenamesPlayerSockets.get(p.id);
@@ -8676,20 +8591,6 @@ io.on("connection", (socket) => {
       stopCodenamesTimer(roomCode);
 
       // ��������� ����� ���� � ��������
-      const gameStartedAt = result.room.gameStartedAt;
-      const timePlayed = gameStartedAt ? Math.floor((Date.now() - gameStartedAt) / 1000) : 0;
-
-      // ���������� ���������� ��� ���� �������
-      const winningTeam = result.room.winner;
-      for (const player of result.room.players) {
-        const won = player.team === winningTeam;
-        try {
-          await recordCodenamesGameComplete(player.visitorId, won, io, timePlayed);
-        } catch (e) {
-          console.error("[Stats] Codenames game complete error:", e);
-        }
-      }
-
       io.to(`codenames:${roomCode}`).emit("codenames:game:finished", {
         winner: result.room.winner,
         reason: result.room.log[result.room.log.length - 1]?.reason
@@ -9171,41 +9072,32 @@ io.on("connection", (socket) => {
 
       // ���������, ��� ������������� ����� ������������� �������� ���������� ��� ����� ������
       // ���� ����� ��� ��������������� ����� ������ ����� - �� �������� ��� ��� disconnected
-      const currentSocketId = aliasPlayerSockets.get(aliasPlayerId);
-      console.log("[Alias Disconnect] Player:", aliasPlayerId, "currentSocketId:", currentSocketId, "this socket.id:", socket.id);
-
-      if (currentSocketId && currentSocketId !== socket.id) {
-        console.log("[Alias Disconnect] Ignoring disconnect from stale socket for player:", aliasPlayerId);
-        return; // ���� ����� �������, ����� ��� ��������� ����� ����� �����
-      }
-
-      // ���������� ����� � ����
-      if (socket.data.visitorId) {
-        recordPlayerLeave(socket.data.visitorId, "alias", io);
-      }
-
       try {
-        const player = await prisma.aliasPlayer.findUnique({ where: { id: aliasPlayerId } });
-        if (player) {
-          console.log("[Alias Disconnect] Marking player as disconnected:", aliasPlayerId, player.name);
+        await withAliasRoomLock(aliasRoomId, async () => {
+          if (aliasPlayerSockets.get(aliasPlayerId) !== socket.id) return;
+          const player = await prisma.aliasPlayer.findUnique({ where: { id: aliasPlayerId } });
+          if (!player) return;
+          aliasPlayerSockets.delete(aliasPlayerId);
+          if (player.visitorId) recordPlayerLeave(player.visitorId, "alias", io);
           await prisma.aliasPlayer.update({
-            where: { id: aliasPlayerId },
-            data: { connectionStatus: "disconnected", lastSeen: new Date() }
+            where: { id: aliasPlayerId }, data: { connectionStatus: "disconnected", lastSeen: new Date() }
           });
-
-          // �������� ������ ������� � �����������
-          io.to(`alias:${aliasRoomId}`).emit("alias:player:disconnected", {
-            playerId: aliasPlayerId,
-            playerName: player.name
-          });
-
+          io.to(`alias:${aliasRoomId}`).emit("alias:player:disconnected", { playerId: player.id, playerName: player.name });
+          await checkAndUpdateAliasTurn(prisma, aliasRoomId, io);
           const state = await buildAliasRoomState(prisma, aliasRoomId);
           io.to(`alias:${aliasRoomId}`).emit("alias:state:sync", state);
-        }
-      } catch (e) {
-        console.error("Alias disconnect error:", e);
+          if (state?.room.hostId === player.id) {
+            const handoff = setTimeout(() => withAliasRoomLock(aliasRoomId, async () => {
+              if (await transferOfflineAliasHost(prisma, io, aliasRoomId)) {
+                io.to(`alias:${aliasRoomId}`).emit("alias:state:sync", await buildAliasRoomState(prisma, aliasRoomId));
+              }
+            }).catch(error => console.error("[Alias] Host handoff:", error)), aliasHostGraceMs);
+            handoff.unref();
+          }
+        });
+      } catch (error) {
+        console.error("[Alias] Disconnect:", error);
       }
-      aliasPlayerSockets.delete(aliasPlayerId);
     }
 
     // Update user online status on disconnect
@@ -9314,7 +9206,7 @@ server.on("error", (err) => {
   process.exit(1);
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, process.env.HOST || undefined, () => {
   console.log(`Server listening on port ${PORT}`);
 });
 

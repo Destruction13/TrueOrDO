@@ -1,311 +1,281 @@
-import { useState, useEffect } from "react";
-import Button from "../ui/Button";
-import PulseButton from "../ui/PulseButton";
-import BatteryModeButton from "../ui/BatteryModeButton";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import AvatarFrame from "../ui/AvatarFrame";
 import StyledNickname from "../ui/StyledNickname";
-import { GAME_IDS } from "../../context/SettingsContext";
-import TextShimmer from "./TextShimmer";
-import AliasRulesModal from "./AliasRulesModal";
+import AliasIcon from "./AliasIcon";
+import AliasEntryMetal from "./v11/AliasEntryMetal";
+import "./d10/AliasD10Entry.css";
+import "./v11/AliasV11Scenes.css";
+import "./v11/AliasEntryStage.css";
 
-export default function AliasJoinScreen({ connected, error, onCreate, onJoin, user, customization, onProfile, onLogin, onClearError, initialCode, onBackToGames }) {
-  const [createName, setCreateName] = useState("");
-  const [joinName, setJoinName] = useState("");
-  const [joinCode, setJoinCode] = useState(initialCode || "");
+const roomCodePattern = /^[A-Z0-9]{6}$/;
+
+export default function AliasJoinScreen({
+  connected,
+  error,
+  onCreate,
+  onJoin,
+  onRules,
+  user,
+  customization,
+  onClearError,
+  initialCode,
+  invitedTeamId,
+  connectionFailed,
+  onReconnect,
+}) {
+  const id = useId();
+  const [mode, setMode] = useState(initialCode ? "join" : null);
+  const [name, setName] = useState("");
+  const [code, setCode] = useState(() => initialCode?.toUpperCase() ?? "");
   const [loading, setLoading] = useState(false);
-  const [showRulesModal, setShowRulesModal] = useState(false);
+  const [localError, setLocalError] = useState("");
+  const [invalidField, setInvalidField] = useState(null);
+  const stage = useRef(null);
+  const createAction = useRef(null);
+  const joinAction = useRef(null);
+  const nameInput = useRef(null);
+  const codeInput = useRef(null);
+  const submitButton = useRef(null);
+  const nextFocus = useRef(null);
+  const submitting = useRef(false);
+  const isJoining = mode === "join";
+  const teamInvitation = isJoining && code === initialCode && invitedTeamId;
+  const activeError = localError || error;
+  const errorId = `${id}-error`;
+  const codeHintId = `${id}-code-hint`;
 
-  // Обновляем код если изменился initialCode
   useEffect(() => {
-    if (initialCode) {
-      setJoinCode(initialCode);
+    if (mode) return;
+    const page = stage.current.closest(".alias-page");
+    if (!page) return;
+    const pointer = window.matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");
+    function moveRoom(event) {
+      if (event.pointerType !== "mouse" || !pointer.matches || page.dataset.aliasEffects !== "enabled") return;
+      const x = (0.5 - event.clientX / window.innerWidth) * 10;
+      const y = (0.5 - event.clientY / window.innerHeight) * 6;
+      page.style.setProperty("--entry-room-offset", `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`);
     }
-  }, [initialCode]);
-
-  // Имя для создания: никнейм пользователя или введённое вручную
-  const effectiveCreateName = user?.nickname || createName.trim();
-  const effectiveJoinName = user?.nickname || joinName.trim();
-
-  // Очищаем ошибку при любом вводе
-  const handleInputChange = (setter) => (event) => {
-    if (error && onClearError) {
-      onClearError();
+    function centerRoom() {
+      page.style.removeProperty("--entry-room-offset");
     }
-    setter(event.target.value);
-  };
+    page.addEventListener("pointermove", moveRoom, { passive: true });
+    page.addEventListener("pointerleave", centerRoom);
+    return () => {
+      page.removeEventListener("pointermove", moveRoom);
+      page.removeEventListener("pointerleave", centerRoom);
+      centerRoom();
+    };
+  }, [mode]);
 
-  const handleCreate = async (event) => {
+  useLayoutEffect(() => {
+    const target = nextFocus.current;
+    nextFocus.current = null;
+    if (target) (target.current ?? submitButton.current)?.focus();
+  }, [mode]);
+
+  function clearError() {
+    setLocalError("");
+    setInvalidField(null);
+    onClearError?.();
+  }
+
+  function openForm(nextMode) {
+    nextFocus.current = nextMode === "join" ? codeInput : nameInput;
+    clearError();
+    setMode(nextMode);
+  }
+
+  function closeForm() {
+    if (submitting.current) return;
+    nextFocus.current = isJoining ? joinAction : createAction;
+    clearError();
+    setMode(null);
+  }
+
+  function showFieldError(field, message, ref) {
+    setInvalidField(field);
+    setLocalError(message);
+    ref.current?.focus();
+  }
+
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (!effectiveCreateName) {
+    if (!connected || submitting.current) return;
+
+    clearError();
+    const playerName = user?.nickname || name.trim();
+    if (isJoining && !roomCodePattern.test(code)) {
+      showFieldError("code", "Введите 6 букв или цифр из приглашения.", codeInput);
       return;
     }
-    setLoading(true);
-    await onCreate(effectiveCreateName, user?.avatarUrl, customization?.frameAll);
-    setLoading(false);
-  };
-
-  const handleJoin = async (event) => {
-    event.preventDefault();
-    if (!effectiveJoinName || !joinCode.trim()) {
+    if (!playerName) {
+      showFieldError("name", "Введите имя, чтобы друзья могли вас узнать.", nameInput);
       return;
     }
+
+    submitting.current = true;
     setLoading(true);
-    await onJoin(effectiveJoinName, joinCode.trim().toUpperCase(), user?.avatarUrl, customization?.frameAll);
-    setLoading(false);
-  };
-
-  // Если есть код из URL — показываем упрощённый экран входа
-  if (initialCode) {
-    return (
-      <div className="app-shell">
-        <div className="hero">
-          <button className="back-to-games-link" onClick={onBackToGames} type="button">
-            ← Все игры
-          </button>
-          <div className="hero-tag">Alias</div>
-          <div
-            className="hero-title alias-hero-title"
-            role="heading"
-            aria-level={1}
-            aria-label="Шляпа"
-          >
-            <TextShimmer
-              as="h1"
-              className="alias-title-shimmer"
-              duration={3}
-              spread={3}
-            >
-              Шляпа
-            </TextShimmer>
-          </div>
-          <p>Вас пригласили в комнату <strong>{initialCode}</strong></p>
-        </div>
-
-        <div className="join-screen join-screen--single">
-          <form className="glass-card" onSubmit={handleJoin}>
-            <h2>Присоединиться</h2>
-            
-            {user?.nickname ? (
-              <div className="field-info">
-                <span>Играете как</span>
-                <div className="field-user">
-                  <AvatarFrame size="xs" frameSlug={customization?.frameAll}>
-                    {user.avatarUrl ? (
-                      <img src={user.avatarUrl} alt="" className="field-user__avatar" />
-                    ) : (
-                      <span className="field-user__avatar-placeholder">
-                        {user.nickname[0].toUpperCase()}
-                      </span>
-                    )}
-                  </AvatarFrame>
-                  <span className="field-user__name">
-                    <StyledNickname name={user.nickname} customization={customization} />
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <label className="field">
-                <span>Твоё имя</span>
-                <input
-                  type="text"
-                  value={joinName}
-                  onChange={handleInputChange(setJoinName)}
-                  placeholder="Введите имя"
-                  autoFocus
-                />
-              </label>
-            )}
-            
-            <PulseButton
-              size="lg"
-              type="submit"
-              loading={loading}
-              disabled={!connected || !effectiveJoinName}
-              fullWidth
-            >
-              Войти в комнату
-            </PulseButton>
-
-            {!user && (
-              <div className="invite-login-hint">
-                <span>Есть аккаунт?</span>
-                <Button variant="ghost" size="sm" onClick={onLogin}>
-                  Войти
-                </Button>
-              </div>
-            )}
-          </form>
-        </div>
-
-        <div className="status-bar">
-          <span>{connected ? "Сервер на связи" : "Нет соединения с сервером"}</span>
-          {error ? <span className="error">{error}</span> : null}
-        </div>
-      </div>
-    );
+    try {
+      const frame = customization?.frameAll;
+      if (isJoining) {
+        const result = await onJoin(playerName, code, user?.avatarUrl, frame, teamInvitation || undefined);
+        if (result?.errorCode === "ROOM_NOT_FOUND") {
+          showFieldError("code", result.error || "Комната не найдена. Проверьте код приглашения.", codeInput);
+        }
+      } else {
+        await onCreate(playerName, user?.avatarUrl, frame);
+      }
+    } catch {
+      setLocalError("Не удалось связаться с сервером. Попробуйте ещё раз.");
+    } finally {
+      submitting.current = false;
+      setLoading(false);
+    }
   }
 
   return (
-    <div className="app-shell">
-      {/* User header - фиксированный в правом верхнем углу */}
-      <div className="user-header">
-        {user ? (
-          <button className="user-header__profile" onClick={onProfile} type="button">
-            <AvatarFrame size="xs" frameSlug={customization?.frameAll}>
-              {user.avatarUrl ? (
-                <img src={user.avatarUrl} alt="" className="user-header__avatar" />
-              ) : (
-                <span className="user-header__avatar-placeholder">
-                  {(user.nickname || user.email)?.[0]?.toUpperCase() || "?"}
-                </span>
-              )}
-            </AvatarFrame>
-            <span className="user-header__name">
-              <StyledNickname 
-                name={user.nickname || user.email} 
-                customization={customization}
-              />
-            </span>
+    <main ref={stage} className="d10-entry" data-mode={mode || "choose"} id="alias-main" tabIndex={-1} aria-labelledby={`${id}-title`}>
+      {!mode && <div className="v11-entry-portrait" aria-hidden="true">
+        <img className="v11-entry-ronin" src="/alias-v11/entry-ronin.webp"
+          width="1024" height="1536" alt="" draggable="false" />
+      </div>}
+      <div className="d10-entry__intro">
+        <div className="v11-entry-panel">
+          {mode ? <div className="v11-entry-panel__art" aria-hidden="true" /> : <AliasEntryMetal />}
+          <button className="v11-entry-panel__rules" type="button" data-alias-rules-trigger onClick={onRules}>
+            <AliasIcon name="guide" size={16} />Правила Alias
           </button>
-        ) : (
-          <Button variant="ghost" size="sm" onClick={onLogin}>
-            Войти
-          </Button>
-        )}
-
-        <BatteryModeButton gameId={GAME_IDS.ALIAS} />
-        
-        {/* Кнопка правил */}
-        <button 
-          className="rules-btn-header" 
-          onClick={() => setShowRulesModal(true)}
-          title="Правила игры"
-          type="button"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
-            <line x1="12" y1="17" x2="12.01" y2="17" />
-          </svg>
-          <span>Правила</span>
-        </button>
-      </div>
-
-      <div className="hero">
-        <button className="back-to-games-link" onClick={onBackToGames} type="button">
-          ← Все игры
-        </button>
-        <div className="hero-tag">Alias</div>
-        <div
-          className="hero-title alias-hero-title"
-          role="heading"
-          aria-level={1}
-          aria-label="Шляпа"
-        >
-          <TextShimmer
-            as="h1"
-            className="alias-title-shimmer"
-            duration={3}
-            spread={3}
-          >
-            Шляпа
-          </TextShimmer>
+          <div className="d10-entry__title">
+            <h1 id={`${id}-title`}>ALIAS</h1>
+            <p>Объясняйте слова своей команде на время.</p>
+          </div>
         </div>
-        <p>Создай комнату, собери команды и объясняй слова на время!</p>
       </div>
-
-      <div className="join-screen">
-        <form className="glass-card" onSubmit={handleCreate}>
-          <h2>Создать комнату</h2>
-          {user?.nickname ? (
-            <div className="field-info">
-              <span>Играете как</span>
-              <div className="field-user">
-                <AvatarFrame size="xs" frameSlug={customization?.frameAll}>
-                  {user.avatarUrl ? (
-                    <img src={user.avatarUrl} alt="" className="field-user__avatar" />
-                  ) : (
-                    <span className="field-user__avatar-placeholder">
-                      {user.nickname[0].toUpperCase()}
-                    </span>
-                  )}
-                </AvatarFrame>
-                <span className="field-user__name">
-                  <StyledNickname name={user.nickname} customization={customization} />
-                </span>
-              </div>
+      <div className="d10-entry__content">
+        {mode ? (
+          <form
+            className="d10-entry__form"
+            aria-labelledby={`${id}-form-title`}
+            aria-busy={loading}
+            noValidate
+            onSubmit={handleSubmit}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                closeForm();
+              }
+            }}
+          >
+            <div className="d10-entry__form-head">
+              <h2 id={`${id}-form-title`}>{isJoining ? "Вход по коду" : "Новая комната"}</h2>
+              <button className="d10-entry__back" type="button" disabled={loading} onClick={closeForm}>
+                <AliasIcon name="back" size={16} />
+                Назад
+              </button>
             </div>
-          ) : (
-            <label className="field">
-              <span>Твоё имя</span>
-              <input
-                type="text"
-                value={createName}
-                onChange={handleInputChange(setCreateName)}
-                placeholder="Введите имя"
-              />
-            </label>
+            {initialCode && isJoining && code === initialCode.toUpperCase() && (
+              <p className="d10-entry__invite">{teamInvitation ? "Вас пригласили в команду" : "Вас пригласили в комнату"}</p>
+            )}
+            {isJoining && (
+              <label className="d10-entry__field">
+                <span id={`${id}-code-label`}>Код комнаты</span>
+                <input
+                  ref={codeInput}
+                  className="d10-entry__code"
+                  name="roomCode"
+                  value={code}
+                  onChange={(event) => {
+                    setCode(event.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6));
+                    clearError();
+                  }}
+                  placeholder="ABC123"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  minLength={6}
+                  maxLength={6}
+                  pattern="[A-Z0-9]{6}"
+                  required
+                  readOnly={loading}
+                  aria-labelledby={`${id}-code-label`}
+                  aria-invalid={invalidField === "code" || undefined}
+                  aria-describedby={invalidField === "code" ? `${codeHintId} ${errorId}` : codeHintId}
+                />
+                <small id={codeHintId}>6 букв и цифр из приглашения</small>
+              </label>
+            )}
+            {user?.nickname ? (
+              <div className="d10-entry__identity">
+                <span>Вы играете как</span>
+                <div>
+                  <AvatarFrame size="xs" frameSlug={customization?.frameAll}>
+                    {user.avatarUrl ? (
+                      <img src={user.avatarUrl} alt="" />
+                    ) : (
+                      <span className="d10-entry__avatar">{user.nickname[0]?.toUpperCase()}</span>
+                    )}
+                  </AvatarFrame>
+                  <StyledNickname name={user.nickname} customization={customization} />
+                </div>
+              </div>
+            ) : (
+              <label className="d10-entry__field">
+                <span>Ваше имя</span>
+                <input
+                  ref={nameInput}
+                  name="playerName"
+                  value={name}
+                  onChange={(event) => {
+                    setName(event.target.value);
+                    clearError();
+                  }}
+                  placeholder="Как вас называть?"
+                  autoComplete="nickname"
+                  maxLength={30}
+                  required
+                  readOnly={loading}
+                  aria-invalid={invalidField === "name" || undefined}
+                  aria-describedby={invalidField === "name" ? errorId : undefined}
+                />
+              </label>
+            )}
+            {activeError && <p id={errorId} className="d10-entry__error" role="alert">{activeError}</p>}
+            <button
+              ref={submitButton}
+              className="d10-entry__action d10-entry__action--submit"
+              type="submit"
+              disabled={!connected || loading}
+            >
+              <span>{loading ? "Подключаемся…" : teamInvitation ? "Принять приглашение" : isJoining ? "Войти в комнату" : "Открыть комнату"}</span>
+            </button>
+          </form>
+        ) : (
+          <>
+            <div className="d10-entry__actions">
+              <button ref={createAction} className="d10-entry__action" type="button" onClick={() => openForm("create")}>
+                Создать комнату
+              </button>
+              <button ref={joinAction} className="d10-entry__action d10-entry__action--secondary"
+                type="button" onClick={() => openForm("join")}>
+                Войти по коду
+              </button>
+            </div>
+            {activeError && <p className="d10-entry__error" role="alert">{activeError}</p>}
+          </>
+        )}
+        <div className="d10-entry__connection" role="status">
+          {loading && "Подключаемся к комнате…"}
+          {!loading && !connected && (
+            connectionFailed ? "Сервер недоступен. Проверьте соединение." : "Подключаемся к серверу…"
           )}
-          <PulseButton
-            size="lg"
-            type="submit"
-            loading={loading}
-            disabled={!connected || !effectiveCreateName}
-            fullWidth
-          >
-            Создать
-          </PulseButton>
-        </form>
-
-        <form className="glass-card" onSubmit={handleJoin}>
-          <h2>Войти по коду</h2>
-          <label className="field">
-            <span>Код комнаты</span>
-            <input
-              type="text"
-              value={joinCode}
-              onChange={handleInputChange(setJoinCode)}
-              placeholder="ABCD"
-              maxLength={6}
-              style={{ textTransform: "uppercase" }}
-            />
-          </label>
-
-          {user?.nickname ? null : (
-            <label className="field">
-              <span>Твоё имя</span>
-              <input
-                type="text"
-                value={joinName}
-                onChange={handleInputChange(setJoinName)}
-                placeholder="Введите имя"
-              />
-            </label>
-          )}
-
-          <Button
-            variant="secondary"
-            size="lg"
-            type="submit"
-            loading={loading}
-            disabled={!connected || !effectiveJoinName || !joinCode.trim()}
-            fullWidth
-          >
-            Войти
-          </Button>
-        </form>
+        </div>
+        {!connected && (
+          <button className="d10-entry__back d10-entry__retry" type="button" onClick={onReconnect}>
+            <AliasIcon name="reset" size={16} />
+            Повторить
+          </button>
+        )}
       </div>
-
-      <div className="status-bar">
-        <span>{connected ? "Сервер на связи" : "Нет соединения с сервером"}</span>
-        {error ? <span className="error">{error}</span> : null}
-      </div>
-
-      {/* Модальное окно правил */}
-      <AliasRulesModal 
-        isOpen={showRulesModal} 
-        onClose={() => setShowRulesModal(false)} 
-      />
-    </div>
+    </main>
   );
 }

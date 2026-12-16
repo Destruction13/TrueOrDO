@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 46" fill="none">
+  <defs>
+    <path id="petal" d="M66 23q-6-4-3-10l3 2 3-2q3 6-3 10Z"/>
+    <radialGradient id="halo">
+      <stop stop-color="#db63fa" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#db63fa" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="66" cy="23" r="22" fill="url(#halo)"/>
+  <path d="M1 22h37l10 10h7m76-10H94L84 32h-7" stroke="#da8bf6" stroke-width="1"/>
+  <path d="M32 25h7l10 10h10m41-10h-7L83 35H73" stroke="#ff7583" stroke-opacity=".5" stroke-width=".7"/>
+  <circle cx="66" cy="23" r="16" stroke="#eda1ef" stroke-opacity=".35" stroke-width=".6" stroke-dasharray="10 15 8 17"/>
+  <g fill="#f38ee5" fill-opacity=".19" stroke="#ffb6ea" stroke-width=".75">
+    <use href="#petal"/>
+    <use href="#petal" transform="rotate(72 66 23)"/>
+    <use href="#petal" transform="rotate(144 66 23)"/>
+    <use href="#petal" transform="rotate(216 66 23)"/>
+    <use href="#petal" transform="rotate(288 66 23)"/>
+  </g>
+  <circle cx="66" cy="23" r="1.4" fill="#ffe6a1"/>
+  <path d="M66 3v5m0 31v4M29 22h4m66 0h4" stroke="#ffd98d" stroke-width=".7"/>
+</svg>

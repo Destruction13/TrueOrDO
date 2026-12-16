@@ -1,0 +1,35 @@
+name: partyhouse
+services:
+  app:
+    image: partyhouse:${PARTYHOUSE_RELEASE:?Set PARTYHOUSE_RELEASE}
+    build:
+      context: ${PARTYHOUSE_SOURCE_DIR:?Set PARTYHOUSE_SOURCE_DIR}
+      dockerfile: deploy/vps/Dockerfile
+    container_name: partyhouse
+    init: true
+    restart: unless-stopped
+    env_file:
+      - /opt/partyhouse/runtime.env
+    ports:
+      - "127.0.0.1:3012:3001"
+    volumes:
+      - /opt/partyhouse/data:/data
+      - /opt/partyhouse/uploads:/app/server/uploads
+      - /opt/partyhouse/bugs:/app/docs/plan
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cpus: 1.5
+    mem_limit: 1g
+    pids_limit: 256
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

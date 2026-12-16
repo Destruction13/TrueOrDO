@@ -1,0 +1,98 @@
+/* Shared dialog, profile and widget rules can set their own font shorthands. */
+.alias-page[data-alias-theme="night"]:where(:not(.alias-d10)),
+.alias-page[data-alias-theme="night"]:where(:not(.alias-d10)) :where(*),
+body:has(.alias-page[data-alias-theme="night"]:where(:not(.alias-d10))) :where(
+  .auth-modal-route, .auth-modal-route *,
+  .pc-mini--card, .pc-mini--card *,
+  .mini-profile-more-menu, .mini-profile-more-menu *,
+  .mini-profile-report-modal__overlay, .mini-profile-report-modal__overlay *,
+  .pc-profile-tooltip, .pc-profile-tooltip *
+),
+body:has(.alias-page[data-alias-theme="night"]) :where(
+  .social-launcher, .social-launcher *,
+  .social-panel, .social-panel *,
+  .toast-notification, .toast-notification *
+) {
+  font-family: "Tektur", sans-serif !important;
+}
+
+.alias-page[data-alias-theme="night"] :is(.al-invite__code strong, .al-timer strong, .al-team__score, .al-history__points, .al-settings__number input, .cyber-runner__score-value, .alias-frame__digits, .al-entry__code) {
+  font-variant-numeric: tabular-nums;
+}
+
+.alias-page[data-alias-theme="night"] :is(.al-room .al-stage__intro h2, .al-room .al-turn h2, .al-room .al-finish h2) {
+  font-size: clamp(1.625rem, 3.25vw, 2.65rem);
+  font-stretch: 94%;
+  line-height: 1.09;
+  letter-spacing: -.025em;
+}
+
+.alias-page[data-alias-theme="night"] .al-word {
+  font-size: clamp(1.875rem, 4.4vw, 4.125rem);
+  font-stretch: 94%;
+}
+
+.alias-page[data-alias-theme="night"] .al-word--long {
+  font-size: clamp(1.625rem, 3.6vw, 3.125rem);
+}
+
+.alias-wordmark__vector {
+  display: none;
+}
+
+.alias-page[data-alias-theme="night"] .alias-wordmark__text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.alias-page[data-alias-theme="night"] .alias-wordmark__vector {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.alias-page[data-alias-theme="night"] .al-entry h1 {
+  width: min(100%, clamp(11.5rem, 25vw, 26rem));
+  margin-inline-start: 0;
+  transform: none;
+  text-shadow: none;
+}
+
+.alias-page[data-alias-theme="night"] .al-room__wordmark h1 {
+  width: clamp(6.25rem, 14vw, 12.25rem);
+}
+
+.alias-wordmark__fill {
+  fill: currentColor;
+  transition: opacity 180ms ease;
+}
+
+.alias-wordmark__outline {
+  fill: none;
+  opacity: 0;
+  stroke: var(--alias-signal-yellow);
+  stroke-width: 1.1;
+  stroke-dasharray: 3 2;
+  vector-effect: non-scaling-stroke;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-alias-effects="enabled"] .alias-wordmark__letter:hover .alias-wordmark__fill {
+    opacity: .15;
+  }
+
+  [data-alias-effects="enabled"] .alias-wordmark__letter:hover .alias-wordmark__outline {
+    opacity: 1;
+    animation: alias-wordmark-dashes 520ms ease-out both;
+  }
+}
+
+@keyframes alias-wordmark-dashes {
+  from { stroke-dashoffset: 13; }
+  to { stroke-dashoffset: 0; }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "frame": "alias-ronin",
+  "parts": [
+    {"id":"left-return","type":"return","anchor":"top-left","x":6,"y":100,"scale":1,"rotation":0,"flip":false},
+    {"id":"bridge-upper","type":"brace","anchor":"top-left","x":14,"y":133,"scale":1,"rotation":0,"flip":false},
+    {"id":"bridge-lower","type":"brace","anchor":"bottom-left","x":15,"y":76,"scale":1,"rotation":0,"flip":false},
+    {"id":"left-blade","type":"blade","anchor":"top-left","x":23,"y":97,"scale":1,"rotation":0,"flip":false},
+    {"id":"upper-trim","type":"top-trim","anchor":"top-left","x":24,"y":84,"scale":0.52,"rotation":0,"flip":false},
+    {"id":"lower-trim","type":"bottom-trim","anchor":"bottom-left","x":22,"y":30,"scale":0.5,"rotation":0,"flip":false},
+    {"id":"upper-clamp","type":"clamp","anchor":"top-left","x":1,"y":87,"scale":1,"rotation":0,"flip":false}
+  ]
+}

@@ -1,0 +1,862 @@
+[
+  {
+    "id": "easy",
+    "usage": "Выбранный словарь в лобби и отдельная карточка выбора сложности",
+    "origin": "Оригинальная иллюстрация, созданная ImageGen для этой версии Alias",
+    "terms": "Материал проекта; открытая лицензия не заявлена",
+    "source": "docs/alias-redesign/art/easy-source.png",
+    "export": "client/public/alias-art/easy.webp",
+    "format": "WEBP",
+    "dimensions": [
+      800,
+      533
+    ],
+    "bytes": 118712,
+    "crop": "Широкая иллюстрация в лобби. В диалоге вертикальный портрет на компьютере и горизонтальная строка с миниатюрой на телефоне.",
+    "fallback": "Зарезервированное место и градиент, название и описание остаются",
+    "recreate": "Pillow, resize(800,533) с Lanczos, сохранить в WebP по визуальному качеству",
+    "sourceBytes": 3368918,
+    "sourceDimensions": [
+      1536,
+      1024
+    ],
+    "largeExport": {
+      "path": "client/public/alias-art/easy-1536.webp",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "bytes": 488500
+    }
+  },
+  {
+    "id": "normal",
+    "usage": "Выбранный словарь в лобби и отдельная карточка выбора сложности",
+    "origin": "Оригинальная иллюстрация, созданная ImageGen для этой версии Alias",
+    "terms": "Материал проекта; открытая лицензия не заявлена",
+    "source": "docs/alias-redesign/art/normal-source.png",
+    "export": "client/public/alias-art/normal.webp",
+    "format": "WEBP",
+    "dimensions": [
+      800,
+      533
+    ],
+    "bytes": 86308,
+    "crop": "Широкая иллюстрация в лобби. В диалоге вертикальный портрет на компьютере и горизонтальная строка с миниатюрой на телефоне.",
+    "fallback": "Зарезервированное место и градиент, название и описание остаются",
+    "recreate": "Pillow, resize(800,533) с Lanczos, сохранить в WebP по визуальному качеству",
+    "sourceBytes": 3077070,
+    "sourceDimensions": [
+      1536,
+      1024
+    ],
+    "largeExport": {
+      "path": "client/public/alias-art/normal-1536.webp",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "bytes": 361814
+    }
+  },
+  {
+    "id": "hard",
+    "usage": "Выбранный словарь в лобби и отдельная карточка выбора сложности",
+    "origin": "Оригинальная иллюстрация, созданная ImageGen для этой версии Alias",
+    "terms": "Материал проекта; открытая лицензия не заявлена",
+    "source": "docs/alias-redesign/art/hard-source.png",
+    "export": "client/public/alias-art/hard.webp",
+    "format": "WEBP",
+    "dimensions": [
+      800,
+      533
+    ],
+    "bytes": 88678,
+    "crop": "Широкая иллюстрация в лобби. В диалоге вертикальный портрет на компьютере и горизонтальная строка с миниатюрой на телефоне.",
+    "fallback": "Зарезервированное место и градиент, название и описание остаются",
+    "recreate": "Pillow, resize(800,533) с Lanczos, сохранить в WebP по визуальному качеству",
+    "sourceBytes": 3099351,
+    "sourceDimensions": [
+      1536,
+      1024
+    ],
+    "largeExport": {
+      "path": "client/public/alias-art/hard-1536.webp",
+      "dimensions": [
+        1536,
+        1024
+      ],
+      "bytes": 386174
+    }
+  },
+  {
+    "id": "partychaos-alias",
+    "usage": "Социальный материал: OG",
+    "origin": "Вёрстка PartyChaos, портрет из набора Alias",
+    "terms": "Оригинальная композиция проекта",
+    "source": "docs/alias-redesign/art/share.html",
+    "export": "client/public/alias-art/partychaos-alias.jpg",
+    "format": "JPG",
+    "dimensions": [
+      1200,
+      630
+    ],
+    "bytes": 143831,
+    "crop": "Фиксированный холст, текст в безопасной области",
+    "fallback": "Текстовый заголовок и описание страницы",
+    "recreate": "Открыть локальный share.html в Chromium, дождаться document.fonts.ready, экспортировать .wide / .square в JPEG"
+  },
+  {
+    "id": "result-example",
+    "usage": "Пример итоговой карточки",
+    "origin": "Вёрстка PartyChaos, портрет из набора Alias",
+    "terms": "Оригинальная композиция проекта",
+    "source": "docs/alias-redesign/art/share.html",
+    "export": "client/public/alias-art/result-example.jpg",
+    "format": "JPG",
+    "dimensions": [
+      1080,
+      1080
+    ],
+    "bytes": 124627,
+    "crop": "Фиксированный холст, текст в безопасной области",
+    "fallback": "Текстовый заголовок и описание страницы",
+    "recreate": "Открыть локальный share.html в Chromium, дождаться document.fonts.ready, экспортировать .wide / .square в JPEG"
+  },
+  {
+    "id": "avatarPlate",
+    "usage": "Аватар",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/avatarPlate.svg",
+    "format": "SVG",
+    "dimensions": [
+      "28",
+      "28"
+    ],
+    "bytes": 522,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body",
+    "usage": "Парные действия",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body.svg",
+    "format": "SVG",
+    "dimensions": [
+      "340",
+      "56"
+    ],
+    "bytes": 297,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body1",
+    "usage": "Парные действия",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body1.svg",
+    "format": "SVG",
+    "dimensions": [
+      "360",
+      "56"
+    ],
+    "bytes": 609,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body2",
+    "usage": "Верх игрового поля",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body2.svg",
+    "format": "SVG",
+    "dimensions": [
+      "960",
+      "110"
+    ],
+    "bytes": 522,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body3",
+    "usage": "Карточка слова",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body3.svg",
+    "format": "SVG",
+    "dimensions": [
+      "848",
+      "330"
+    ],
+    "bytes": 422,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body4",
+    "usage": "Нижняя рейка",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body4.svg",
+    "format": "SVG",
+    "dimensions": [
+      "960",
+      "60"
+    ],
+    "bytes": 542,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body5",
+    "usage": "Правая стойка",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body5.svg",
+    "format": "SVG",
+    "dimensions": [
+      "40",
+      "470"
+    ],
+    "bytes": 789,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body6",
+    "usage": "Панель команд",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body6.svg",
+    "format": "SVG",
+    "dimensions": [
+      "296",
+      "360"
+    ],
+    "bytes": 333,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "body7",
+    "usage": "Плашки ALIAS и кода комнаты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/body7.svg",
+    "format": "SVG",
+    "dimensions": [
+      "460",
+      "64"
+    ],
+    "bytes": 377,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "bodyNearBlackGameField",
+    "usage": "Поле",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/bodyNearBlackGameField.svg",
+    "format": "SVG",
+    "dimensions": [
+      "960",
+      "600"
+    ],
+    "bytes": 401,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "d10BrandSlash",
+    "usage": "Шапка / инструменты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/d10BrandSlash.svg",
+    "format": "SVG",
+    "dimensions": [
+      "28",
+      "20"
+    ],
+    "bytes": 334,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "d10IconIMoon",
+    "usage": "Шапка / инструменты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/d10IconIMoon.svg",
+    "format": "SVG",
+    "dimensions": [
+      "24",
+      "24"
+    ],
+    "bytes": 869,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "d10IconISliders",
+    "usage": "Шапка / инструменты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/d10IconISliders.svg",
+    "format": "SVG",
+    "dimensions": [
+      "24",
+      "24"
+    ],
+    "bytes": 381,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay",
+    "usage": "Парные действия",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay.svg",
+    "format": "SVG",
+    "dimensions": [
+      "340",
+      "56"
+    ],
+    "bytes": 569,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay1",
+    "usage": "Парные действия",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay1.svg",
+    "format": "SVG",
+    "dimensions": [
+      "360",
+      "56"
+    ],
+    "bytes": 536,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay2",
+    "usage": "Верх игрового поля",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay2.svg",
+    "format": "SVG",
+    "dimensions": [
+      "960",
+      "110"
+    ],
+    "bytes": 1592,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay3",
+    "usage": "Карточка слова",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay3.svg",
+    "format": "SVG",
+    "dimensions": [
+      "848",
+      "330"
+    ],
+    "bytes": 1939,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay4",
+    "usage": "Нижняя рейка",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay4.svg",
+    "format": "SVG",
+    "dimensions": [
+      "960",
+      "60"
+    ],
+    "bytes": 4049,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay5",
+    "usage": "Правая стойка",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay5.svg",
+    "format": "SVG",
+    "dimensions": [
+      "40",
+      "470"
+    ],
+    "bytes": 1067,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay6",
+    "usage": "Панель команд",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay6.svg",
+    "format": "SVG",
+    "dimensions": [
+      "296",
+      "360"
+    ],
+    "bytes": 718,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "frameOverlay7",
+    "usage": "Плашки ALIAS и кода комнаты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/frameOverlay7.svg",
+    "format": "SVG",
+    "dimensions": [
+      "460",
+      "64"
+    ],
+    "bytes": 693,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "headerIndependentLowerTrack",
+    "usage": "Шапка / инструменты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/headerIndependentLowerTrack.svg",
+    "format": "SVG",
+    "dimensions": [
+      "1280",
+      "80"
+    ],
+    "bytes": 420,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "iconICopy",
+    "usage": "Шапка / инструменты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/iconICopy.svg",
+    "format": "SVG",
+    "dimensions": [
+      "22",
+      "22"
+    ],
+    "bytes": 393,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "overlayAngularUtilityOutline",
+    "usage": "Шапка / инструменты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/overlayAngularUtilityOutline.svg",
+    "format": "SVG",
+    "dimensions": [
+      "152",
+      "44"
+    ],
+    "bytes": 467,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "overlayLoginLeadingSlash",
+    "usage": "Шапка / инструменты",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/overlayLoginLeadingSlash.svg",
+    "format": "SVG",
+    "dimensions": [
+      "92",
+      "44"
+    ],
+    "bytes": 389,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "overlayTextGuides",
+    "usage": "Направляющие текста",
+    "origin": "Нативные детали согласованной доски PartyChaos D10 / вариант A",
+    "terms": "Предоставленный дизайн проекта; отдельная лицензия на перепубликацию референсов не указана",
+    "source": "docs/alias-redesign/references/d10/figma-manifest.json",
+    "export": "client/public/alias-d10/overlayTextGuides.svg",
+    "format": "SVG",
+    "dimensions": [
+      "848",
+      "330"
+    ],
+    "bytes": 511,
+    "crop": "Сегменты CSS border-image или SVG viewBox, фиксированные скосы",
+    "fallback": "HTML текст и независимые кнопки",
+    "recreate": "Экспортировать слой SVG из Figma D10 A или пересобрать из geometry/d10-reference-geometry.js и исходного d09-reference-geometry.js"
+  },
+  {
+    "id": "manrope-cyrillic",
+    "usage": "Текст интерфейса",
+    "origin": "Manrope, локальный комплект проекта",
+    "terms": "SIL Open Font License, client/public/fonts/alias/manrope-OFL.txt",
+    "source": "client/public/fonts/alias/manrope-cyrillic.woff2",
+    "export": "client/public/fonts/alias/manrope-cyrillic.woff2",
+    "format": "WOFF2",
+    "dimensions": null,
+    "bytes": 14352,
+    "crop": "Кириллица или латиница, variable WOFF2",
+    "fallback": "Системный sans-serif",
+    "recreate": "Использовать локальный файл и @font-face из AliasD10.css; см. лицензию"
+  },
+  {
+    "id": "manrope-latin",
+    "usage": "Текст интерфейса",
+    "origin": "Manrope, локальный комплект проекта",
+    "terms": "SIL Open Font License, client/public/fonts/alias/manrope-OFL.txt",
+    "source": "client/public/fonts/alias/manrope-latin.woff2",
+    "export": "client/public/fonts/alias/manrope-latin.woff2",
+    "format": "WOFF2",
+    "dimensions": null,
+    "bytes": 24532,
+    "crop": "Кириллица или латиница, variable WOFF2",
+    "fallback": "Системный sans-serif",
+    "recreate": "Использовать локальный файл и @font-face из AliasD10.css; см. лицензию"
+  },
+  {
+    "id": "95c3d8d1db01b5ecd85b",
+    "usage": "Заголовки, цифры и слово",
+    "origin": "Oswald, локальный комплект проекта",
+    "terms": "SIL Open Font License, client/public/fonts/site/oswald-OFL.txt",
+    "source": "client/public/fonts/site/95c3d8d1db01b5ecd85b.woff2",
+    "export": "client/public/fonts/site/95c3d8d1db01b5ecd85b.woff2",
+    "format": "WOFF2",
+    "dimensions": null,
+    "bytes": 11748,
+    "crop": "Кириллица или латиница, variable WOFF2",
+    "fallback": "Системный sans-serif",
+    "recreate": "Использовать локальный файл и @font-face из AliasD10.css; см. лицензию"
+  },
+  {
+    "id": "571f3457dab507b6f2ce",
+    "usage": "Заголовки, цифры и слово",
+    "origin": "Oswald, локальный комплект проекта",
+    "terms": "SIL Open Font License, client/public/fonts/site/oswald-OFL.txt",
+    "source": "client/public/fonts/site/571f3457dab507b6f2ce.woff2",
+    "export": "client/public/fonts/site/571f3457dab507b6f2ce.woff2",
+    "format": "WOFF2",
+    "dimensions": null,
+    "bytes": 21472,
+    "crop": "Кириллица или латиница, variable WOFF2",
+    "fallback": "Системный sans-serif",
+    "recreate": "Использовать локальный файл и @font-face из AliasD10.css; см. лицензию"
+  },
+  {
+    "id": "d006-game-bottom",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/05-game-bottom.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-bottom.png",
+    "format": "PNG",
+    "dimensions": [
+      802,
+      47
+    ],
+    "bytes": 23612,
+    "archived": true
+  },
+  {
+    "id": "d006-game-carbon",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/06-word-module.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-carbon.png",
+    "format": "PNG",
+    "dimensions": [
+      64,
+      64
+    ],
+    "bytes": 3170,
+    "archived": true
+  },
+  {
+    "id": "d006-game-correct",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/04-actions.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-correct.png",
+    "format": "PNG",
+    "dimensions": [
+      353,
+      60
+    ],
+    "bytes": 17536,
+    "archived": true
+  },
+  {
+    "id": "d006-game-ink",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/06-word-module.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-ink.png",
+    "format": "PNG",
+    "dimensions": [
+      48,
+      24
+    ],
+    "bytes": 1246,
+    "archived": true
+  },
+  {
+    "id": "d006-game-skip",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/04-actions.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-skip.png",
+    "format": "PNG",
+    "dimensions": [
+      332,
+      60
+    ],
+    "bytes": 15167,
+    "archived": true
+  },
+  {
+    "id": "d006-game-spine",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/01-right-spine.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-spine.png",
+    "format": "PNG",
+    "dimensions": [
+      53,
+      476
+    ],
+    "bytes": 16596,
+    "archived": true
+  },
+  {
+    "id": "d006-game-top",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/02-game-top.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-top.png",
+    "format": "PNG",
+    "dimensions": [
+      824,
+      103
+    ],
+    "bytes": 59644,
+    "archived": true
+  },
+  {
+    "id": "d006-game-word",
+    "usage": "Архив растровой версии D006 для сопоставления с векторным полем",
+    "origin": "Отобранные фрагменты D006",
+    "source": "docs/alias-redesign/references/d10/references/06-word-module.png",
+    "export": "docs/alias-redesign/references/d006/previous-hud/game-word.png",
+    "format": "PNG",
+    "dimensions": [
+      759,
+      281
+    ],
+    "bytes": 70455,
+    "archived": true
+  },
+  {
+    "id": "d006-header-alias",
+    "usage": "Шапка Alias",
+    "origin": "Редактируемая векторная геометрия D006",
+    "source": "client/public/alias-d006/header-alias.svg",
+    "export": "client/public/alias-d006/header-alias.svg",
+    "format": "SVG",
+    "dimensions": [
+      198,
+      54
+    ],
+    "bytes": 122
+  },
+  {
+    "id": "d006-header-brand",
+    "usage": "Шапка Alias",
+    "origin": "Редактируемая векторная геометрия D006",
+    "source": "client/public/alias-d006/header-brand.svg",
+    "export": "client/public/alias-d006/header-brand.svg",
+    "format": "SVG",
+    "dimensions": [
+      31,
+      17
+    ],
+    "bytes": 167
+  },
+  {
+    "id": "d006-header-login",
+    "usage": "Шапка Alias",
+    "origin": "Редактируемая векторная геометрия D006",
+    "source": "client/public/alias-d006/header-login.svg",
+    "export": "client/public/alias-d006/header-login.svg",
+    "format": "SVG",
+    "dimensions": [
+      100,
+      44
+    ],
+    "bytes": 191
+  },
+  {
+    "id": "d006-header-track",
+    "usage": "Архив прежней полосы шапки. Текущие линии привязаны к группам средствами CSS.",
+    "origin": "Редактируемая векторная геометрия D006",
+    "source": "client/public/alias-d006/header-track.svg",
+    "export": "client/public/alias-d006/header-track.svg",
+    "format": "SVG",
+    "dimensions": [
+      940,
+      18
+    ],
+    "bytes": 512,
+    "archived": true
+  },
+  {
+    "id": "d006-header-room",
+    "format": "SVG",
+    "export": "client/public/alias-d006/header-room.svg",
+    "source": "client/public/alias-d006/header-room.svg",
+    "dimensions": [
+      360,
+      56
+    ],
+    "bytes": 410,
+    "usage": "Шапка Alias",
+    "origin": "Редактируемая векторная геометрия D006"
+  },
+  {
+    "id": "d006-header-track-brand",
+    "usage": "Отдельная нижняя линия бренда в шапке",
+    "origin": "Детали контура D006, разделённые по группам управления",
+    "source": "client/public/alias-d006/header-track-brand.svg",
+    "export": "client/public/alias-d006/header-track-brand.svg",
+    "format": "SVG",
+    "dimensions": [
+      180,
+      13
+    ],
+    "bytes": 217
+  },
+  {
+    "id": "d006-header-track-room",
+    "usage": "Отдельная нижняя линия комнаты в шапке",
+    "origin": "Детали контура D006, разделённые по группам управления",
+    "source": "client/public/alias-d006/header-track-room.svg",
+    "export": "client/public/alias-d006/header-track-room.svg",
+    "format": "SVG",
+    "dimensions": [
+      180,
+      13
+    ],
+    "bytes": 369
+  },
+  {
+    "id": "d006-header-track-account",
+    "usage": "Отдельная нижняя линия аккаунта в шапке",
+    "origin": "Детали контура D006, разделённые по группам управления",
+    "source": "client/public/alias-d006/header-track-account.svg",
+    "export": "client/public/alias-d006/header-track-account.svg",
+    "format": "SVG",
+    "dimensions": [
+      165,
+      13
+    ],
+    "bytes": 172
+  },
+  {
+    "id": "d006-ronin-trims",
+    "usage": "Верхний и нижний торцы основной игровой рамы Ронина, общие для игры и конструктора",
+    "origin": "Векторная отрисовка по двум предоставленным образцам накладок в палитре D006",
+    "terms": "SVG проекта. PNG-референсы предоставлены для сопоставления геометрии.",
+    "source": "client/public/alias-d006/ronin-trims.svg",
+    "export": "client/public/alias-d006/ronin-trims.svg",
+    "format": "SVG",
+    "dimensions": [
+      296,
+      61
+    ],
+    "bytes": 2047,
+    "references": [
+      "docs/alias-redesign/references/d006/ronin-upper-trim-reference.png",
+      "docs/alias-redesign/references/d006/ronin-lower-trim-reference.png"
+    ],
+    "crop": "Группы #ronin-top и #ronin-bottom, высота накладок 28 и 20 единиц соответственно.",
+    "fallback": "Декоративная геометрия. Кнопки и текст располагаются независимо.",
+    "recreate": "Отредактировать именованные группы SVG. AliasRoninTrim встраивает их в раму, положение задаёт roninLayout.json."
+  }
+]

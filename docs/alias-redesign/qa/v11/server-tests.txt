@@ -1,0 +1,125 @@
+✔ Alias network journey with four real clients and disposable Prisma SQLite (7132.5916ms)
+[Alias Turn Check] Current team is incomplete, finding next full team
+[Alias Turn Check] Changing to team: c
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: finished Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: playing Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: b
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: lobby Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 2 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn Check] Current team is full, no change needed
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+[Alias Turn] checkAndUpdateAliasTurn called for room: room-test
+[Alias Turn] Room status: reviewing Current team: a
+[Alias Turn] Teams count: 2
+[Alias Turn] Team A (a): 1 players
+[Alias Turn] Team B (b): 2 players
+[Alias Turn] Turn change result: { shouldChange: false, newTeamId: null, newExplainerId: null }
+[Alias Turn] No turn change needed
+✔ Alias settings whitelist and finite bounds survive malformed legacy data (1.4314ms)
+✔ public room snapshots never include the secret word and restore review/pause data (3.3123ms)
+✔ turn replacement skips every incomplete team and leaves active/reviewed turns intact (0.8135ms)
+✔ finding the next full team rotates each explainer exactly once (1.1247ms)
+✔ only the explainer receives the restored private word (1.4096ms)
+✔ finished games cannot start, pause or skip a turn; reviewing cannot change settings (2.4266ms)
+✔ late answers cannot score after the deadline and the unfinished word is neutral (2.8545ms)
+✔ room actions serialize concurrent answers and prevent duplicate report confirmation (4.1322ms)
+✔ last team completes the cycle before a winner is announced; disconnected scores still count (1.9093ms)
+✔ a reset during review cancels auto-confirm and removes historical scores (2.5448ms)
+✔ only one turn starts under concurrent requests and pause/resume keeps its deadline (2.3137ms)
+✔ round numbers survive reconnects and advance when team order wraps (3.913ms)
+✔ settings changes rebuild the difficulty deck and history cannot change a live score (1.7796ms)
+✔ equal final scores share the victory and are preserved when restoring results (1.3399ms)
+✔ room difficulty is normalized and private membership survives reconnect without public credentials (1.6987ms)
+✔ retries and conflicting answers to one card only score once; old reset cannot change a new game (2.7551ms)
+✔ empty, corrupt, retired and exhausted decks keep time and score consistent (2.3687ms)
+✔ stored pause and editable history recover without leaking words to waiting players (2.8524ms)
+✔ temporary host disconnect has a grace period, then transfers controls to an online player (0.9493ms)
+✔ two create requests share a room and apply the requested dictionary at creation (2.1625ms)
+✔ when the explainer leaves, the current word is neutral, progress and team scores survive (2.2916ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7916.9441

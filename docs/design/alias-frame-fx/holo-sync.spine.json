@@ -1,0 +1,531 @@
+{
+  "skeleton": {
+    "spine": "3.8.75",
+    "x": 0,
+    "y": 0,
+    "width": 240,
+    "height": 110,
+    "fps": 16,
+    "images": "./images/"
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "projected-waveform",
+      "parent": "root",
+      "x": 115,
+      "y": 57
+    },
+    {
+      "name": "spectral-scan",
+      "parent": "root",
+      "x": 131,
+      "y": 35
+    },
+    {
+      "name": "signal-reacquisition",
+      "parent": "root",
+      "x": 117,
+      "y": 63
+    },
+    {
+      "name": "optical-lock",
+      "parent": "root",
+      "x": 173,
+      "y": 59
+    }
+  ],
+  "slots": [
+    {
+      "name": "projected-waveform",
+      "bone": "projected-waveform",
+      "attachment": "holo-grid",
+      "color": "ffffff00"
+    },
+    {
+      "name": "spectral-scan",
+      "bone": "spectral-scan",
+      "attachment": "holo-scan",
+      "color": "ffffff00"
+    },
+    {
+      "name": "signal-reacquisition",
+      "bone": "signal-reacquisition",
+      "attachment": "holo-glitch",
+      "color": "ffffff00"
+    },
+    {
+      "name": "optical-lock",
+      "bone": "optical-lock",
+      "attachment": "holo-lock",
+      "color": "ffffff00"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "projected-waveform": {
+          "holo-grid": {
+            "width": 192,
+            "height": 77
+          }
+        },
+        "spectral-scan": {
+          "holo-scan": {
+            "width": 119,
+            "height": 25
+          }
+        },
+        "signal-reacquisition": {
+          "holo-glitch": {
+            "width": 170,
+            "height": 24
+          }
+        },
+        "optical-lock": {
+          "holo-lock": {
+            "width": 62,
+            "height": 39
+          }
+        }
+      }
+    }
+  ],
+  "animations": {
+    "holo-sync": {
+      "bones": {
+        "projected-waveform": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 4,
+              "y": -9,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.24,
+              "x": 3,
+              "y": 1,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.65,
+              "x": 0,
+              "y": 4,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.94,
+              "x": 0,
+              "y": -4
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.85,
+              "y": 0.13,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.26,
+              "x": 0.93,
+              "y": 0.92,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.57,
+              "x": 0.93,
+              "y": 0.92,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.95,
+              "x": 0.89,
+              "y": 0.3
+            }
+          ]
+        },
+        "spectral-scan": {
+          "translate": [
+            {
+              "time": 0,
+              "x": -18,
+              "y": -4,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.22,
+              "x": -13,
+              "y": -2,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.12,
+              "x": 7,
+              "y": 48
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 1.1,
+              "y": 0.64,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.6,
+              "x": 1.48,
+              "y": 1.0,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.16,
+              "x": 0.9,
+              "y": 0.57
+            }
+          ]
+        },
+        "signal-reacquisition": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 4,
+              "y": -7,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.45,
+              "x": -3,
+              "y": -9,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.59,
+              "x": 11,
+              "y": -5,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.77,
+              "x": 5,
+              "y": -5
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0,
+              "x": 1.0,
+              "y": 1.0
+            }
+          ]
+        },
+        "optical-lock": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 3,
+              "y": -5,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.42,
+              "x": 7,
+              "y": 1,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.93,
+              "x": 9,
+              "y": 3
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 1.42,
+              "y": 1.42,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.86,
+              "x": 1.29,
+              "y": 1.32,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.23,
+              "x": 0.85,
+              "y": 0.85,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.95,
+              "x": 0.87,
+              "y": 0.87
+            }
+          ]
+        }
+      },
+      "slots": {
+        "projected-waveform": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.18,
+              "color": "ffffffba",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.42,
+              "color": "ffffffb8",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.77,
+              "color": "fffffff0",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.38,
+              "color": "ffffffd6",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.91,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "spectral-scan": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.24,
+              "color": "ffffffb0",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.53,
+              "color": "ffffffd4",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.96,
+              "color": "ffffffd1",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.14,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "signal-reacquisition": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.38,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.48,
+              "color": "ffffffa3",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.63,
+              "color": "ffffff69",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.77,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "optical-lock": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.79,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.06,
+              "color": "ffffffe0",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.54,
+              "color": "ffffffd4",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.89,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

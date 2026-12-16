@@ -1,0 +1,105 @@
+.pc-achievement-mark { display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex-shrink:0;--pc-achievement-surface:#edf3e9;--pc-achievement-ink:#38634a;--pc-achievement-frame:#94b398;color:var(--pc-achievement-ink); }
+.pc-achievement-mark--rare {--pc-achievement-surface:#e7f0f6;--pc-achievement-ink:#3e617a;--pc-achievement-frame:#7297b3;}
+.pc-achievement-mark--epic {--pc-achievement-surface:#f0eafa;--pc-achievement-ink:#66458a;--pc-achievement-frame:#a18aba;}
+.pc-achievement-mark--heroic {--pc-achievement-surface:#f9eae2;--pc-achievement-ink:#814637;--pc-achievement-frame:#c5907e;}
+.pc-achievement-mark--legendary {--pc-achievement-surface:#fbf2d8;--pc-achievement-ink:#725c23;--pc-achievement-frame:#b49a50;}
+.pc-achievement-mark--secret {--pc-achievement-surface:#e9edf4;--pc-achievement-ink:#4e5a73;--pc-achievement-frame:#8494b0;}
+/* Collectible marks share the site's pastel game-box palette. */
+.pc-achievement-mark.pc-achievement-mark {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.pc-achievement-mark > .pc-achievement-frame {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pc-achievement-frame__base {
+  fill: var(--pc-achievement-surface);
+  stroke: var(--pc-achievement-frame);
+  stroke-width: 2;
+}
+.pc-achievement-frame__edge {
+  stroke: var(--pc-achievement-frame);
+  stroke-width: 1;
+  transform: scale(.89);
+  transform-origin: center;
+}
+.pc-achievement-frame__spark,
+.pc-achievement-frame__ribbon,
+.pc-achievement-frame__crown {
+  fill: var(--pc-achievement-frame);
+  stroke: var(--pc-achievement-ink);
+  stroke-width: .7;
+}
+.pc-achievement-mark.pc-achievement-mark > img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  padding: 0;
+}
+.pc-achievement-mark > svg:not(.pc-achievement-frame) {
+  position: relative;
+  width: 48%;
+  height: 48%;
+}
+.pc-achievement-mark__glint {
+  position: absolute;
+  z-index: 2;
+  width: 16%;
+  height: 76%;
+  top: 12%;
+  left: 42%;
+  border-radius: 4px;
+  background: #fffefa;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-180%) skewX(-24deg);
+}
+.pc-achievement-mark--unearned > img {
+  opacity: .78;
+  filter: saturate(.65);
+}
+.pc-achievement-tile .pc-achievement-tile__art.pc-achievement-mark {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.pc-achievement-tile__art.pc-achievement-mark > img {
+  padding: 0;
+}
+.pc-achievement-tile:is(:hover, :focus-visible) .pc-achievement-mark:not(.pc-achievement-mark--common) .pc-achievement-mark__glint,
+.pc-achievement-entry:is(:hover, :focus-within) .pc-achievement-mark:not(.pc-achievement-mark--common):not(.pc-achievement-mark--unearned) .pc-achievement-mark__glint,
+.pc-achievement-toast .pc-achievement-mark:not(.pc-achievement-mark--common) .pc-achievement-mark__glint {
+  animation: pc-achievement-glint 950ms cubic-bezier(.16, 1, .3, 1) both;
+}
+.pc-achievement-entry:is(:hover, :focus-within) .pc-achievement-mark:not(.pc-achievement-mark--unearned) .pc-achievement-frame__spark,
+.pc-achievement-tile:is(:hover, :focus-visible) .pc-achievement-frame__spark,
+.pc-achievement-toast .pc-achievement-frame__spark {
+  transform-origin: center;
+  animation: pc-achievement-spark 950ms cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes pc-achievement-glint {
+  0% { opacity: 0; transform: translateX(-180%) skewX(-24deg); }
+  25% { opacity: .55; }
+  75% { opacity: .3; }
+  100% { opacity: 0; transform: translateX(180%) skewX(-24deg); }
+}
+@keyframes pc-achievement-spark {
+  0% { opacity: .7; transform: scale(.8) rotate(-7deg); }
+  48% { opacity: 1; transform: scale(1.1) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+@media(prefers-reduced-motion:reduce){.pc-achievement-mark *{animation:none!important;transition:none!important;}.pc-achievement-mark__glint{display:none;}}
+@media(forced-colors:active){.pc-achievement-frame__base{fill:Canvas;stroke:CanvasText;}.pc-achievement-frame__edge{stroke:CanvasText;}}

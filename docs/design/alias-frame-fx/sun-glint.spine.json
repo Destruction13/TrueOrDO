@@ -1,0 +1,417 @@
+{
+  "skeleton": {
+    "spine": "3.8.75",
+    "x": 0,
+    "y": 0,
+    "width": 560,
+    "height": 80,
+    "fps": 16,
+    "images": "./images/"
+  },
+  "bones": [
+    {
+      "name": "root"
+    },
+    {
+      "name": "traveling-amber-halo",
+      "parent": "root",
+      "x": 51,
+      "y": 40
+    },
+    {
+      "name": "center-crest-flare",
+      "parent": "root",
+      "x": 279,
+      "y": 41
+    },
+    {
+      "name": "traveling-solar-core",
+      "parent": "root",
+      "x": 51,
+      "y": 40
+    },
+    {
+      "name": "crest-prismatic-reflection",
+      "parent": "root",
+      "x": 290,
+      "y": 44
+    }
+  ],
+  "slots": [
+    {
+      "name": "traveling-amber-halo",
+      "bone": "traveling-amber-halo",
+      "attachment": "sun-halo",
+      "color": "ffffff00"
+    },
+    {
+      "name": "center-crest-flare",
+      "bone": "center-crest-flare",
+      "attachment": "sun-halo",
+      "color": "ffffff00"
+    },
+    {
+      "name": "traveling-solar-core",
+      "bone": "traveling-solar-core",
+      "attachment": "sun-star",
+      "color": "ffffff00"
+    },
+    {
+      "name": "crest-prismatic-reflection",
+      "bone": "crest-prismatic-reflection",
+      "attachment": "sun-prism",
+      "color": "ffffff00"
+    }
+  ],
+  "skins": [
+    {
+      "name": "default",
+      "attachments": {
+        "traveling-amber-halo": {
+          "sun-halo": {
+            "width": 210,
+            "height": 54
+          }
+        },
+        "center-crest-flare": {
+          "sun-halo": {
+            "width": 210,
+            "height": 54
+          }
+        },
+        "traveling-solar-core": {
+          "sun-star": {
+            "width": 155,
+            "height": 56
+          }
+        },
+        "crest-prismatic-reflection": {
+          "sun-prism": {
+            "width": 46,
+            "height": 38
+          }
+        }
+      }
+    }
+  ],
+  "animations": {
+    "sun-glint": {
+      "bones": {
+        "traveling-amber-halo": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.96,
+              "x": 457,
+              "y": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0,
+              "x": 1.0,
+              "y": 1.0
+            }
+          ]
+        },
+        "center-crest-flare": {
+          "translate": [
+            {
+              "time": 0.0,
+              "x": 0,
+              "y": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.52,
+              "y": 0.9,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.93,
+              "x": 1.09,
+              "y": 1.58,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.54,
+              "x": 0.64,
+              "y": 0.92
+            }
+          ]
+        },
+        "traveling-solar-core": {
+          "translate": [
+            {
+              "time": 0,
+              "x": 0,
+              "y": 0
+            },
+            {
+              "time": 1.96,
+              "x": 457,
+              "y": 0
+            }
+          ],
+          "scale": [
+            {
+              "time": 0,
+              "x": 0.66,
+              "y": 0.72,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.95,
+              "x": 1.13,
+              "y": 1.31,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.9,
+              "x": 0.72,
+              "y": 0.73
+            }
+          ]
+        },
+        "crest-prismatic-reflection": {
+          "translate": [
+            {
+              "time": 0,
+              "x": -22,
+              "y": 4,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.74,
+              "x": -8,
+              "y": 7,
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.47,
+              "x": 37,
+              "y": 4
+            }
+          ],
+          "scale": [
+            {
+              "time": 0.0,
+              "x": 1.0,
+              "y": 1.0
+            }
+          ]
+        }
+      },
+      "slots": {
+        "traveling-amber-halo": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.29,
+              "color": "ffffffe0",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.28,
+              "color": "ffffffe8",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.91,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "center-crest-flare": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.69,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.93,
+              "color": "ffffffdb",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.19,
+              "color": "ffffff57",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.53,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "traveling-solar-core": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.23,
+              "color": "ffffffb2",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.93,
+              "color": "ffffffff",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.46,
+              "color": "ffffffc9",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.93,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        },
+        "crest-prismatic-reflection": {
+          "color": [
+            {
+              "time": 0,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.72,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 0.96,
+              "color": "ffffffdb",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.14,
+              "color": "ffffffcf",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 1.52,
+              "color": "ffffff00",
+              "curve": 0.333333,
+              "c2": 0,
+              "c3": 0.666667,
+              "c4": 1
+            },
+            {
+              "time": 2.0,
+              "color": "ffffff00"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

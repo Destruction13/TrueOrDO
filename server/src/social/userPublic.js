@@ -27,6 +27,7 @@ function toPublicUser(user) {
 
   return {
     ...rest,
+    ...(user.onlineStatus === "invisible" ? { onlineStatus: "offline", currentGameType: null, currentRoomCode: null } : {}),
     // legacy aliases used on client
     odlerId: user.visitorId ?? null,
     avatar: user.avatarUrl ?? null,

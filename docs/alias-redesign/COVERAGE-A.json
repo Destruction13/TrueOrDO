@@ -1,0 +1,1617 @@
+{
+  "project": "PartyChaos Alias",
+  "version": 7,
+  "created": "2026-11-22",
+  "purpose": "Приёмочная матрица локальной сетевой версии Alias, вариант A. Пути исходников указаны от корня репозитория, пути доказательств — от docs/alias-redesign.",
+  "spec_file": "PartyChaos_Alias_Full_TZ.md",
+  "allowed_statuses": [
+    "не проверено",
+    "в работе",
+    "реализовано",
+    "проверено",
+    "заблокировано",
+    "неприменимо"
+  ],
+  "status_policy": [
+    "Реализовано не означает проверено.",
+    "Проверено требует конкретного доказательства в подходящем поле.",
+    "Неприменимо требует основания из правил и архитектуры реального продукта; отсутствие макета или реализации не является основанием.",
+    "FLOW-01–09 и FLOW-12–17 нельзя исключать целиком из-за условности отдельных подвариантов.",
+    "FLOW-10 зависит от модели отдельных клиентов; FLOW-11 покрывает реально существующее ожидание хода.",
+    "Заблокировано означает незавершённую обязательную работу и требует точного описания препятствия.",
+    "Смена способа реализации не разрешает сокращать общий объём."
+  ],
+  "items": [
+    {
+      "id": "FLOW-01",
+      "group": "FLOW",
+      "title": "Вход в Alias",
+      "criterion": "Понятное начало: создать комнату, присоединиться, открыть правила, вернуться к существующей игре при наличии сессии",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/components/alias/d10/AliasD10Header.jsx",
+        "client/src/pages/AliasPage.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — creation, invitation-auth, recovery"
+      ],
+      "visual_evidence": [
+        "qa/screens/entry-1440.webp",
+        "qa/screens/entry-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-02",
+      "group": "FLOW",
+      "title": "Создание комнаты",
+      "criterion": "Настоящее создание, необходимые поля, ожидание, ошибка, повтор; защита от дублирования отправки",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/pages/AliasPage.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — creation",
+        "qa/server-tests.txt — two create requests share a room"
+      ],
+      "visual_evidence": [
+        "qa/screens/create-1440.webp",
+        "qa/screens/create-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-03",
+      "group": "FLOW",
+      "title": "Присоединение",
+      "criterion": "Вход по коду и приглашению; корректное восстановление контекста; понятные ошибки недоступной комнаты",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/pages/AliasPage.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — invitation-auth",
+        "qa/account-results.json — real-password-login",
+        "qa/invite-recovery.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/invitation-1440.webp",
+        "qa/screens/invitation-390.webp",
+        "qa/screens/invalid-invitation-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-04",
+      "group": "FLOW",
+      "title": "Аккаунт или гость",
+      "criterion": "Интеграция с фактическим входом сайта, отмена и возврат к приглашению; гостевой сценарий, если предусмотрен",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/d10/AliasD10Header.jsx"
+      ],
+      "functional_evidence": [
+        "qa/account-results.json — real-password-login, account-profile",
+        "qa/flow-results.json — invitation-auth"
+      ],
+      "visual_evidence": [
+        "qa/screens/login-1440.webp",
+        "qa/screens/login-390.webp",
+        "qa/screens/account-profile-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-05",
+      "group": "FLOW",
+      "title": "Лобби",
+      "criterion": "Код/ссылка, приглашение, участники, команды, конфигурация, условия готовности и старта",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "client/src/components/alias/d10/AliasD10Roster.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — lobby-permissions, creation"
+      ],
+      "visual_evidence": [
+        "qa/screens/lobby-empty-1440.webp",
+        "qa/screens/lobby-empty-390.webp",
+        "qa/screens/lobby-teams-1440.webp",
+        "qa/screens/lobby-teams-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-06",
+      "group": "FLOW",
+      "title": "Команды и участие",
+      "criterion": "Управление составом по правилам продукта; пустые/неполные команды, длинные имена, роли, подключение",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10Roster.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — lobby-permissions",
+        "qa/visual/measurements.json — stress: 6 команд, 12 участников"
+      ],
+      "visual_evidence": [
+        "qa/screens/lobby-teams-1440.webp",
+        "qa/screens/lobby-teams-390.webp",
+        "qa/visual/active-large-roster-320.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-07",
+      "group": "FLOW",
+      "title": "Настройка игры",
+      "criterion": "Три иллюстрированные карточки сложности в отдельном окне лобби. Длительность и цель сохраняются при вводе, пропуск переключается в строке. Недопустимое число оставляет значение комнаты прежним. Выбор сложности можно отменить.",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasPartyParameters.jsx",
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx",
+        "server/src/index.js",
+        "client/src/components/alias/d10/AliasDifficultyDialog.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — room-navigation, lobby-permissions, observedDictionaryWords",
+        "qa/server-tests.txt — settings changes rebuild the difficulty deck",
+        "qa/art-check.json — гостевой просмотр и применение уровня без иллюстраций"
+      ],
+      "visual_evidence": [
+        "qa/screens/settings-1440.webp",
+        "qa/screens/settings-390.webp",
+        "qa/screens/difficulty-1440.webp",
+        "qa/screens/difficulty-320.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-08",
+      "group": "FLOW",
+      "title": "Подготовка хода",
+      "criterion": "Активная команда, объясняющий, ожидаемое действие, допустимый старт; передача устройства при соответствующем режиме",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — roles, replay-playable",
+        "qa/server-tests.txt — only one turn starts under concurrent requests"
+      ],
+      "visual_evidence": [
+        "qa/screens/lobby-teams-1440.webp",
+        "qa/screens/lobby-teams-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-09",
+      "group": "FLOW",
+      "title": "Активный раунд объясняющего",
+      "criterion": "Слово, компактный таймер, команда, Пропустить и Угадано; настоящая работа ответов и смены слова",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "client/src/pages/AliasPage.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — turn-score и roles",
+        "qa/visual/measurements.json — desktopCase, keyboard.active"
+      ],
+      "visual_evidence": [
+        "qa/screens/active-1440.webp",
+        "qa/screens/active-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-10",
+      "group": "FLOW",
+      "title": "Активный раунд угадывающего",
+      "criterion": "Отдельное представление при многоклиентской модели; разрешённые сведения и действия без раскрытия ответа",
+      "spec_section": "5",
+      "requirement": "условный",
+      "applicability": "Отдельное представление угадывающего требуется при поддерживаемой модели отдельных клиентов. Основание неприменимости подтвердить аудитом.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — roles",
+        "qa/server-tests.txt — only the explainer receives the restored private word"
+      ],
+      "visual_evidence": [
+        "qa/screens/guessing-1440.webp",
+        "qa/screens/guessing-390.webp"
+      ],
+      "decisions": [
+        "У каждого участника отдельный клиент. Слова угадываются вслух."
+      ],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-11",
+      "group": "FLOW",
+      "title": "Ожидание чужого хода",
+      "criterion": "Чья очередь, состояние партии, следующий шаг; режим зрителя/общего экрана только при его наличии",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — roles, recovery"
+      ],
+      "visual_evidence": [
+        "qa/screens/waiting-1440.webp",
+        "qa/screens/waiting-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-12",
+      "group": "FLOW",
+      "title": "Итог раунда",
+      "criterion": "Зафиксированный результат, очки, допустимое раскрытие слов, следующий ход и разрешённые действия",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — turn-score",
+        "qa/server-tests.txt — unanswered, editing, report confirmation"
+      ],
+      "visual_evidence": [
+        "qa/screens/review-1440.webp",
+        "qa/screens/review-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-13",
+      "group": "FLOW",
+      "title": "Итог партии",
+      "criterion": "Реальный исход, итоговые очки, победитель/ничья по правилам, повтор/возврат/выход",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — finish-replay 10:1",
+        "qa/server-tests.txt — equal final scores share the victory"
+      ],
+      "visual_evidence": [
+        "qa/screens/finished-1440.webp",
+        "qa/screens/finished-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-14",
+      "group": "FLOW",
+      "title": "Повторная игра",
+      "criterion": "Определённое сохранение состава и настроек, корректный сброс состояния новой партии",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — finish-replay, replay-playable",
+        "qa/server-tests.txt — old reset cannot change a new game"
+      ],
+      "visual_evidence": [
+        "qa/screens/replay-1440.webp",
+        "qa/screens/replay-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-15",
+      "group": "FLOW",
+      "title": "Выход и восстановление",
+      "criterion": "Добровольный выход, временный разрыв, обновление, возвращение; правила ухода ведущего",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "server/src/index.js",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — recovery, leave",
+        "qa/server-tests.txt — temporary host disconnect, explainer leaves",
+        "qa/invite-recovery.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/connection-lost-390.webp",
+        "qa/screens/pause-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-16",
+      "group": "FLOW",
+      "title": "Общая оболочка",
+      "criterion": "Вход/аккаунт, тема, настройки, помощь, копирование кода/ссылки; рабочие диалоги и обратная связь",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Header.jsx",
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasPartyParameters.jsx",
+        "client/src/components/alias/AliasTraining.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — creation — скопированное приглашение",
+        "qa/account-results.json — account-profile, catalog-codenames",
+        "qa/account-results.json — header-entry, header-room, header-account",
+        "qa/flow-results.json — room-navigation, shuffle",
+        "qa/art-check.json — rulesOnEntryCreateJoinAndLobby, localClipboardSuccessAndDenial"
+      ],
+      "visual_evidence": [
+        "qa/screens/rules-1440.webp",
+        "qa/screens/rules-390.webp",
+        "qa/screens/account-profile-390.webp",
+        "qa/screens/lobby-vector-1258.png"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "FLOW-17",
+      "group": "FLOW",
+      "title": "Технические состояния",
+      "criterion": "Загрузка, пустые данные, ошибки, переподключение, отказ ассета; понятное продолжение без тупиков",
+      "spec_section": "5",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — invitation-auth, recovery",
+        "qa/server-tests.txt — empty, corrupt, retired and exhausted decks"
+      ],
+      "visual_evidence": [
+        "qa/screens/connection-lost-390.webp",
+        "qa/screens/invalid-invitation-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-01",
+      "group": "QA",
+      "title": "Чистая сессия и вход в Alias",
+      "criterion": "Доступны настоящие создание/присоединение и правила",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/pages/AliasPage.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — creation в чистом профиле"
+      ],
+      "visual_evidence": [
+        "qa/screens/entry-1440.webp",
+        "qa/screens/entry-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-02",
+      "group": "QA",
+      "title": "Создание комнаты и повторное нажатие",
+      "criterion": "Создана одна корректная комната, понятен результат",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/pages/AliasPage.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/server-tests.txt — two create requests share a room",
+        "qa/flow-results.json — creation"
+      ],
+      "visual_evidence": [
+        "qa/screens/create-1440.webp",
+        "qa/screens/create-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-03",
+      "group": "QA",
+      "title": "Код, приглашение, возврат после входа",
+      "criterion": "Открывается правильная комната, контекст сохранён",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/pages/AliasPage.jsx"
+      ],
+      "functional_evidence": [
+        "qa/account-results.json — real-password-login",
+        "qa/flow-results.json — invitation-auth",
+        "qa/invite-recovery.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/invitation-1440.webp",
+        "qa/screens/invitation-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-04",
+      "group": "QA",
+      "title": "Некорректный код и недоступная комната",
+      "criterion": "Понятная причина, рабочий следующий шаг, введённое не теряется без причины",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — invitation-auth — короткий и отсутствующий код, успешный повтор",
+        "qa/invite-recovery.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/invalid-invitation-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-05",
+      "group": "QA",
+      "title": "Команды и условия старта",
+      "criterion": "Реальные правила соблюдены, недоступность объяснена, изменения согласованы",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Roster.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — lobby-permissions, roles",
+        "qa/server-tests.txt — turn replacement skips every incomplete team"
+      ],
+      "visual_evidence": [
+        "qa/screens/lobby-teams-1440.webp",
+        "qa/screens/lobby-teams-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-06",
+      "group": "QA",
+      "title": "Три сложности и настройки",
+      "criterion": "Сохраняются реальные различия и параметры; отмена не меняет игру",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx",
+        "client/src/components/alias/d10/AliasPartyParameters.jsx",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — Все три источника проверены по пришедшим на экран словам. Цель 10, 120 секунд, штраф −1."
+      ],
+      "visual_evidence": [
+        "qa/screens/settings-1440.webp",
+        "qa/screens/settings-390.webp",
+        "qa/screens/difficulty-1440.webp",
+        "qa/screens/difficulty-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-07",
+      "group": "QA",
+      "title": "Подготовка и запуск",
+      "criterion": "Правильная команда/объясняющий, слово не раскрыто раньше времени",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — roles, replay-playable",
+        "qa/server-tests.txt — only one turn starts"
+      ],
+      "visual_evidence": [
+        "qa/screens/active-1440.webp",
+        "qa/screens/active-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-08",
+      "group": "QA",
+      "title": "Угадано и Пропустить",
+      "criterion": "Правильные очки, новое слово, корректный штраф/его отсутствие",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "client/src/pages/AliasPage.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — turn-score",
+        "qa/visual/measurements.json — клавиатурные ←/→"
+      ],
+      "visual_evidence": [
+        "qa/screens/active-1440.webp",
+        "qa/screens/active-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-09",
+      "group": "QA",
+      "title": "Повторная/одновременная отправка ответа, старта, следующего хода и повтора",
+      "criterion": "Каждое логическое действие применено однократно; повторные попытки не создают лишний раунд или партию",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "server/src/index.js",
+        "server/test/alias.test.js"
+      ],
+      "functional_evidence": [
+        "qa/server-tests.txt — concurrent answers, conflicting answers, duplicate report, reset, concurrent start"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-10",
+      "group": "QA",
+      "title": "Истечение времени и поздний ответ",
+      "criterion": "Описанное пограничное поведение, нет ответа из завершённого хода",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "server/src/index.js",
+        "server/src/game/alias.js",
+        "server/test/alias.test.js"
+      ],
+      "functional_evidence": [
+        "qa/server-tests.txt — late answers cannot score after the deadline",
+        "qa/timing-results.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-11",
+      "group": "QA",
+      "title": "Роли и скрытые данные",
+      "criterion": "Для многоклиентской модели проверены выдаваемые данные и запрещённые действия",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — roles",
+        "qa/server-tests.txt — private word и public room snapshots"
+      ],
+      "visual_evidence": [
+        "qa/screens/waiting-390.webp",
+        "qa/screens/guessing-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-12",
+      "group": "QA",
+      "title": "Перерисовка, resize, меню, фон вкладки",
+      "criterion": "Не сбрасываются раунд и время; декор не управляет игрой",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx"
+      ],
+      "functional_evidence": [
+        "qa/timing-results.json",
+        "qa/visual/measurements.json — resize и keyboard.active",
+        "qa/flow-results.json — recovery"
+      ],
+      "visual_evidence": [
+        "qa/screens/pause-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-13",
+      "group": "QA",
+      "title": "Разрыв связи и восстановление",
+      "criterion": "Правильное участие/состояние, нет дубля игрока или очков",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "server/src/index.js",
+        "client/src/pages/AliasPage.jsx",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — разрыв WebSocket и восстановление объясняющего",
+        "qa/server-tests.txt — restore review/pause data",
+        "qa/invite-recovery.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/connection-lost-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-14",
+      "group": "QA",
+      "title": "Итог раунда и следующий ход",
+      "criterion": "Результат соответствует действиям, переход однократный",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — turn-score, replay-playable",
+        "qa/timing-results.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/review-1440.webp",
+        "qa/screens/review-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-15",
+      "group": "QA",
+      "title": "Завершение партии",
+      "criterion": "Настоящее конечное состояние, корректный исход и итоговые очки",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — finish-replay",
+        "qa/server-tests.txt — equal final scores"
+      ],
+      "visual_evidence": [
+        "qa/screens/finished-1440.webp",
+        "qa/screens/finished-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-16",
+      "group": "QA",
+      "title": "Повтор и возврат в лобби",
+      "criterion": "Новая партия сбрасывается правильно; запоздавшие ответы/таймеры прежней партии её не меняют; участник восстанавливается в текущую партию",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — replay-playable",
+        "qa/server-tests.txt — a reset during review cancels auto-confirm"
+      ],
+      "visual_evidence": [
+        "qa/screens/replay-1440.webp",
+        "qa/screens/replay-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-17",
+      "group": "QA",
+      "title": "Выход участника/ведущего",
+      "criterion": "Остальные не остаются в необъяснимом зависшем состоянии",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "server/src/index.js",
+        "server/src/game/alias.js",
+        "server/test/alias.test.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json — leave",
+        "qa/server-tests.txt — temporary host disconnect, explainer leaves",
+        "qa/invite-recovery.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-18",
+      "group": "QA",
+      "title": "Пустой/исчерпанный словарь, ошибка загрузки",
+      "criterion": "Контролируемое поведение без undefined и бессмысленного таймера",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "server/src/game/alias.js",
+        "server/src/index.js",
+        "server/test/alias.test.js"
+      ],
+      "functional_evidence": [
+        "qa/server-tests.txt — empty, corrupt, retired and exhausted decks keep time and score consistent"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-19",
+      "group": "QA",
+      "title": "Аккаунт, тема, помощь, настройки и copy",
+      "criterion": "Настоящие действия, доступный фокус, корректная обратная связь",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Header.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/AliasJoinScreen.jsx"
+      ],
+      "functional_evidence": [
+        "qa/account-results.json",
+        "qa/flow-results.json — creation, invitation-auth",
+        "qa/visual/accessibility.json",
+        "qa/timing-results.json",
+        "qa/account-results.json — header-entry, header-room, header-account"
+      ],
+      "visual_evidence": [
+        "qa/screens/rules-1440.webp",
+        "qa/screens/rules-390.webp",
+        "qa/screens/account-profile-390.webp",
+        "qa/screens/lobby-vector-1258.png"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "QA-20",
+      "group": "QA",
+      "title": "Миграции и соседние участки",
+      "criterion": "Нет потери данных/настроек и проверенных регрессий общей оболочки",
+      "spec_section": "15.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "server/src/index.js",
+        "client/src/pages/AliasPage.jsx"
+      ],
+      "functional_evidence": [
+        "qa/account-results.json — catalog-codenames",
+        "qa/server-tests.txt — disposable Prisma SQLite",
+        "QA_REPORT.md — Соседние страницы и чистые тесты социальной оболочки"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-01",
+      "group": "VIS",
+      "title": "Шесть исходных фрагментов",
+      "criterion": "Соответствие конкретных конструктивных признаков в реальных компонентах",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Game.css",
+        "client/src/components/alias/d10/AliasD10Header.css",
+        "client/src/components/alias/d10/AliasHudArt.jsx"
+      ],
+      "functional_evidence": [
+        "VISUAL_REVIEW.md",
+        "qa/visual/measurements.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/d006-separated-blades-top-trim.webp",
+        "qa/screens/round-vector-1258.png",
+        "qa/screens/lobby-vector-1258.png"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-02",
+      "group": "VIS",
+      "title": "Общая композиция",
+      "criterion": "Команды слева, игра справа, ограниченная ширина, понятная шапка",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasD10.css",
+        "client/src/components/alias/d10/AliasHudArt.jsx"
+      ],
+      "functional_evidence": [
+        "VISUAL_REVIEW.md",
+        "qa/visual/measurements.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/active-1440.webp",
+        "qa/screens/active-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-03",
+      "group": "VIS",
+      "title": "Слово и таймер",
+      "criterion": "Главная иерархия, компактный навесной таймер, чистые поля и отсутствие фона внутри слова",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "client/src/components/alias/d10/AliasD10Game.css"
+      ],
+      "functional_evidence": [
+        "qa/visual/measurements.json",
+        "VISUAL_REVIEW.md"
+      ],
+      "visual_evidence": [
+        "qa/screens/d006-separated-blades-top-trim.webp",
+        "qa/screens/round-vector-1258.png",
+        "qa/screens/active-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-04",
+      "group": "VIS",
+      "title": "Пара действий",
+      "criterion": "Общее Ronin-семейство, различимые роли, промежуток, состояния и раздельные hit areas",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "client/src/components/alias/d10/AliasD10Game.css"
+      ],
+      "functional_evidence": [
+        "qa/visual/measurements.json",
+        "VISUAL_REVIEW.md"
+      ],
+      "visual_evidence": [
+        "qa/screens/d006-separated-blades-top-trim.webp",
+        "qa/screens/round-vector-1258.png",
+        "qa/screens/active-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-05",
+      "group": "VIS",
+      "title": "Цвет и слои",
+      "criterion": "Сдержанная площадь красного, почти чёрные поверхности, тонкая модульная конструкция",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10.css",
+        "docs/alias-redesign/references/d10/tokens.json"
+      ],
+      "functional_evidence": [
+        "VISUAL_REVIEW.md",
+        "qa/visual/accessibility.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/d006-separated-blades-top-trim.webp",
+        "qa/screens/round-vector-1258.png",
+        "qa/screens/lobby-vector-1258.png"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-06",
+      "group": "VIS",
+      "title": "Все ключевые экраны",
+      "criterion": "Вход, лобби, настройки, ожидание и результаты принадлежат одной системе",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "client/src/components/alias/d10/AliasD10RoomScenes.jsx",
+        "client/src/components/alias/d10/AliasPartyParameters.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json",
+        "qa/account-results.json",
+        "VISUAL_REVIEW.md"
+      ],
+      "visual_evidence": [
+        "qa/screens/entry-1440.webp",
+        "qa/screens/entry-390.webp",
+        "qa/screens/settings-1440.webp",
+        "qa/screens/settings-390.webp",
+        "qa/screens/finished-1440.webp",
+        "qa/screens/finished-390.webp",
+        "qa/screens/difficulty-1440.webp",
+        "qa/screens/difficulty-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-07",
+      "group": "VIS",
+      "title": "Контрольные размеры и контент",
+      "criterion": "Нет пересечения текста с декором, обрезки действий и горизонтального скролла UI",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Roster.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx"
+      ],
+      "functional_evidence": [
+        "qa/visual/measurements.json",
+        "VISUAL_REVIEW.md"
+      ],
+      "visual_evidence": [
+        "qa/visual/active-long-word-320.webp",
+        "qa/visual/active-large-roster-320.webp",
+        "qa/screens/active-812.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-08",
+      "group": "VIS",
+      "title": "Клавиатура и контраст",
+      "criterion": "Видимый фокус, доступные имена/ошибки, проверенные цветовые пары",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10Header.jsx",
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx"
+      ],
+      "functional_evidence": [
+        "qa/visual/measurements.json",
+        "qa/visual/accessibility.json",
+        "qa/art-check.json"
+      ],
+      "visual_evidence": [
+        "qa/visual/active-320.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-09",
+      "group": "VIS",
+      "title": "Движение и статика",
+      "criterion": "Завершённая композиция без эффектов, корректный reduced motion, нет мешающего движения",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10.css",
+        "client/src/pages/AliasPage.jsx"
+      ],
+      "functional_evidence": [
+        "qa/timing-results.json",
+        "qa/after.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/active-390.webp",
+        "qa/screens/settings-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "VIS-10",
+      "group": "VIS",
+      "title": "Иллюстрации и социальное превью",
+      "criterion": "Качественные оригинальные материалы, понятное кадрирование, отсутствие приватных данных",
+      "spec_section": "15.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательная ситуация или проверка. Частные подварианты адаптируются к установленным правилам; отсутствие макета или старой реализации не исключает требование.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx",
+        "docs/alias-redesign/art/share.html"
+      ],
+      "functional_evidence": [
+        "qa/art-check.json",
+        "asset-registry.json"
+      ],
+      "visual_evidence": [
+        "../../client/public/alias-art/result-example.jpg",
+        "qa/screens/difficulty-1440.webp",
+        "qa/screens/difficulty-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "EXEC-01",
+      "group": "EXEC",
+      "title": "Аудит настоящего проекта",
+      "criterion": "Установлены фактические режимы устройств, роли, правила, таймер, очки, словари, auth, комнаты и восстановление; источники указаны.",
+      "spec_section": "4",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат; способ выполнения адаптируется к фактическим возможностям среды, ограничения фиксируются. Общий объём работы не сокращается.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "server/src/index.js",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "RULES_AND_CONTRACTS.md",
+        "DECISIONS.md",
+        "qa/server-tests.txt — контракты и интеграция"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "EXEC-02",
+      "group": "EXEC",
+      "title": "Решение по архитектуре",
+      "criterion": "Сохранение/переработка/замена слоёв обоснованы; данные, пользовательские изменения и нужные контракты сохранены или мигрированы проверяемо.",
+      "spec_section": "2.2 и 4.3",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат; способ выполнения адаптируется к фактическим возможностям среды, ограничения фиксируются. Общий объём работы не сокращается.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "server/src/game/alias.js"
+      ],
+      "functional_evidence": [
+        "DECISIONS.md",
+        "RULES_AND_CONTRACTS.md",
+        "qa/flow-results.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "EXEC-03",
+      "group": "EXEC",
+      "title": "Проверенные инструменты",
+      "criterion": "Для нужных инструментов установлена реальная доступность и пробная операция; блокеры конкретны; Spine и Meshy не перепутаны с другими продуктами.",
+      "spec_section": "3.3 и 9",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат; способ выполнения адаптируется к фактическим возможностям среды, ограничения фиксируются. Общий объём работы не сокращается.",
+      "status": "проверено",
+      "implementation": [
+        "docs/alias-redesign/ASSETS.md",
+        "docs/alias-redesign/art/share.html"
+      ],
+      "functional_evidence": [
+        "ASSETS.md",
+        "asset-registry.json",
+        "qa/art-check.json"
+      ],
+      "visual_evidence": [
+        "qa/visual/reference-crops.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "EXEC-04",
+      "group": "EXEC",
+      "title": "Субагенты и критика",
+      "criterion": "Доступная параллельность использована для независимых задач; итоговая критика подтверждена, ограничения честно указаны.",
+      "spec_section": "3.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат; способ выполнения адаптируется к фактическим возможностям среды, ограничения фиксируются. Общий объём работы не сокращается.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/AliasJoinScreen.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "VISUAL_REVIEW.md",
+        "QA_REPORT.md",
+        "qa/visual/measurements.json"
+      ],
+      "visual_evidence": [
+        "qa/visual/entry-comparison.webp",
+        "qa/visual/active-long-word-320.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "EXEC-05",
+      "group": "EXEC",
+      "title": "Непрерывность работы",
+      "criterion": "STATUS, карта правил, решения, ассеты, QA и покрытие отражают фактический результат; работу можно продолжить без повторного изобретения дизайна.",
+      "spec_section": "3.5",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат; способ выполнения адаптируется к фактическим возможностям среды, ограничения фиксируются. Общий объём работы не сокращается.",
+      "status": "проверено",
+      "implementation": [
+        "docs/alias-redesign/STATUS.md",
+        "docs/alias-redesign/DECISIONS.md"
+      ],
+      "functional_evidence": [
+        "STATUS.md",
+        "DECISIONS.md",
+        "QA_REPORT.md"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "EXEC-06",
+      "group": "EXEC",
+      "title": "Полная реализация и проверка",
+      "criterion": "Весь путь Alias работает до завершения партии и повтора; проверены необходимые клиенты/роли, отсутствуют незакрытые обязательные сценарии.",
+      "spec_section": "14–16",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат; способ выполнения адаптируется к фактическим возможностям среды, ограничения фиксируются. Общий объём работы не сокращается.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "server/src/index.js"
+      ],
+      "functional_evidence": [
+        "qa/flow-results.json",
+        "qa/server-tests.txt",
+        "qa/account-results.json",
+        "qa/timing-results.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/finished-1440.webp",
+        "qa/screens/finished-390.webp",
+        "qa/screens/replay-1440.webp",
+        "qa/screens/replay-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "EXEC-07",
+      "group": "EXEC",
+      "title": "Передача результата",
+      "criterion": "Есть рабочий preview, команды, исходники и доказательства; незавершённые пункты не названы готовыми.",
+      "spec_section": "16.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат; способ выполнения адаптируется к фактическим возможностям среды, ограничения фиксируются. Общий объём работы не сокращается.",
+      "status": "проверено",
+      "implementation": [
+        "docs/alias-redesign/qa/preview.cjs",
+        "docs/alias-redesign/STATUS.md"
+      ],
+      "functional_evidence": [
+        "STATUS.md",
+        "QA_REPORT.md",
+        "qa/flow-results.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "ASSET-01",
+      "group": "ASSET",
+      "title": "Иллюстрации сложности",
+      "criterion": "Три оригинальные согласованные иллюстрации связаны с настоящими уровнями; проверено кадрирование, текст остаётся интерфейсным.",
+      "spec_section": "5.3 и 9.2",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат по соответствующему разделу полного ТЗ; подтверждается реализацией и подходящими доказательствами.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx",
+        "client/public/alias-art"
+      ],
+      "functional_evidence": [
+        "asset-registry.json",
+        "qa/art-check.json",
+        "qa/art-check.json — подбор плотности и восстановление младшего размера"
+      ],
+      "visual_evidence": [
+        "qa/screens/difficulty-1440.webp",
+        "qa/screens/difficulty-390.webp"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "ASSET-02",
+      "group": "ASSET",
+      "title": "Геометрия и типографика",
+      "criterion": "Подготовлены векторные/native семейства по шести фрагментам, актуальные токены и кириллические шрифты; безопасные зоны сохранены.",
+      "spec_section": "7 и 12",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат по соответствующему разделу полного ТЗ; подтверждается реализацией и подходящими доказательствами.",
+      "status": "проверено",
+      "implementation": [
+        "client/public/alias-d10",
+        "client/src/components/alias/d10/AliasD10.css",
+        "client/src/components/alias/d10/AliasHudArt.jsx"
+      ],
+      "functional_evidence": [
+        "asset-registry.json",
+        "qa/visual/measurements.json",
+        "qa/visual/accessibility.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/d006-separated-blades-top-trim.webp",
+        "qa/screens/round-vector-1258.png",
+        "qa/screens/lobby-vector-1258.png"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "ASSET-03",
+      "group": "ASSET",
+      "title": "Исходники и происхождение",
+      "criterion": "Каждый производственный ассет имеет исходник, экспорт, размеры, происхождение и допустимое использование; референсы отделены.",
+      "spec_section": "9.3",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат по соответствующему разделу полного ТЗ; подтверждается реализацией и подходящими доказательствами.",
+      "status": "проверено",
+      "implementation": [
+        "docs/alias-redesign/art",
+        "docs/alias-redesign/asset-registry.json"
+      ],
+      "functional_evidence": [
+        "ASSETS.md",
+        "asset-registry.json",
+        "qa/art-check.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "ASSET-04",
+      "group": "ASSET",
+      "title": "Статичные замены",
+      "criterion": "Каждый подключённый тяжёлый художественный эффект имеет полноценную статичную замену и поведение при ошибке загрузки.",
+      "spec_section": "9.2 и 11",
+      "requirement": "обязательный",
+      "applicability": "Базовая статичная и лёгкая версия обязательны. Требования к конкретному тяжёлому эффекту применяются при его подключении; решение не добавлять лишний эффект документируется.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx",
+        "client/src/components/alias/d10/AliasD10.css"
+      ],
+      "functional_evidence": [
+        "qa/art-check.json",
+        "qa/timing-results.json"
+      ],
+      "visual_evidence": [
+        "qa/screens/difficulty-1440.webp",
+        "qa/screens/difficulty-390.webp",
+        "qa/d006/difficulty-fallback-320.webp"
+      ],
+      "decisions": [
+        "Браузерный HUD использует статичные HTML/SVG и короткие CSS-переходы. Для иллюстраций предусмотрена фиксированная область с цветной подложкой."
+      ],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "ASSET-05",
+      "group": "ASSET",
+      "title": "Социальные материалы",
+      "criterion": "Готовы оригинальное превью Alias и образец результата; нет реального кода, приглашения, скрытого слова и личных данных.",
+      "spec_section": "13",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат по соответствующему разделу полного ТЗ; подтверждается реализацией и подходящими доказательствами.",
+      "status": "проверено",
+      "implementation": [
+        "docs/alias-redesign/art/share.html",
+        "server/src/index.js",
+        "client/public/alias-art"
+      ],
+      "functional_evidence": [
+        "qa/art-check.json",
+        "ASSETS.md"
+      ],
+      "visual_evidence": [
+        "../../client/public/alias-art/partychaos-alias.jpg",
+        "../../client/public/alias-art/result-example.jpg"
+      ],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "PERF-01",
+      "group": "PERF",
+      "title": "Базовое движение",
+      "criterion": "Аккуратные состояния контролов, выбора, панелей, слова и ответа работают; движение не блокирует игровую логику.",
+      "spec_section": "10.1",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат по соответствующему разделу полного ТЗ; подтверждается реализацией и подходящими доказательствами.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/d10/AliasD10.css",
+        "client/src/components/alias/d10/AliasD10Game.jsx",
+        "client/src/pages/AliasPage.jsx"
+      ],
+      "functional_evidence": [
+        "qa/timing-results.json",
+        "qa/after.json",
+        "qa/visual/measurements.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "PERF-02",
+      "group": "PERF",
+      "title": "Качество и деградация",
+      "criterion": "Статичный и лёгкий режимы полноценны; выбранные дорогие эффекты включаются по проверенным условиям и понижаются устойчиво.",
+      "spec_section": "11.1–11.2",
+      "requirement": "обязательный",
+      "applicability": "Базовая статичная и лёгкая версия обязательны. Требования к конкретному тяжёлому эффекту применяются при его подключении; решение не добавлять лишний эффект документируется.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/pages/AliasPage.jsx",
+        "client/src/components/alias/d10/AliasD10.css"
+      ],
+      "functional_evidence": [
+        "qa/timing-results.json",
+        "qa/art-check.json",
+        "qa/after.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [
+        "Static и Light. Для штатного Alias тяжёлый renderer не требуется."
+      ],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "PERF-03",
+      "group": "PERF",
+      "title": "Ресурсы",
+      "criterion": "Невидимый декор приостанавливается, ресурсы освобождаются, размеры графики ограничены; игровой таймер остаётся корректным.",
+      "spec_section": "11.3",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат по соответствующему разделу полного ТЗ; подтверждается реализацией и подходящими доказательствами.",
+      "status": "проверено",
+      "implementation": [
+        "client/src/components/alias/AliasRoomScreen.jsx",
+        "client/src/components/alias/d10/AliasDifficultyPicker.jsx",
+        "client/src/components/alias/d10/AliasD10.css"
+      ],
+      "functional_evidence": [
+        "qa/entry-resources.json",
+        "QA_REPORT.md",
+        "qa/timing-results.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    },
+    {
+      "id": "PERF-04",
+      "group": "PERF",
+      "title": "Измерения",
+      "criterion": "Есть базовое и итоговое измерения с устройством, браузером, сценарием, режимом, условиями и ограничениями; эмуляция не выдана за аппаратную проверку.",
+      "spec_section": "11.4",
+      "requirement": "обязательный",
+      "applicability": "Обязательный результат по соответствующему разделу полного ТЗ; подтверждается реализацией и подходящими доказательствами.",
+      "status": "проверено",
+      "implementation": [
+        "docs/alias-redesign/qa/performance.py"
+      ],
+      "functional_evidence": [
+        "qa/before.json",
+        "qa/after.json",
+        "QA_REPORT.md",
+        "qa/entry-resources.json"
+      ],
+      "visual_evidence": [],
+      "decisions": [],
+      "blocker_or_not_applicable_reason": ""
+    }
+  ],
+  "design_revision": "Вариант A, D006. Справа стойка Ночного Токио с тягой между креплениями. На основной раме Ронина две торцевые накладки. Левый клинок собран из трёх пластин с открытыми зазорами и парными рёбрами, без длинной окантовки и штрихкода. Над иллюстрацией закреплён адаптивный виджет правил. В лобби доступны автосохранение параметров и названия команды, жеребьёвка и интерактивная тренировка.",
+  "ronin_revision": {
+    "spec": "D006.md",
+    "references": {
+      "upper_frame_trim": "references/d006/ronin-upper-trim-reference.png",
+      "lower_frame_trim": "references/d006/ronin-lower-trim-reference.png",
+      "guide_tab": "references/d006/guide-tab-reference.png",
+      "rib_geometry": "references/d006/ronin-ribs-reference.png",
+      "secondary_source_silhouette_and_palette": "references/d006/ronin-edge-reference.png"
+    },
+    "implementation": [
+      "client/public/alias-d006/ronin-trims.svg",
+      "client/src/components/alias/d10/AliasRoninTrim.jsx",
+      "client/src/components/alias/d10/RoninHardware.jsx",
+      "client/src/components/alias/d10/AliasHudArt.jsx",
+      "client/src/components/alias/d10/roninLayout.json",
+      "client/src/components/alias/studio/RoninStudio.jsx"
+    ],
+    "studio": "/alias/studio/ronin"
+  }
+}

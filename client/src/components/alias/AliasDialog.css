@@ -1,0 +1,259 @@
+body:has(.alias-page .alias-dialog[open]) {
+  overflow: hidden;
+}
+
+.alias-page .alias-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(36rem, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--alias-line-strong);
+  border-radius: var(--alias-frame-radius);
+  background: var(--alias-surface);
+  color: var(--alias-ink);
+  color-scheme: inherit;
+  font: 400 1rem/1.55 "Party Nunito", sans-serif;
+  box-shadow: var(--alias-shadow);
+}
+
+.alias-page .alias-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.alias-dialog::backdrop {
+  background: rgb(25 22 20 / 46%);
+}
+
+[data-alias-theme="night"] .alias-dialog::backdrop {
+  background: rgb(0 0 0 / 78%);
+}
+
+.alias-page .alias-dialog__head,
+.alias-page .alias-dialog__body,
+.alias-page .alias-dialog__foot {
+  padding-inline: clamp(17px, 4vw, 28px);
+}
+
+.alias-page .alias-dialog__head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding-block: clamp(12px, 2.2vh, 22px);
+  border-bottom: 1px solid var(--alias-line);
+  background: var(--alias-surface);
+}
+
+.alias-dialog__head::after {
+  position: absolute;
+  inset: auto auto -1px clamp(17px, 4vw, 28px);
+  width: min(6rem, 32%);
+  height: 1px;
+  background: linear-gradient(90deg, var(--alias-ornament) 12%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.alias-page .alias-dialog__head h2 {
+  margin: 0;
+  color: var(--alias-ink);
+  font-family: var(--alias-display-font);
+  font-size: clamp(1.375rem, 1rem + 1.4vw, 2rem);
+  font-weight: 600;
+  line-height: 1.17;
+  overflow-wrap: anywhere;
+}
+
+.alias-page .alias-dialog__head .alias-icon-button {
+  flex: none;
+  border: 1px solid var(--alias-line);
+  border-radius: calc(var(--alias-frame-radius) * .68);
+  background: var(--alias-surface);
+  color: var(--alias-accent);
+}
+
+.alias-page .alias-dialog__head .alias-icon-button:hover {
+  background: var(--alias-highlight);
+  color: var(--alias-on-highlight);
+}
+
+.alias-page .alias-dialog__body {
+  min-height: 0;
+  padding-block: clamp(16px, 3.2vh, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--alias-line-strong) var(--alias-surface);
+  scroll-padding: 14px;
+}
+
+.alias-page .alias-dialog__body:empty {
+  padding-block: 0;
+}
+
+.alias-page .alias-dialog__body:focus-visible {
+  outline: 2px solid var(--alias-focus);
+  outline-offset: -2px;
+}
+
+.alias-dialog__description {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--alias-muted);
+  font-size: .9375rem;
+  overflow-wrap: anywhere;
+}
+
+.alias-dialog__description:not(:last-child) {
+  margin-bottom: 1rem;
+}
+
+.alias-page .alias-dialog__foot {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-block: 13px;
+  border-top: 1px solid var(--alias-line);
+  background: var(--alias-surface);
+}
+
+.alias-page .alias-dialog .alias-input {
+  border-color: var(--alias-line-strong);
+  border-radius: calc(var(--alias-frame-radius) * .68);
+  background: var(--alias-surface-soft);
+  color: var(--alias-ink);
+  font-size: 1rem;
+}
+
+.alias-page .alias-dialog .alias-field {
+  color: var(--alias-muted);
+}
+
+.alias-page .alias-dialog :where(button, input):focus-visible {
+  outline-color: var(--alias-focus);
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog {
+  --dialog-frame-bleed: 6px;
+  isolation: isolate;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog::before,
+.alias-page[data-alias-theme="night"] .alias-dialog::after {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog::before {
+  z-index: -1;
+  inset: 0;
+  clip-path: polygon(
+    16px 0, calc(100% - 24px) 0, 100% 24px,
+    100% calc(100% - 15px), calc(100% - 15px) 100%,
+    17px 100%, 0 calc(100% - 17px), 0 16px
+  );
+  background:
+    radial-gradient(ellipse 130px 92px at 100% 0, #3a224c 0%, transparent 100%),
+    linear-gradient(110deg, #22182a, var(--alias-surface) 62%);
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog::after {
+  z-index: 2;
+  inset: calc(-1 * var(--dialog-frame-bleed));
+  border: 1px solid transparent;
+  border-image: url("/illustrations/alias/japan/dialog-rail.svg") 38 44 34 44 / 38px 44px 34px 44px stretch;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__head {
+  background: transparent;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__head::after {
+  inset: auto auto -1px 0;
+  width: min(190px, 48%);
+  height: 6px;
+  background: linear-gradient(90deg, var(--alias-signal-purple, #c47cf9) 51%, transparent 51% 56%, var(--alias-signal-red, #ff596f) 56% 59%, transparent 59% 63%, var(--alias-line-strong) 63%);
+  clip-path: polygon(0 82%, 39% 82%, 42% 0, 100% 0, 100% 18%, 43% 18%, 40% 100%, 0 100%);
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__head h2 {
+  letter-spacing: .025em;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__head .alias-icon-button {
+  border-radius: 0;
+  border-color: var(--alias-line) var(--alias-line-strong) var(--alias-line) transparent;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog :is(.alias-input, .alias-button) {
+  border-radius: 0;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog .alias-input {
+  background: linear-gradient(90deg, var(--alias-line-strong), transparent 42%) top / 100% 1px no-repeat, var(--alias-paper);
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__foot {
+  background: transparent;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__foot .alias-button--secondary {
+  border-color: var(--alias-line-strong) var(--alias-line) var(--alias-line) transparent;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__foot .alias-button--quiet {
+  background-image: linear-gradient(90deg, var(--alias-line-strong) 46%, transparent);
+  background-position: 8px bottom;
+  background-repeat: no-repeat;
+  background-size: 34px 1px;
+}
+
+.alias-page[data-alias-theme="night"] .alias-dialog__foot .alias-button--primary {
+  background-image: repeating-linear-gradient(130deg, transparent 0 3px, rgb(16 4 16 / 38%) 3px 4px, transparent 4px 6px);
+  background-position: right 2px bottom 2px;
+  background-repeat: no-repeat;
+  background-size: 12px 6px;
+}
+
+@media (max-width: 560px) {
+  .alias-page .alias-dialog {
+    width: calc(100vw - 20px);
+    max-width: calc(100vw - 20px);
+    max-height: calc(100dvh - 20px);
+  }
+}
+
+@media (forced-colors: active) {
+  .alias-page[data-alias-theme="night"] :is(.alias-dialog__head, .alias-dialog__foot :is(.alias-button--primary, .alias-button--quiet)) {
+    background-image: none;
+  }
+
+  .alias-page[data-alias-theme] .alias-dialog__head::after {
+    display: none;
+  }
+
+  .alias-page .alias-dialog,
+  .alias-page[data-alias-theme="night"] .alias-dialog {
+    border: 2px solid CanvasText;
+    background: Canvas;
+  }
+
+  .alias-page[data-alias-theme="night"] .alias-dialog::before,
+  .alias-page[data-alias-theme="night"] .alias-dialog::after {
+    display: none;
+  }
+}

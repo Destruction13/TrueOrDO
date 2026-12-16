@@ -377,7 +377,7 @@ export default function EmotionalPage() {
   if (!gameState) {
     return (
       <div className="emotional-page">
-        {!isShadersDisabled(GAME_IDS.EMOTIONAL) && <EmotionalShaderBackground />}
+        {pendingJoinCode && !isShadersDisabled(GAME_IDS.EMOTIONAL) && <EmotionalShaderBackground />}
         <EmailVerifyBanner />
 
         <EmotionalJoinScreen

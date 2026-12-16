@@ -252,7 +252,7 @@ navigate(-1);
 | `AliasJoinScreen.jsx` | Экран создания/присоединения |
 | `AliasRoomScreen.jsx` | Главный экран игры |
 | `AliasSettingsModal.jsx` | Настройки игры |
-| `AliasRulesModal.jsx` | Правила игры |
+| `AliasTraining.jsx` | Правила игры |
 | `AliasShaderBackground.jsx` | Анимированный фон |
 | `CyberRunner.jsx` | Анимация бегущего текста |
 | `CyberRunnerLeaderboard.jsx` | Таблица лидеров |

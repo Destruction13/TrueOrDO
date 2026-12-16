@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
+import { ProfileIcon, profileRequest } from "./ProfilePrimitives";
 import "./MiniProfileMoreMenu.css";
 
 // Причины жалобы на профиль
@@ -22,59 +22,87 @@ export default function MiniProfileMoreMenu({
   position,
   onClose,
   onOpenFullProfile,
+  onSignOut,
+  portalTarget,
+  anchorRef,
+  inline = false,
+  layerId,
+  onProfileChange,
 }) {
   const menuRef = useRef(null);
+  const reportRef = useRef(null), reportTrigger = useRef(null);
+  const opener = useRef(document.activeElement);
   const [showReportModal, setShowReportModal] = useState(false);
   const [reportReason, setReportReason] = useState("");
   const [reportComment, setReportComment] = useState("");
   const [reportLoading, setReportLoading] = useState(false);
   const [actionLoading, setActionLoading] = useState(null);
-  const [menuPosition, setMenuPosition] = useState({ top: 0, left: 0 });
+  const [actionError, setActionError] = useState(""), [notice, setNotice] = useState("");
+  const [clanInvited, setClanInvited] = useState(false);
+  const actionPending = useRef(false), alive = useRef(true);
+  const [menuPosition, setMenuPosition] = useState(null);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const runAction = useCallback(async (kind, event, payload, onSuccess) => {
+    if (actionPending.current) return false;
+    actionPending.current = true; setActionLoading(kind); setActionError(""); setNotice("");
+    try {
+      const result = await profileRequest(socket, event, payload);
+      if (!alive.current) return false;
+      if (result.ok || result.success) { onSuccess?.(result); return true; }
+      setActionError(result.error || "Не удалось выполнить действие. Попробуйте ещё раз.");
+    } catch { if (alive.current) setActionError("Не удалось выполнить действие. Проверьте соединение."); }
+    finally { actionPending.current = false; if (alive.current) setActionLoading(null); }
+    return false;
+  }, [socket]);
 
-  // Вычисление позиции меню
-  useEffect(() => {
-    if (!menuRef.current || !position) return;
+  // Position the final menu before its first paint.
+  useLayoutEffect(() => {
+    if (inline || !menuRef.current || !position) return;
 
     const menu = menuRef.current;
-    const rect = menu.getBoundingClientRect();
-    const menuWidth = rect.width || 220;
-    const menuHeight = rect.height || 250;
+    // Entrance animation scales the client rect; use the final layout size.
+    const menuWidth = menu.offsetWidth || 220;
+    const menuHeight = menu.offsetHeight || 250;
+    const viewportWidth = document.documentElement.clientWidth;
+    const viewportHeight = document.documentElement.clientHeight;
     const padding = 8;
 
     let left = position.x;
     let top = position.y;
 
     // Корректировка по горизонтали
-    if (left + menuWidth > window.innerWidth - padding) {
-      left = window.innerWidth - menuWidth - padding;
+    if (left + menuWidth > viewportWidth - padding) {
+      left = viewportWidth - menuWidth - padding;
     }
     if (left < padding) {
       left = padding;
     }
 
     // Корректировка по вертикали
-    if (top + menuHeight > window.innerHeight - padding) {
-      top = window.innerHeight - menuHeight - padding;
+    if (top + menuHeight > viewportHeight - padding) {
+      top = viewportHeight - menuHeight - padding;
     }
     if (top < padding) {
       top = padding;
     }
 
     setMenuPosition({ top, left });
-  }, [position]);
+  }, [position, inline, actionError, notice]);
 
   // Закрытие при клике вне меню
   useEffect(() => {
-    if (showReportModal) return; // Не закрываем если открыт модал жалобы
+    if (inline || showReportModal) return;
 
     const handleClickOutside = (e) => {
-      if (menuRef.current && !menuRef.current.contains(e.target)) {
+      if (menuRef.current && !menuRef.current.contains(e.target) && !anchorRef?.current?.contains(e.target)) {
         onClose?.();
       }
     };
 
     const handleEscape = (e) => {
       if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
         onClose?.();
       }
     };
@@ -89,7 +117,25 @@ export default function MiniProfileMoreMenu({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [onClose, showReportModal]);
+  }, [onClose, showReportModal, anchorRef, inline]);
+  useEffect(() => {
+    const menu = menuRef.current;
+    menu?.querySelector("button:not(:disabled)")?.focus({ preventScroll: true });
+    return () => {
+      const trigger = anchorRef?.current || opener.current;
+      if ((menu?.contains(document.activeElement) || document.activeElement === document.body) && trigger?.isConnected)
+        trigger.focus({ preventScroll: true });
+    };
+  }, [anchorRef]);
+  useEffect(() => {
+    if (!showReportModal) return;
+    const report = reportRef.current;
+    report?.querySelector("input")?.focus({ preventScroll: true });
+    return () => {
+      if ((report?.contains(document.activeElement) || document.activeElement === document.body) && reportTrigger.current?.isConnected)
+        reportTrigger.current.focus({ preventScroll: true });
+    };
+  }, [showReportModal]);
 
   // Полный профиль
   const handleFullProfile = useCallback(() => {
@@ -100,81 +146,53 @@ export default function MiniProfileMoreMenu({
   // Пригласить в клан
   const handleInviteToClan = useCallback(() => {
     if (!socket || !targetUserId || !profile?.viewerClanId) return;
-    
-    setActionLoading("invite");
-    socket.emit("clan:invite:send", {
-      clanId: profile.viewerClanId,
-      targetUserId,
-    }, (response) => {
-      setActionLoading(null);
-      if (response.ok) {
-        onClose?.();
-      } else {
-        console.error("[MiniProfileMoreMenu] Clan invite error:", response.error);
-      }
+    return runAction("invite", "clan:invite:send", { clanId: profile.viewerClanId, targetUserId }, () => {
+      setClanInvited(true); setNotice("Приглашение в клан отправлено.");
     });
-  }, [socket, targetUserId, profile?.viewerClanId, onClose]);
+  }, [socket, targetUserId, profile?.viewerClanId, runAction]);
 
   // Игнорировать
   const handleIgnore = useCallback(() => {
     if (!socket || !targetUserId) return;
-    
+
     const isIgnored = profile?.isIgnored;
     const event = isIgnored ? "social:ignore:remove" : "social:ignore:add";
-    
-    setActionLoading("ignore");
-    socket.emit(event, { targetUserId }, (response) => {
-      setActionLoading(null);
-      if (response.ok) {
-        onClose?.();
-      } else {
-        console.error("[MiniProfileMoreMenu] Ignore error:", response.error);
-      }
+
+    return runAction("ignore", event, { targetUserId }, () => {
+      onProfileChange?.({ isIgnored: !isIgnored });
+      setNotice(isIgnored ? "Игрок убран из игнора." : "Уведомления от игрока отключены.");
     });
-  }, [socket, targetUserId, profile?.isIgnored, onClose]);
+  }, [socket, targetUserId, profile?.isIgnored, onProfileChange, runAction]);
 
   // Заблокировать
   const handleBlock = useCallback(() => {
     if (!socket || !targetUserId) return;
-    
+
     const isBlocked = profile?.friendshipStatus === "blocked";
     const event = isBlocked ? "friends:unblock" : "friends:block";
-    
-    setActionLoading("block");
-    socket.emit(event, { targetUserId }, (response) => {
-      setActionLoading(null);
-      if (response.success || response.ok) {
-        onClose?.();
-      } else {
-        console.error("[MiniProfileMoreMenu] Block error:", response.error);
-      }
+
+    return runAction("block", event, { targetUserId }, () => {
+      onProfileChange?.({ friendStatus: isBlocked ? "none" : "blocked", isBlocked: !isBlocked, friendRequestId: null });
+      setNotice(isBlocked ? "Игрок разблокирован." : "Игрок заблокирован.");
     });
-  }, [socket, targetUserId, profile?.friendshipStatus, onClose]);
+  }, [socket, targetUserId, profile?.friendshipStatus, onProfileChange, runAction]);
 
   // Пожаловаться
-  const handleReport = useCallback(() => {
+  const handleReport = useCallback((event) => {
+    reportTrigger.current = event.currentTarget;
     setShowReportModal(true);
   }, []);
 
   // Отправить жалобу
-  const handleSubmitReport = useCallback(() => {
+  const handleSubmitReport = useCallback(async () => {
     if (!socket || !targetUserId || !reportReason) return;
-    
+
     setReportLoading(true);
-    socket.emit("social:profile:report", {
-      targetUserId,
-      reason: reportReason,
-      comment: reportComment || null,
-    }, (response) => {
-      setReportLoading(false);
-      if (response.ok) {
-        setShowReportModal(false);
-        onClose?.();
-      } else {
-        console.error("[MiniProfileMoreMenu] Report error:", response.error);
-      }
+    await runAction("report", "social:profile:report", { targetUserId, reason: reportReason, comment: reportComment || null }, () => {
+      setShowReportModal(false); setNotice("Жалоба отправлена.");
     });
-  }, [socket, targetUserId, reportReason, reportComment, onClose]);
+    if (alive.current) setReportLoading(false);
+  }, [socket, targetUserId, reportReason, reportComment, runAction]);
 
   // Закрыть модал жалобы
   const handleCloseReportModal = useCallback(() => {
@@ -188,30 +206,49 @@ export default function MiniProfileMoreMenu({
   const canInviteToClan = profile?.canInviteToClan;
 
   const menuContent = (
-    <motion.div
+    <div
       ref={menuRef}
-      className="mini-profile-more-menu"
-      style={{ top: menuPosition.top, left: menuPosition.left }}
-      initial={{ opacity: 0, scale: 0.95, y: -5 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      transition={{ duration: 0.1 }}
+      data-profile-layer={layerId}
+      className={`pc-profile mini-profile-more-menu${inline ? " mini-profile-more-menu--inline" : ""}`}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          onClose?.();
+        }
+      }}
+      role={inline ? "group" : onSignOut ? "menu" : undefined}
+      aria-label={inline ? "Действия с игроком" : onSignOut ? "Действия с профилем" : undefined}
+      style={inline ? undefined : { ...menuPosition, visibility: menuPosition ? "visible" : "hidden" }}
     >
       {/* Полный профиль */}
-      <button className="mini-profile-more-menu__item" onClick={handleFullProfile}>
-        <span className="mini-profile-more-menu__icon">👤</span>
-        <span>Полный профиль</span>
-      </button>
+      {onOpenFullProfile && (
+        <button
+          className="mini-profile-more-menu__item"
+          role={onSignOut ? "menuitem" : undefined}
+          onClick={handleFullProfile}
+        >
+          <span className="mini-profile-more-menu__icon"><ProfileIcon name="user" size={18} /></span>
+          <span>Полный профиль</span>
+        </button>
+      )}
 
+      {onSignOut ? <button type="button" role="menuitem" className="mini-profile-more-menu__item mini-profile-more-menu__item--danger" disabled={actionLoading === "signout"} onClick={async () => {
+        setActionLoading("signout");
+        await onSignOut();
+        setActionLoading(null);
+      }}><span className="mini-profile-more-menu__icon"><ProfileIcon name="exit" size={18} /></span><span>Выйти из аккаунта</span></button> : <>
       {/* Пригласить в клан */}
-      {canInviteToClan && (
+      {canInviteToClan && !isBlocked && (
         <button
           className="mini-profile-more-menu__item"
           onClick={handleInviteToClan}
-          disabled={actionLoading === "invite"}
+          disabled={Boolean(actionLoading) || clanInvited}
         >
-          <span className="mini-profile-more-menu__icon">🏰</span>
-          <span>{actionLoading === "invite" ? "Отправка..." : "Пригласить в клан"}</span>
+          <span className="mini-profile-more-menu__icon"><ProfileIcon name="userPlus" size={18} /></span>
+          <span>
+            {clanInvited ? "Приглашение отправлено" : actionLoading === "invite" ? "Отправка…" : "Пригласить в клан"}
+          </span>
         </button>
       )}
 
@@ -221,9 +258,11 @@ export default function MiniProfileMoreMenu({
       <button
         className="mini-profile-more-menu__item mini-profile-more-menu__item--warning"
         onClick={handleIgnore}
-        disabled={actionLoading === "ignore"}
+        disabled={Boolean(actionLoading)}
       >
-        <span className="mini-profile-more-menu__icon">{isIgnored ? "👁️" : "🙈"}</span>
+        <span className="mini-profile-more-menu__icon">
+          <ProfileIcon name="eye" size={18} />
+        </span>
         <span>
           {actionLoading === "ignore"
             ? "Загрузка..."
@@ -237,9 +276,11 @@ export default function MiniProfileMoreMenu({
       <button
         className="mini-profile-more-menu__item mini-profile-more-menu__item--danger"
         onClick={handleBlock}
-        disabled={actionLoading === "block"}
+        disabled={Boolean(actionLoading)}
       >
-        <span className="mini-profile-more-menu__icon">{isBlocked ? "🔓" : "🚫"}</span>
+        <span className="mini-profile-more-menu__icon">
+          <ProfileIcon name="lock" size={18} />
+        </span>
         <span>
           {actionLoading === "block"
             ? "Загрузка..."
@@ -255,35 +296,51 @@ export default function MiniProfileMoreMenu({
       <button
         className="mini-profile-more-menu__item mini-profile-more-menu__item--danger"
         onClick={handleReport}
+        disabled={Boolean(actionLoading)}
       >
-        <span className="mini-profile-more-menu__icon">⚠️</span>
+        <span className="mini-profile-more-menu__icon"><ProfileIcon name="flag" size={18} /></span>
         <span>Пожаловаться</span>
       </button>
-    </motion.div>
+      </>}
+      {!showReportModal && actionError && <p className="mini-profile-more-menu__feedback pc-error" role="alert">{actionError}</p>}
+      {notice && <p className="mini-profile-more-menu__feedback" role="status">{notice}</p>}
+    </div>
   );
 
   const reportModalContent = showReportModal && (
-    <motion.div
-      className="mini-profile-report-modal__overlay"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <div
+      className="pc-profile mini-profile-report-modal__overlay"
+      data-profile-layer={layerId}
       onClick={handleCloseReportModal}
+      onKeyDown={event => {
+        if (event.key === "Escape") {
+          event.preventDefault(); event.stopPropagation(); handleCloseReportModal();
+        }
+        if (event.key === "Tab") {
+          const items = [...reportRef.current.querySelectorAll('button:not(:disabled), input, textarea')];
+          const first = items[0], last = items[items.length - 1];
+          if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus({ preventScroll: true }); }
+          else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus({ preventScroll: true }); }
+        }
+      }}
     >
-      <motion.div
+      <div
+        ref={reportRef}
         className="mini-profile-report-modal"
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95 }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Пожаловаться на профиль"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mini-profile-report-modal__header">
           <h3>Пожаловаться на профиль</h3>
           <button
+            type="button"
             className="mini-profile-report-modal__close"
+            aria-label="Закрыть жалобу"
             onClick={handleCloseReportModal}
           >
-            ✕
+            <ProfileIcon name="close" size={18}/>
           </button>
         </div>
 
@@ -295,7 +352,10 @@ export default function MiniProfileMoreMenu({
 
           <div className="mini-profile-report-modal__reasons">
             {REPORT_REASONS.map((reason) => (
-              <label key={reason.value} className="mini-profile-report-modal__reason">
+              <label
+                key={reason.value}
+                className="mini-profile-report-modal__reason"
+              >
                 <input
                   type="radio"
                   name="reportReason"
@@ -309,12 +369,14 @@ export default function MiniProfileMoreMenu({
           </div>
 
           <textarea
+            aria-label="Комментарий к жалобе"
             className="mini-profile-report-modal__comment"
             placeholder="Дополнительный комментарий (необязательно)"
             value={reportComment}
             onChange={(e) => setReportComment(e.target.value)}
             maxLength={500}
           />
+          {actionError && <p className="pc-error" role="alert">{actionError}</p>}
         </div>
 
         <div className="mini-profile-report-modal__footer">
@@ -332,15 +394,16 @@ export default function MiniProfileMoreMenu({
             {reportLoading ? "Отправка..." : "Отправить"}
           </button>
         </div>
-      </motion.div>
-    </motion.div>
+      </div>
+    </div>
   );
 
+  if (inline) return <>{menuContent}{reportModalContent && createPortal(reportModalContent, document.body)}</>;
   return createPortal(
-    <AnimatePresence>
+    <>
       {menuContent}
       {reportModalContent}
-    </AnimatePresence>,
-    document.body
+    </>,
+    portalTarget || document.body,
   );
 }

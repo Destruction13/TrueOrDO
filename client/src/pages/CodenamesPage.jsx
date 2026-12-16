@@ -489,7 +489,7 @@ export default function CodenamesPage() {
   if (!gameState) {
     return (
       <div className="codenames-page">
-        {!isShadersDisabled(GAME_IDS.CODENAMES) && <CodenamesShaderBackground colorMode="neutral" />}
+        {pendingJoinCode && !isShadersDisabled(GAME_IDS.CODENAMES) && <CodenamesShaderBackground colorMode="neutral" />}
         <EmailVerifyBanner />
         <CodenamesJoinScreen
           connected={connected}

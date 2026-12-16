@@ -455,6 +455,7 @@ function buildRoomState(room, meId) {
       joinedAt: p.joinedAt,
       lastSeen: p.lastSeen,
       visitorId: p.visitorId || null,
+      profileUserId: p.profileUserId || null,
     })),
   };
 }

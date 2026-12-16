@@ -3,7 +3,7 @@ import { useAuth } from "../../context/AuthContext";
 import "./EmailVerifyBanner.css";
 
 export default function EmailVerifyBanner() {
-  const { user, resendVerification, isEmailVerified } = useAuth();
+  const { user, resendVerification, isEmailVerified, authConfig } = useAuth();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState(null);
   const [dismissed, setDismissed] = useState(false);
@@ -31,15 +31,15 @@ export default function EmailVerifyBanner() {
     <div className="email-verify-banner">
       <span className="email-verify-banner__icon">⚠️</span>
       <span className="email-verify-banner__text">
-        Подтвердите email для полного доступа
+        {authConfig?.emailDelivery === false ? "Подтверждение email временно недоступно" : "Подтвердите email для полного доступа"}
       </span>
-      <button
+      {authConfig?.emailDelivery && <button
         className="email-verify-banner__button"
         onClick={handleResend}
         disabled={loading}
       >
         {loading ? "Отправка..." : "Отправить письмо"}
-      </button>
+      </button>}
       {message && (
         <span className="email-verify-banner__message">{message}</span>
       )}

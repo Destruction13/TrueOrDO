@@ -5,6 +5,7 @@ import "./ResetPassword.css";
 
 export default function ResetPassword({ token, onSuccess, onBack }) {
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState(''), [mfa, setMfa] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -29,9 +30,10 @@ export default function ResetPassword({ token, onSuccess, onBack }) {
     setLoading(true);
 
     try {
-      await resetPassword({ token, password });
+      await resetPassword({ token, password, code });
       setSuccess(true);
     } catch (err) {
+      if (err.data?.mfaRequired) setMfa(true);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -86,6 +88,7 @@ export default function ResetPassword({ token, onSuccess, onBack }) {
             />
           </label>
 
+          {mfa && <label className="field"><span>Код аутентификатора или резервный код</span><input value={code} onChange={event => setCode(event.target.value)} autoComplete="one-time-code" required autoFocus /></label>}
           {error && <div className="reset-password__error">{error}</div>}
 
           <Button

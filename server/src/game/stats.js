@@ -5,6 +5,31 @@
 
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+const { ensureAchievementCatalog } = require("./achievements/catalog");
+const { tierDefinitions, conditionMet, serializeAchievement, grantAchievementTier, parseCustom } = require("./achievements/progression");
+
+const userWork = new Map();
+async function serializeUserWork(key, task) {
+  const previous = userWork.get(key) || Promise.resolve();
+  const work = previous.catch(() => {}).then(task);
+  userWork.set(key, work);
+  try { return await work; } finally { if (userWork.get(key) === work) userWork.delete(key); }
+}
+function emitUserEvent(io, userId, event, payload) {
+  if (!io) return;
+  // Authenticated sockets are already tagged by the session middleware.
+  for (const socket of io.sockets?.sockets?.values?.() || []) {
+    if (socket.data?.userId === userId) io.to(socket.id).emit(event, payload);
+  }
+}
+function emitAchievement(io, userId, achievement) {
+  emitUserEvent(io, userId, "achievement:unlocked", { userId, achievement });
+}
+async function emitProgressionSnapshot(userId, io) {
+  if (!io) return;
+  const user = await prisma.user.findUnique({where:{id:userId},select:{id:true,xp:true,level:true}});
+  if (user) emitUserEvent(io,userId,"user:profile:updated",user);
+}
 
 // ============================================
 // ОТСЛЕЖИВАНИЕ ВРЕМЕНИ В ИГРЕ
@@ -153,83 +178,10 @@ async function recordPlayerLeave(visitorId, gameType, io = null, gameStartedAt =
  * @returns {Promise<{stats: Object, newAchievements: Array}>}
  */
 async function updateUserStats(visitorId, gameType, updates, io) {
-  if (!visitorId) {
-    console.log("[Stats] No visitorId provided, skipping");
-    return { stats: null, newAchievements: [] };
-  }
-
-  try {
-    // Ищем пользователя напрямую по visitorId
-    const user = await prisma.user.findFirst({
-      where: { visitorId },
-      select: { id: true }
-    });
-
-    if (!user) {
-      // Пользователь не авторизован или не привязан к visitorId — статистика не сохраняется
-      console.log("[Stats] User not found for visitorId:", visitorId);
-      return { stats: null, newAchievements: [] };
-    }
-
-    const userId = user.id;
-    console.log("[Stats] Found user:", userId, "for visitorId:", visitorId);
-
-    // Получаем или создаём запись статистики
-    let stats = await prisma.userGameStats.findUnique({
-      where: {
-        userId_gameType: { userId, gameType }
-      }
-    });
-
-    const currentCustomStats = stats ? JSON.parse(stats.customStats || "{}") : {};
-    const mergedCustomStats = { ...currentCustomStats };
-
-    // Мержим кастомные статы
-    if (updates.customStats) {
-      for (const [key, value] of Object.entries(updates.customStats)) {
-        if (typeof value === "number") {
-          mergedCustomStats[key] = (mergedCustomStats[key] || 0) + value;
-        } else {
-          mergedCustomStats[key] = value;
-        }
-      }
-    }
-
-    if (stats) {
-      // Обновляем существующую запись
-      stats = await prisma.userGameStats.update({
-        where: { id: stats.id },
-        data: {
-          gamesPlayed: stats.gamesPlayed + (updates.gamesPlayed || 0),
-          gamesWon: stats.gamesWon + (updates.gamesWon || 0),
-          timePlayed: stats.timePlayed + (updates.timePlayed || 0),
-          customStats: JSON.stringify(mergedCustomStats),
-          lastPlayedAt: new Date()
-        }
-      });
-    } else {
-      // Создаём новую запись
-      stats = await prisma.userGameStats.create({
-        data: {
-          userId,
-          gameType,
-          gamesPlayed: updates.gamesPlayed || 0,
-          gamesWon: updates.gamesWon || 0,
-          timePlayed: updates.timePlayed || 0,
-          customStats: JSON.stringify(mergedCustomStats),
-          lastPlayedAt: new Date()
-        }
-      });
-    }
-
-    // Проверяем достижения
-    const newAchievements = await checkAndUnlockAchievements(userId, gameType, stats, mergedCustomStats, io, updates.currentTurn);
-
-    return { stats, newAchievements };
-  } catch (error) {
-    console.error("[Stats] Error updating user stats:", error);
-    return { stats: null, newAchievements: [] };
-  }
+  if (!visitorId) return {stats:null,newAchievements:[]};
+  const user = await prisma.user.findFirst({where:{visitorId},select:{id:true}});
+  if (!user) return {stats:null,newAchievements:[]};
+  return updateUserStatsById(user.id,gameType,updates,io);
 }
 
 /**
@@ -302,436 +254,79 @@ async function updateStatsForPlayer(playerId, gameType, updates, io) {
  * Обновить статистику пользователя по userId напрямую
  */
 async function updateUserStatsById(userId, gameType, updates, io) {
-  if (!userId) {
-    return { stats: null, newAchievements: [] };
-  }
-
-  try {
-    console.log("[Stats] Updating stats for userId:", userId, "gameType:", gameType, "updates:", JSON.stringify(updates));
-
-    // Получаем или создаём запись статистики
-    let stats = await prisma.userGameStats.findUnique({
-      where: {
-        userId_gameType: { userId, gameType }
-      }
-    });
-
-    const currentCustomStats = stats ? JSON.parse(stats.customStats || "{}") : {};
-    const mergedCustomStats = { ...currentCustomStats };
-
-    console.log("[Stats] Before merge - current:", currentCustomStats, "incoming:", updates.customStats);
-
-    // Мержим кастомные статы
-    if (updates.customStats) {
-      for (const [key, value] of Object.entries(updates.customStats)) {
-        if (typeof value === "number") {
-          mergedCustomStats[key] = (mergedCustomStats[key] || 0) + value;
-        } else {
-          mergedCustomStats[key] = value;
+  if (!userId) return {stats:null,newAchievements:[]};
+  return serializeUserWork(`stats:${userId}`, async () => {
+    try {
+      const stats = await prisma.$transaction(async tx => {
+        const existing = await tx.userGameStats.findUnique({where:{userId_gameType:{userId,gameType}}});
+        const customStats = {...parseCustom(existing?.customStats)};
+        for (const [key,value] of Object.entries(updates.customStats || {})) {
+          if (typeof value === "number" && Number.isFinite(value)) customStats[key] = (Number(customStats[key]) || 0) + value;
+          else if (typeof value !== "number") customStats[key] = value;
         }
-      }
-    }
-
-    console.log("[Stats] After merge:", mergedCustomStats);
-
-    if (stats) {
-      // Обновляем существующую запись
-      stats = await prisma.userGameStats.update({
-        where: { id: stats.id },
-        data: {
-          gamesPlayed: stats.gamesPlayed + (updates.gamesPlayed || 0),
-          gamesWon: stats.gamesWon + (updates.gamesWon || 0),
-          timePlayed: stats.timePlayed + (updates.timePlayed || 0),
-          customStats: JSON.stringify(mergedCustomStats),
-          lastPlayedAt: new Date()
-        }
+        if (updates.currentTurn?.wordsGuessed !== undefined) customStats.bestRound = Math.max(Number(customStats.bestRound)||0,Number(updates.currentTurn.wordsGuessed)||0);
+        const data = {gamesPlayed:(existing?.gamesPlayed||0)+(updates.gamesPlayed||0),gamesWon:(existing?.gamesWon||0)+(updates.gamesWon||0),timePlayed:(existing?.timePlayed||0)+(updates.timePlayed||0),customStats:JSON.stringify(customStats),lastPlayedAt:new Date()};
+        return tx.userGameStats.upsert({where:{userId_gameType:{userId,gameType}},create:{userId,gameType,...data},update:data});
       });
-    } else {
-      // Создаём новую запись
-      stats = await prisma.userGameStats.create({
-        data: {
-          userId,
-          gameType,
-          gamesPlayed: updates.gamesPlayed || 0,
-          gamesWon: updates.gamesWon || 0,
-          timePlayed: updates.timePlayed || 0,
-          customStats: JSON.stringify(mergedCustomStats),
-          lastPlayedAt: new Date()
-        }
-      });
-    }
-
-    console.log("[Stats] Stats updated:", { gamesPlayed: stats.gamesPlayed, customStats: mergedCustomStats });
-
-    // Проверяем достижения
-    const newAchievements = await checkAndUnlockAchievements(userId, gameType, stats, mergedCustomStats, io, updates.currentTurn);
-
-    return { stats, newAchievements };
-  } catch (error) {
-    console.error("[Stats] Error updating user stats by id:", error);
-    return { stats: null, newAchievements: [] };
-  }
+      const newAchievements = await checkAndUnlockAchievements(userId,gameType,stats,parseCustom(stats.customStats),io,updates.currentTurn);
+      return {stats,newAchievements};
+    } catch(error) { console.error("[Stats] Error updating user stats:",error); return {stats:null,newAchievements:[]}; }
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
 // ПРОВЕРКА И РАЗБЛОКИРОВКА ДОСТИЖЕНИЙ (с поддержкой уровней)
 // ═══════════════════════════════════════════════════════════════════════════
 
-// Редкость по уровням: 1=common, 2=rare, 3=epic, 4=epic, 5=legendary
-const LEVEL_RARITY = ["common", "rare", "epic", "epic", "legendary"];
-const LEVEL_XP_MULTIPLIER = [1, 1.5, 2, 2.5, 3]; // Множитель XP по уровням
-
-/**
- * Проверить и разблокировать/повысить уровень достижений для пользователя
- */
+/** Check all earned tiers, including multiple thresholds crossed by one result. */
 async function checkAndUnlockAchievements(userId, gameType, stats, customStats, io, currentTurn = null) {
-  const newAchievements = []; // { achievement, level, isLevelUp }
-
-  try {
-    // Получаем все достижения пользователя с уровнями
-    const userAchievements = await prisma.userAchievement.findMany({
-      where: { userId },
-      select: { achievementId: true, level: true }
-    });
-    const userAchievementMap = new Map(userAchievements.map(ua => [ua.achievementId, ua.level]));
-
-    const achievements = await prisma.achievement.findMany({
-      where: {
-        isActive: true,
-        OR: [
-          { gameType: null },
-          { gameType: gameType }
-        ]
-      }
-    });
-
-    // Получаем общую статистику пользователя
-    const allStats = await prisma.userGameStats.findMany({
-      where: { userId }
-    });
-    const totalGamesPlayed = allStats.reduce((sum, s) => sum + s.gamesPlayed, 0);
-    const totalGamesWon = allStats.reduce((sum, s) => sum + s.gamesWon, 0);
-
-    // Получаем данные пользователя
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { loginStreak: true, xp: true, level: true }
-    });
-
-    // Проверяем каждое достижение
-    for (const achievement of achievements) {
-      const currentLevel = userAchievementMap.get(achievement.id) || 0;
-      const condition = JSON.parse(achievement.unlockCondition || "{}");
-      
-      // Проверяем, есть ли уровни у достижения
-      const isProgressive = condition.levels && Array.isArray(condition.levels);
-      const maxLevel = isProgressive ? Math.min(condition.levels.length, 5) : 1;
-      
-      // Пропускаем если уже максимальный уровень
-      if (currentLevel >= maxLevel) continue;
-
-      // Определяем целевой уровень для проверки
-      const targetLevel = currentLevel + 1;
-      
-      const context = {
-        stats,
-        customStats,
-        totalGamesPlayed,
-        totalGamesWon,
-        gameType,
-        user,
-        currentTurn,
-        targetLevel // Для прогрессивных достижений
-      };
-
-      const isUnlocked = checkCondition(condition, context);
-
-      if (isUnlocked) {
-        const isLevelUp = currentLevel > 0;
-        const newLevel = targetLevel;
-        
-        // Вычисляем редкость и XP для уровня
-        const effectiveRarity = isProgressive ? LEVEL_RARITY[newLevel - 1] : achievement.rarity;
-        const xpMultiplier = isProgressive ? LEVEL_XP_MULTIPLIER[newLevel - 1] : 1;
-        const xpReward = Math.round(achievement.xpReward * xpMultiplier);
-
-        if (isLevelUp) {
-          // Повышаем уровень существующего достижения
-          await prisma.userAchievement.updateMany({
-            where: { userId, achievementId: achievement.id },
-            data: { 
-              level: newLevel,
-              leveledUpAt: new Date()
-            }
-          });
-          console.log(`[Achievements] User ${userId} leveled up ${achievement.name} to level ${newLevel}`);
-        } else {
-          // Разблокируем новое достижение
-          await prisma.userAchievement.create({
-            data: {
-              userId,
-              achievementId: achievement.id,
-              level: newLevel
-            }
-          });
-          console.log(`[Achievements] User ${userId} unlocked: ${achievement.name} (level ${newLevel})`);
+  return serializeUserWork(`award:${userId}`, async () => {
+    try {
+      await ensureAchievementCatalog(prisma);
+      const [earned, achievements, statsRows, user] = await Promise.all([
+        prisma.userAchievement.findMany({where:{userId},select:{achievementId:true,level:true}}),
+        prisma.achievement.findMany({where:{isActive:true,OR:[{gameType:null},{gameType}]}}),
+        prisma.userGameStats.findMany({where:{userId}}),
+        prisma.user.findUnique({where:{id:userId},select:{loginStreak:true,xp:true,level:true}}),
+      ]);
+      if (!user) return [];
+      const levels = new Map(earned.map(row=>[row.achievementId,row.level||1]));
+      const context = {statsRows,user,gameType,currentTurn};
+      const results = [];
+      for (const achievement of achievements) {
+        const tiers = tierDefinitions(achievement), previous = levels.get(achievement.id)||0;
+        for (let level=previous+1;level<=tiers.length;level+=1) {
+          if (!conditionMet(achievement,level,context)) break;
+          if (!await grantAchievementTier(prisma,userId,achievement,level)) break;
+          const tier = tiers[level-1];
+          const result = {achievement,level,isLevelUp:level>1,effectiveRarity:tier.rarity,xpReward:tier.xpReward};
+          results.push(result);
+          emitAchievement(io,userId,{...serializeAchievement(achievement,{level},statsRows,user),isLevelUp:level>1});
         }
-
-        // Начисляем XP
-        await prisma.user.update({
-          where: { id: userId },
-          data: {
-            xp: { increment: xpReward }
-          }
-        });
-
-        // Проверяем и обновляем уровень пользователя
-        await checkAndUpdateLevel(userId);
-
-        newAchievements.push({ 
-          achievement, 
-          level: newLevel, 
-          isLevelUp,
-          effectiveRarity,
-          xpReward 
-        });
-        
-        // Обновляем карту для проверки следующего уровня в этом же цикле
-        userAchievementMap.set(achievement.id, newLevel);
       }
-    }
-
-    // Отправляем уведомления о новых достижениях/повышениях
-    if (newAchievements.length > 0 && io) {
-      // Отправляем каждое достижение с задержкой
-      for (let i = 0; i < newAchievements.length; i++) {
-        const { achievement, level, isLevelUp, effectiveRarity, xpReward } = newAchievements[i];
-        
-        // Форматируем описание для прогрессивных достижений
-        let description = achievement.description;
-        try {
-          const condition = JSON.parse(achievement.unlockCondition || "{}");
-          if (condition.levels && Array.isArray(condition.levels) && level > 0) {
-            const targetValue = condition.levels[level - 1];
-            description = description.replace("{value}", targetValue);
-          } else if (condition.value) {
-            description = description.replace("{value}", condition.value);
-          }
-        } catch (e) {}
-        
-        setTimeout(() => {
-          io.emit("achievement:unlocked", {
-            visitorId: null,
-            achievement: {
-              id: achievement.id,
-              slug: achievement.slug,
-              name: achievement.name,
-              description: description,
-              icon: achievement.icon,
-              rarity: effectiveRarity,
-              xpReward: xpReward,
-              level: level,
-              isLevelUp: isLevelUp
-            }
-          });
-        }, i * 2000);
-      }
-    }
-
-    return newAchievements;
-  } catch (error) {
-    console.error("[Achievements] Error checking achievements:", error);
-    return [];
-  }
+      if (results.length > 0) await emitProgressionSnapshot(userId,io);
+      return results;
+    } catch(error) { console.error("[Achievements] Error checking achievements:",error); return []; }
+  });
 }
 
-/**
- * Проверить условие разблокировки достижения
- * Поддерживает многоуровневые достижения через condition.levels
- */
-function checkCondition(condition, context) {
-  const { stats, customStats, totalGamesPlayed, totalGamesWon, gameType, user, currentTurn, targetLevel } = context;
-
-  // Получаем целевое значение для уровня (если есть levels)
-  const getTargetValue = () => {
-    if (condition.levels && Array.isArray(condition.levels) && targetLevel) {
-      return condition.levels[targetLevel - 1] || condition.value || 0;
-    }
-    return condition.value || 0;
-  };
-
-  switch (condition.type) {
-    case "count": {
-      // Проверка счётчика
-      const field = condition.field;
-      let value = 0;
-
-      // Проверяем в customStats
-      if (customStats && customStats[field] !== undefined) {
-        value = customStats[field];
-      }
-      // Проверяем в stats
-      else if (stats && stats[field] !== undefined) {
-        value = stats[field];
-      }
-      // Специальные поля
-      else if (field === "gamesPlayed") {
-        value = condition.gameType ? stats?.gamesPlayed || 0 : totalGamesPlayed;
-      }
-      else if (field === "gamesWon") {
-        value = condition.gameType ? stats?.gamesWon || 0 : totalGamesWon;
-      }
-
-      return value >= getTargetValue();
-    }
-
-    case "single_round": {
-      // Проверка достижения за один раунд/ход
-      if (!currentTurn) return false;
-      const field = condition.field;
-      const value = currentTurn[field] || 0;
-      return value >= getTargetValue();
-    }
-
-    case "streak": {
-      // Проверка стрика
-      if (condition.field === "loginDays" && user) {
-        return user.loginStreak >= getTargetValue();
-      }
-      return false;
-    }
-
-    case "subscription": {
-      // Проверка подписки — обрабатывается отдельно при покупке
-      return false;
-    }
-
-    case "event": {
-      // Проверка события — обрабатывается при регистрации
-      return false;
-    }
-
-    case "time": {
-      // Проверка времени суток
-      const hour = new Date().getHours();
-      return hour === condition.hour;
-    }
-
-    default:
-      return false;
-  }
-}
-
-/**
- * Проверить и обновить уровень пользователя
- */
-async function checkAndUpdateLevel(userId) {
-  try {
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      select: { xp: true, level: true }
-    });
-
-    if (!user) return;
-
-    // Формула уровня: каждые 100 XP = новый уровень
-    const newLevel = Math.floor(user.xp / 100) + 1;
-
-    if (newLevel > user.level) {
-      await prisma.user.update({
-        where: { id: userId },
-        data: { level: newLevel }
-      });
-      console.log(`[Level] User ${userId} leveled up to ${newLevel}`);
-    }
-  } catch (error) {
-    console.error("[Level] Error updating level:", error);
-  }
-}
-
-/**
- * Разблокировать достижение по событию (регистрация, подписка и т.д.)
- */
 async function unlockAchievementByEvent(userId, eventType, eventData, io) {
-  try {
-    const achievements = await prisma.achievement.findMany({
-      where: { isActive: true }
-    });
-
-    const unlockedIds = await prisma.userAchievement.findMany({
-      where: { userId },
-      select: { achievementId: true }
-    });
-    const unlockedSet = new Set(unlockedIds.map(ua => ua.achievementId));
-
-    const newAchievements = [];
-
+  return serializeUserWork(`award:${userId}`, async () => {
+    await ensureAchievementCatalog(prisma);
+    const [achievements,earned] = await Promise.all([
+      prisma.achievement.findMany({where:{isActive:true}}),
+      prisma.userAchievement.findMany({where:{userId},select:{achievementId:true}}),
+    ]);
+    const existing = new Set(earned.map(row=>row.achievementId)),results=[];
     for (const achievement of achievements) {
-      if (unlockedSet.has(achievement.id)) continue;
-
-      const condition = JSON.parse(achievement.unlockCondition || "{}");
-
-      let shouldUnlock = false;
-
-      if (condition.type === "event" && condition.event === eventType) {
-        shouldUnlock = true;
-      }
-
-      if (condition.type === "subscription" && eventType === "subscription") {
-        if (eventData?.tier === condition.tier) {
-          shouldUnlock = true;
-        }
-      }
-
-      if (shouldUnlock) {
-        await prisma.userAchievement.create({
-          data: { userId, achievementId: achievement.id }
-        });
-
-        await prisma.user.update({
-          where: { id: userId },
-          data: { xp: { increment: achievement.xpReward } }
-        });
-
-        await checkAndUpdateLevel(userId);
-        newAchievements.push(achievement);
-
-        console.log(`[Achievements] User ${userId} unlocked by event: ${achievement.name}`);
-      }
+      if (existing.has(achievement.id) || !conditionMet(achievement,1,{eventType,eventData})) continue;
+      if (!await grantAchievementTier(prisma,userId,achievement,1)) continue;
+      results.push(achievement);
+      emitAchievement(io,userId,serializeAchievement(achievement,{level:1}));
     }
-
-    // Отправляем уведомления
-    if (newAchievements.length > 0 && io) {
-      for (const achievement of newAchievements) {
-        // Форматируем описание
-        let description = achievement.description;
-        try {
-          const condition = JSON.parse(achievement.unlockCondition || "{}");
-          if (condition.value) {
-            description = description.replace("{value}", condition.value);
-          }
-        } catch (e) {}
-        
-        io.emit("achievement:unlocked", {
-          userId,
-          achievement: {
-            id: achievement.id,
-            slug: achievement.slug,
-            name: achievement.name,
-            description: description,
-            icon: achievement.icon,
-            rarity: achievement.rarity,
-            xpReward: achievement.xpReward
-          }
-        });
-      }
-    }
-
-    return newAchievements;
-  } catch (error) {
-    console.error("[Achievements] Error unlocking by event:", error);
-    return [];
-  }
+    if (results.length > 0) await emitProgressionSnapshot(userId,io);
+    return results;
+  });
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -811,83 +406,10 @@ async function recordTodRedemption(playerId, io) {
  * Записать ход в Alias
  */
 async function recordAliasTurnComplete(playerId, wordsGuessed, wordsSkipped, io) {
-  // Сначала получаем текущую статистику для обновления bestRound
-  const result = await updateStatsForPlayer(playerId, "alias", {
-    customStats: {
-      wordsGuessed,
-      wordsSkipped,
-      turnsPlayed: 1
-    },
-    // Передаём данные о текущем ходе для проверки single_round достижений
-    currentTurn: {
-      wordsGuessed,
-      wordsSkipped
-    }
+  return updateStatsForPlayer(playerId, "alias", {
+    customStats: {wordsGuessed,wordsSkipped,turnsPlayed:1},
+    currentTurn: {wordsGuessed,wordsSkipped}
   }, io);
-  
-  // Обновляем bestRound если текущий результат лучше
-  if (result.stats) {
-    const currentCustomStats = JSON.parse(result.stats.customStats || "{}");
-    const currentBest = currentCustomStats.bestRound || 0;
-    if (wordsGuessed > currentBest) {
-      // Обновляем bestRound напрямую (не инкремент)
-      await updateBestRound(playerId, wordsGuessed);
-    }
-  }
-  
-  return result;
-}
-
-/**
- * Обновить лучший результат за раунд в Alias
- */
-async function updateBestRound(playerId, wordsGuessed) {
-  try {
-    // Находим игрока и его userId
-    let player = await prisma.player.findUnique({
-      where: { id: playerId },
-      select: { visitorId: true }
-    });
-    let visitorId = player?.visitorId;
-    
-    if (!player) {
-      const aliasPlayer = await prisma.aliasPlayer.findUnique({
-        where: { id: playerId },
-        select: { visitorId: true }
-      });
-      visitorId = aliasPlayer?.visitorId;
-    }
-    
-    if (!visitorId) return;
-    
-    const user = await prisma.user.findFirst({
-      where: { visitorId },
-      select: { id: true }
-    });
-    
-    if (!user) return;
-    
-    // Получаем статистику
-    const stats = await prisma.userGameStats.findUnique({
-      where: {
-        userId_gameType: { userId: user.id, gameType: "alias" }
-      }
-    });
-    
-    if (stats) {
-      const customStats = JSON.parse(stats.customStats || "{}");
-      customStats.bestRound = wordsGuessed;
-      
-      await prisma.userGameStats.update({
-        where: { id: stats.id },
-        data: { customStats: JSON.stringify(customStats) }
-      });
-      
-      console.log("[Stats] Updated bestRound to", wordsGuessed);
-    }
-  } catch (error) {
-    console.error("[Stats] Error updating bestRound:", error);
-  }
 }
 
 /**

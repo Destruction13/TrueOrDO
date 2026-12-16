@@ -1,0 +1,196 @@
+.pc-profile-tooltip {
+  opacity: 0;
+  transform: translateY(3px);
+  transition:
+    opacity 140ms ease,
+    transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pc-mini-actions-surface { opacity:1; transform:none; transition:opacity 140ms ease,transform 140ms ease; }
+.pc-mini-actions-surface[data-open="false"] { opacity:0;transform:translateY(3px);pointer-events:none; }
+.pc-profile-tooltip[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+.pc-identity__avatar > .avatar-frame {
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center;
+}
+@media (hover: hover) {
+  .pc-identity__avatar:has(.pc-identity__avatar-link:hover) > .avatar-frame {
+    transform: scale(1.045);
+  }
+}
+.pc-identity__avatar:has(.pc-identity__avatar-link:focus-visible)
+  > .avatar-frame {
+  transform: scale(1.045);
+}
+.pc-identity__avatar-link {
+  transition: box-shadow 160ms ease;
+}
+.pc-mini-status__options,
+.pc-friendship__popover,
+.pc-status-editor,
+.mini-profile-more-menu--inline {
+  animation: pc-detail-enter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-profile .pc-status-bubble__tools {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 140ms ease,
+      visibility 0ms linear 140ms;
+  }
+  .pc-profile .pc-status-bubble:hover .pc-status-bubble__tools {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition:
+      opacity 140ms ease 280ms,
+      visibility 0ms linear 280ms;
+  }
+  .pc-profile .pc-status-bubble:focus-within .pc-status-bubble__tools {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0ms;
+  }
+}
+@keyframes pc-detail-enter {
+  from {
+    opacity: 0.4;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pc-mini-status__options[data-open="false"] {
+  opacity: 0;
+  transform: translateY(3px);
+  pointer-events: none;
+}
+.pc-mini-status__options {
+  transition:
+    opacity 130ms ease,
+    transform 130ms ease;
+}
+.pc-mini-status__options[data-open="true"] {
+  animation: pc-detail-enter 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pc-profile-activity > .pc-mini-activity {
+  width: 100%;
+  max-width: 460px;
+  margin: 18px 0;
+  border: 0;
+  padding: 16px;
+  text-align: left;
+  color: #263147;
+}
+.pc-achievement-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0 24px;
+}
+.pc-achievement-categories button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #edf3ec;
+  color: #53645e;
+  font:
+    700 12px/1.3 "Party Nunito",
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+.pc-achievement-categories button[aria-pressed="true"] {
+  background: #e9e0f5;
+  color: #54376f;
+}
+.pc-achievement-categories button span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.pc-achievement-library {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+}
+.pc-profile .pc-achievement-library > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 20px;
+  border: 0;
+  border-radius: 14px;
+  background: #edf3ec;
+}
+.pc-achievement-library .pc-achievement-mark {
+  width: 56px;
+  height: 56px;
+}
+.pc-achievement-library > li.is-locked {
+  background: #f2f4ef;
+}
+.pc-achievement-library > li.is-locked .pc-achievement-mark {
+  opacity: 0.5;
+  filter: grayscale(1);
+}
+.pc-achievement-library > li > svg {
+  position: absolute;
+  top: 20px;
+  right: 16px;
+  color: #66776d;
+}
+.pc-achievement-game {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: #596b64;
+}
+.pc-achievement-library strong {
+  display: block;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.pc-achievement-library p {
+  color: #53645e;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.pc-wishlist .pc-cosmetics {
+  max-height: none;
+  margin-top: 20px;
+}
+.pc-collection-skeleton {
+  min-height: 280px;
+  border-radius: 14px;
+  background:
+    linear-gradient(#edf3ec 0 0) 0 0/100% 44px no-repeat,
+    linear-gradient(#f2f5ef 0 0) 0 60px/48% 190px no-repeat,
+    linear-gradient(#f2f5ef 0 0) 100% 60px/48% 190px no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-profile-tooltip,
+  .pc-identity__avatar > .avatar-frame,
+  .pc-mini-status__options,
+  .pc-friendship__popover,
+  .pc-status-editor,
+  .mini-profile-more-menu--inline {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "host": "Windows-11-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 191 Stepping 2, GenuineIntel",
+  "browser": "157.0.8103.79",
+  "network": "loopback, fresh browser context for each sample",
+  "entry": {
+    "no-preference": {
+      "sizeByType": {
+        "CSS": 525375,
+        "JavaScript": 772474,
+        "other": 489,
+        "fonts": 82964,
+        "illustrations": 309576,
+        "SVG": 379
+      },
+      "frameIntervalMedianMs": 4.199999999999932,
+      "frameIntervalP95Ms": 4.300000000000068,
+      "cls": 0,
+      "longTasksMs": [],
+      "resourceBodyBytes": 1691257,
+      "requests": 20,
+      "viewport": [
+        1440,
+        900
+      ],
+      "devicePixelRatio": 1,
+      "sampledFrames": 90,
+      "heapBytes": 6052716,
+      "clickToPaintEstimateMs": 61.30000000074506
+    },
+    "reduce": {
+      "sizeByType": {
+        "CSS": 525375,
+        "JavaScript": 772474,
+        "other": 489,
+        "fonts": 82964,
+        "illustrations": 309576,
+        "SVG": 379
+      },
+      "frameIntervalMedianMs": 4.199999999999989,
+      "frameIntervalP95Ms": 4.299999999999983,
+      "cls": 0.0036592388639724795,
+      "longTasksMs": [],
+      "resourceBodyBytes": 1691257,
+      "requests": 20,
+      "viewport": [
+        1440,
+        900
+      ],
+      "devicePixelRatio": 1,
+      "sampledFrames": 90,
+      "heapBytes": 5996543,
+      "clickToPaintEstimateMs": 4.800000000745058
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "origin": "http://127.0.0.1:3769",
+  "updatedUTC": "2026-11-24T16:40:20.858871+00:00",
+  "browser": "158.0.8127.38",
+  "method": "Two isolated contexts played one complete round in the live preview. DOM Range measured each text fragment after document.fonts.ready at four viewports.",
+  "passed": true,
+  "measurements": [
+    {
+      "label": "Подтвердить результат",
+      "viewport": 320,
+      "lines": 1,
+      "buttonWidth": 234,
+      "textWidth": 149.78,
+      "insideFace": true
+    },
+    {
+      "label": "Подтвердить результат",
+      "viewport": 390,
+      "lines": 1,
+      "buttonWidth": 290,
+      "textWidth": 149.78,
+      "insideFace": true
+    },
+    {
+      "label": "Подтвердить результат",
+      "viewport": 768,
+      "lines": 1,
+      "buttonWidth": 320,
+      "textWidth": 165.56,
+      "insideFace": true
+    },
+    {
+      "label": "Подтвердить результат",
+      "viewport": 1440,
+      "lines": 1,
+      "buttonWidth": 320,
+      "textWidth": 207.38,
+      "insideFace": true
+    },
+    {
+      "label": "Сыграть ещё",
+      "viewport": 320,
+      "lines": 1,
+      "buttonWidth": 234,
+      "textWidth": 81.44,
+      "insideFace": true
+    },
+    {
+      "label": "Сыграть ещё",
+      "viewport": 390,
+      "lines": 1,
+      "buttonWidth": 290,
+      "textWidth": 81.44,
+      "insideFace": true
+    },
+    {
+      "label": "Сыграть ещё",
+      "viewport": 768,
+      "lines": 1,
+      "buttonWidth": 320,
+      "textWidth": 90.02,
+      "insideFace": true
+    },
+    {
+      "label": "Сыграть ещё",
+      "viewport": 1440,
+      "lines": 1,
+      "buttonWidth": 320,
+      "textWidth": 112.75,
+      "insideFace": true
+    }
+  ]
+}

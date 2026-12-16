@@ -1,0 +1,47 @@
+.alias-page.alias-d10 dialog.alias-dialog.d10-difficulty-dialog {
+  width: min(936px, calc(100% - 32px));
+  max-width: calc(100% - 32px);
+  background: #101114;
+}
+.alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__head,
+.alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__body,
+.alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__foot {
+  padding-inline: clamp(16px, 3vw, 34px);
+}
+.alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__head { padding-block: 18px; }
+.alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__body { padding-block: 24px; }
+.alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__foot {
+  justify-content: flex-end;
+  gap: 9px;
+  padding-block: 15px;
+}
+.d10-difficulty-dialog .d10-difficulty legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.alias-page.alias-d10 .d10-difficulty-dialog .alias-dialog__description {
+  margin: 0 0 16px;
+  color: #c9c6c4;
+}
+.alias-page.alias-d10 .d10-difficulty-dialog .d10-difficulty-dialog__error {
+  margin: 16px 0 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid #eb546d;
+  color: #f4b3bf;
+}
+@media (max-width: 540px) {
+  .alias-page.alias-d10 dialog.alias-dialog.d10-difficulty-dialog {
+    width: calc(100% - 16px);
+    max-width: calc(100% - 16px);
+  }
+  .alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__body { padding-block: 16px; }
+}
+@media (max-height: 650px) {
+  .alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__head,
+  .alias-page.alias-d10 .d10-dialog.d10-difficulty-dialog .alias-dialog__foot { padding-block: 6px; }
+}

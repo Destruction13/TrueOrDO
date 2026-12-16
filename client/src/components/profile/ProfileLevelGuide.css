@@ -1,0 +1,36 @@
+.pc-level-guide {
+  margin: 24px 0;
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: #f5f0fa;
+}
+.pc-level-guide__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.pc-level-guide__heading h3 { margin: 0; font-size: 15px; }
+.pc-level-guide__identity { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; font-size: 20px; font-weight: 800; overflow-wrap: anywhere; }
+.pc-level-guide > p { margin: 8px 0 0; color: #53605c; font-size: 13px; }
+.pc-level-guide__stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px 10px;
+  margin: 16px 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.pc-level-guide__stages > li { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; text-align: center; }
+.pc-level-guide__stages .pc-profile-level { margin-bottom: 4px; }
+.pc-level-guide__stages strong { font-size: 13px; font-weight: 800; }
+.pc-level-guide__stages span:not(.pc-profile-level) { font-size: 11px; color: #66458a; }
+.pc-level-guide > small { display: block; color: #53605c; font-size: 12px; line-height: 1.5; }
+@media (max-width: 680px) {
+  .pc-level-guide { padding: 16px; }
+  .pc-level-guide__stages { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 8px; }
+}
+@media (max-width: 380px) {
+  .pc-level-guide__stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

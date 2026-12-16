@@ -1,0 +1,310 @@
+@font-face {
+  font-family: "Ronin Sans"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("/fonts/alias/manrope-cyrillic.woff2") format("woff2"); unicode-range: U+0400-052F;
+}
+@font-face {
+  font-family: "Ronin Sans"; font-style: normal; font-weight: 200 800; font-display: swap;
+  src: url("/fonts/alias/manrope-latin.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2000-206F;
+}
+@font-face {
+  font-family: "Ronin Display"; font-style: normal; font-weight: 200 700; font-display: swap;
+  src: url("/fonts/site/95c3d8d1db01b5ecd85b.woff2") format("woff2"); unicode-range: U+0400-052F;
+}
+@font-face {
+  font-family: "Ronin Display"; font-style: normal; font-weight: 200 700; font-display: swap;
+  src: url("/fonts/site/571f3457dab507b6f2ce.woff2") format("woff2"); unicode-range: U+0000-00FF,U+2000-206F;
+}
+.ronin-studio {
+  --paper: #0e0e11; --panel: #17171b; --line: #38383e; --key: #ff415c; --ink: #eeebe6; --dim: #b2adb0;
+  min-height: 100dvh; padding: 0 clamp(14px, 1.65vw, 34px) 22px; color-scheme: dark; background: var(--paper);
+  color: var(--ink); font: 500 14px/1.45 "Ronin Sans", system-ui, sans-serif; text-align: left;
+}
+.ronin-studio, .ronin-studio * { box-sizing: border-box; }
+.ronin-studio :is(button,input) { font: inherit; }
+.ronin-studio button { cursor: pointer; }
+.ronin-studio button:disabled { cursor: default; opacity: .4; }
+.ronin-studio :is(button,input,a,summary):focus-visible { outline: 2px solid #ff7e91; outline-offset: 2px; }
+.ronin-studio :is(h1,h2,h3,p,fieldset,legend,ol) { margin: 0; }
+.ronin-studio :is(h1,h2,h3) { color: var(--ink); letter-spacing: normal; text-transform: none; }
+.ronin-studio__header, .ronin-studio__workspace, .ronin-studio__footer { max-width: 1720px; margin-inline: auto; }
+.ronin-studio__header {
+  position: relative; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  padding: 16px 0; border-bottom: 1px solid var(--line);
+}
+.ronin-studio__header::after {
+  content: ""; position: absolute; left: 0; bottom: -1px; width: 64px; height: 3px; background: var(--key);
+  clip-path: polygon(0 0,100% 0,calc(100% - 3px) 100%,0 100%);
+}
+.ronin-studio__title, .ronin-studio__file-actions { display: flex; align-items: center; gap: 12px; }
+.ronin-studio__file-actions { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.ronin-studio__title img { width: 32px; height: 21px; }
+.ronin-studio__title h1 { font: 580 clamp(26px, 2.4vw, 40px)/1.1 "Ronin Display", sans-serif; }
+.ronin-studio :is(.ronin-studio__file-actions,.ronin-studio__toolbar,.ronin-studio__object-tools) button,
+.ronin-studio__workspace-link, .ronin-studio__scene-link, .ronin-studio__use-part, .ronin-studio__add-svg {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px;
+  padding: 6px 12px; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--ink);
+  text-decoration: none;
+}
+.ronin-studio :is(.ronin-studio__file-actions,.ronin-studio__toolbar,.ronin-studio__object-tools) button:enabled:hover,
+.ronin-studio__add-svg:enabled:hover { color: white; background-color: #252529; border-color: #67626a; }
+.ronin-studio .ronin-studio__file-actions .ronin-studio__export, .ronin-studio__workspace-link {
+  min-height: 40px; background: var(--key); border-color: var(--key); color: #15090b; font-weight: 800;
+  clip-path: polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+}
+.ronin-studio .ronin-studio__file-actions .ronin-studio__export:enabled:hover,
+.ronin-studio__workspace-link:hover { background: #ff7788; color: #15090b; }
+.ronin-studio .ronin-studio__file-actions .ronin-studio__export:focus-visible,
+.ronin-studio__workspace-link:focus-visible { outline-offset: -5px; outline-color: #11080b; }
+.ronin-studio__workspace {
+  display: grid; grid-template-columns: clamp(216px,17vw,260px) minmax(0, 1fr) clamp(186px,15.5vw,232px);
+  grid-template-areas: "library artboard inspector"; align-items: start; gap: clamp(12px, 1.15vw, 22px); padding-block: 18px;
+}
+.ronin-studio__library { grid-area: library; min-width: 0; }
+.ronin-studio__inspector { grid-area: inspector; min-width: 0; }
+.ronin-studio__artboard { grid-area: artboard; min-width: 0; }
+.ronin-studio__jumps { display: none; }
+.ronin-studio :is(.ronin-studio__library,.ronin-studio__inspector) h2 {
+  display: flex; align-items: baseline; gap: 9px; margin-bottom: 13px; font: 520 23px/1.1 "Ronin Display", sans-serif;
+}
+.ronin-studio__catalog { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.ronin-studio__section-title { display: flex; align-items: baseline; gap: 9px; }
+.ronin-studio__section-title > span { color: var(--dim); font: 12px/1 monospace; }
+.ronin-studio__section-title button, .ronin-studio__catalog-dialog header button {
+  display: grid; place-items: center; margin-inline-start: auto; align-self: start; width: 29px; height: 28px;
+  background: transparent; border: 1px solid var(--line); color: var(--dim);
+}
+.ronin-studio__section-title button:hover, .ronin-studio__catalog-dialog header button:hover { border-color: #836774; color: var(--ink); }
+.ronin-studio__catalog-dialog {
+  width: min(1080px, calc(100vw - 24px)); max-width: none; max-height: 90dvh; padding: 15px clamp(12px,2vw,24px) 12px;
+  border: 1px solid #67535d; margin: auto; color: var(--ink); background: var(--paper); overflow: auto;
+}
+.ronin-studio__catalog-dialog::backdrop { background: rgb(4 4 8 / 76%); }
+.ronin-studio__catalog-dialog header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 12px; }
+.ronin-studio__library .ronin-studio__catalog-dialog h2 { margin-bottom: 0; }
+.ronin-studio__catalog-dialog h2 small { color: var(--dim); font: 12px monospace; }
+.ronin-studio__gallery { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 8px; }
+.ronin-studio__gallery .ronin-studio__category { margin: 0; }
+.ronin-studio__gallery .ronin-studio__catalog-scroll { grid-column: 1/-1; max-height: min(65dvh,690px); }
+.ronin-studio__gallery .ronin-studio__catalog { grid-template-columns: repeat(auto-fill,minmax(min(132px,100%),1fr)); gap: 8px; }
+.ronin-studio__gallery .ronin-studio__specimen { height: 62px; }
+.ronin-studio__gallery .ronin-studio__catalog-group h3 { padding: 8px 0; font-size: 13px; }
+.ronin-studio__search, .ronin-studio__category {
+  display: flex; align-items: center; gap: 6px; min-height: 34px; background: var(--panel); border: 1px solid var(--line);
+}
+.ronin-studio__search { padding-inline: 8px; color: var(--dim); }
+.ronin-studio__search:focus-within, .ronin-studio__category:focus-within { border-color: #ff8297; }
+.ronin-studio__search input, .ronin-studio__category select {
+  display: block; min-width: 0; width: 100%; min-height: 32px; border: none; border-radius: 0; background: transparent;
+  font: inherit; font-size: 12px; color: var(--ink);
+}
+.ronin-studio .ronin-studio__search input:focus-visible, .ronin-studio__category select:focus-visible { outline: 0; }
+.ronin-studio__category { position: relative; margin-top: 5px; }
+.ronin-studio__category select { appearance: none; padding: 5px 23px 5px 8px; cursor: pointer; }
+.ronin-studio__category option { background-color: var(--panel); color: var(--ink); }
+.ronin-studio__category svg { position: absolute; right: 8px; pointer-events: none; color: var(--dim); }
+.ronin-studio__catalog-scroll {
+  margin-top: 8px; max-height: clamp(228px, 42vh, 480px); overflow: auto; scrollbar-width: thin;
+  scrollbar-color: #6b525a #141416; scrollbar-gutter: stable; padding-inline-end: 4px;
+}
+.ronin-studio__catalog-group { margin-bottom: 10px; }
+.ronin-studio__catalog-group h3 {
+  position: sticky; z-index: 1; top: 0; padding: 5px 0 7px; background: var(--paper);
+  color: #cec6c9; font-size: 11px; font-weight: 700;
+}
+.ronin-studio__catalog-scroll .ronin-studio__help button {
+  color: #ff91a1; border: 0; background: transparent; padding: 2px; text-decoration: underline;
+}
+.ronin-studio__catalog button {
+  position: relative; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px;
+  padding: 10px 8px 9px; border: 1px solid #303036; border-radius: 0; background: var(--panel);
+  text-align: left; color: #dfdadd; font-size: 11px; font-weight: 650; line-height: 1.35;
+}
+.ronin-studio__catalog button:enabled:hover { border-color: #9a5866; background: #211a1e; }
+.ronin-studio__catalog button[draggable="true"] { cursor: grab; }
+.ronin-studio__catalog button[draggable="true"]:active { cursor: grabbing; }
+.ronin-studio__catalog button[data-selected="true"] { border-color: #8b4b5b; background: #271b22; }
+.ronin-studio__specimen { display: grid; align-items: center; height: 39px; padding: 2px 4px; }
+.ronin-studio__specimen :is(svg,img) { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.ronin-studio__specimen-name {
+  display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+.ronin-studio__catalog-plus { position: absolute; top: 1px; right: 4px; color: var(--dim); font: 14px/1 monospace; }
+.ronin-studio__library > section > .ronin-studio__catalog-scroll .ronin-studio__catalog { grid-template-columns: 1fr; gap: 4px; }
+.ronin-studio__library > section > .ronin-studio__catalog-scroll .ronin-studio__catalog button {
+  display: grid; grid-template-columns: clamp(42px, 4.2vw, 58px) minmax(0,1fr) 12px; align-items: center;
+  gap: 7px; min-height: 46px; padding: 5px 7px; font-size: 12px;
+}
+.ronin-studio__library > section > .ronin-studio__catalog-scroll .ronin-studio__specimen { height: 34px; padding: 2px 0; }
+.ronin-studio__library > section > .ronin-studio__catalog-scroll .ronin-studio__specimen-name { overflow-wrap: normal; hyphens: auto; }
+.ronin-studio__library > section > .ronin-studio__catalog-scroll .ronin-studio__catalog-plus {
+  position: static; color: #e7a8b3; font: 17px/1 sans-serif;
+}
+.ronin-studio__add-svg { margin-top: 8px; width: 100%; font-size: 12px; font-weight: 650; }
+.ronin-studio__layers { margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ronin-studio__layers h2 span { color: var(--dim); font: 12px/1 monospace; }
+.ronin-studio__layers ol { list-style: none; padding: 0; max-height: clamp(120px, 21dvh, 260px); overflow: auto; scrollbar-width: thin; }
+.ronin-studio__layers button {
+  display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 5px 8px;
+  border: 0; border-left: 2px solid transparent; border-radius: 0; background: transparent;
+  color: #d3cfd0; text-align: left; font-size: 12px; overflow-wrap: anywhere;
+}
+.ronin-studio__layers button:hover { background: #202024; }
+.ronin-studio__layers button[aria-pressed="true"] { background: #301b22; border-left-color: var(--key); color: #fff1f2; }
+.ronin-studio__layer-number { color: #ada2a7; font: 10px/1 monospace; }
+.ronin-studio__layers button[aria-pressed="true"] .ronin-studio__layer-number { color: #ff8195; }
+.ronin-studio__toolbar {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 6px; padding-bottom: 8px;
+}
+.ronin-studio__toolbar [role="group"] { display: flex; gap: 2px; }
+.ronin-studio__scenes { display: flex; gap: 2px; }
+.ronin-studio__sheet-title { color: #d9d0d3; font-size: 14px; }
+.ronin-studio .ronin-studio__toolbar button, .ronin-studio__scene-link { color: var(--dim); border-color: transparent; padding-inline: 6px; gap: 5px; font-size: 12px; }
+.ronin-studio .ronin-studio__toolbar button[aria-pressed="true"] { background: #29282d; border-color: #454149; color: var(--ink); }
+.ronin-studio__scene-link:hover { background: #252529; color: var(--ink); }
+.ronin-studio__scene-link[aria-current="page"], .ronin-studio__scene-link[data-active="true"] { color: #fff1f2; background: #372029; border-color: #69444d; }
+.ronin-studio .ronin-studio__toolbar .ronin-studio__add-part {
+  border-color: #885361; background: #2b1c23; color: #ffb4c2; font-weight: 750;
+}
+.ronin-studio__use-part {
+  width: 100%; min-height: 40px; margin-block: 0 8px; font-weight: 800;
+  border-color: var(--key); background: var(--key); color: #18090d;
+}
+.ronin-studio__use-part:hover { background: #ff8295; border-color: #ff8295; }
+.ronin-studio:has(.ronin-studio__use-part) .ronin-studio__workspace-link,
+.ronin-studio:has(.ronin-studio__first-step) .ronin-studio__file-actions .ronin-studio__export {
+  background: #252126; border-color: #51474e; color: var(--ink); clip-path: none;
+}
+.ronin-studio:has(.ronin-studio__use-part) .ronin-studio__workspace-link:hover,
+.ronin-studio:has(.ronin-studio__first-step) .ronin-studio__file-actions .ronin-studio__export:hover { background: #362b32; }
+.ronin-studio__stage {
+  position: relative; display: grid; align-items: center; min-height: clamp(240px,34vw,560px);
+  padding: clamp(5px, 1vw, 16px) 0; background: #111115; border: 1px solid #34333b;
+}
+.ronin-studio__first-step {
+  position: absolute; inset-inline: 14px; top: 50%; transform: translateY(-50%); margin-inline: auto;
+  display: grid; justify-items: center; gap: 8px; max-width: 355px; text-align: center; pointer-events: none;
+}
+.ronin-studio__first-step :is(h2,h3,strong) { font: 530 clamp(23px,2vw,31px)/1.12 "Ronin Display",sans-serif; }
+.ronin-studio__first-step p { max-width: 38ch; color: #c4bfc2; font-size: 13px; }
+.ronin-studio__first {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); display: inline-flex; align-items: center;
+  gap: 8px; padding: 9px 13px; min-height: 40px; white-space: nowrap; background: #17191f; color: var(--ink);
+  border: 1px solid #635660; border-radius: 0; font-size: 13px;
+}
+.ronin-studio__first:hover { border-color: #e598a8; }
+.ronin-studio__first-step .ronin-studio__first {
+  position: static; transform: none; margin-top: 5px; min-height: 42px; padding-inline: 17px; pointer-events: auto;
+  background: #ff506e; border-color: #ff506e; color: #170c10; font-weight: 800;
+}
+.ronin-studio__first-step .ronin-studio__first:hover { background: #ff7990; }
+.ronin-studio__stage-help { padding-top: 10px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; }
+.ronin-studio__stage-help span { color: #e2c4cd; margin-inline-end: 10px; white-space: nowrap; font-family: ui-monospace, monospace; }
+.ronin-studio__help { padding-top: 7px; color: var(--dim); font-size: 12px; }
+.ronin-studio__properties { border-top: 1px solid var(--line); }
+.ronin-studio__properties h3 { padding-block: 12px; font-size: 15px; font-weight: 750; overflow-wrap: anywhere; }
+.ronin-studio__precision { padding-block: 8px; margin-block: 6px; border-block: 1px solid var(--line); }
+.ronin-studio__precision summary { padding-block: 5px; cursor: pointer; color: var(--dim); font-size: 12px; }
+.ronin-studio__precision[open] summary { margin-bottom: 7px; color: var(--ink); }
+.ronin-studio__anchor { min-width: 0; padding: 0; border: 0; }
+.ronin-studio__anchor legend, .ronin-studio__number > span:first-child { padding: 0; color: var(--dim); font-size: 12px; }
+.ronin-studio__anchor-row { display: flex; align-items: center; gap: 10px; padding-top: 6px; font-size: 12px; }
+.ronin-studio__anchor-map { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); }
+.ronin-studio__anchor-map label { position: relative; display: grid; place-items: center; width: 28px; height: 25px; cursor: pointer; }
+.ronin-studio__anchor-map input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.ronin-studio__anchor-map span { width: 9px; height: 9px; color: #b5abb0; border: solid currentColor; border-width: 2px 0 0 2px; pointer-events: none; }
+.ronin-studio__anchor-map [data-corner="top-right"] { transform: rotate(90deg); }
+.ronin-studio__anchor-map [data-corner="bottom-right"] { transform: rotate(180deg); }
+.ronin-studio__anchor-map [data-corner="bottom-left"] { transform: rotate(270deg); }
+.ronin-studio__anchor-map label:has(:checked) { background: #401e27; }
+.ronin-studio__anchor-map :checked + span { color: #ff8297; }
+.ronin-studio__anchor-map label:has(:focus-visible) { outline: 2px solid #ff7e91; outline-offset: -2px; }
+.ronin-studio__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-block: 14px; }
+.ronin-studio__number { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.ronin-studio__input-line { display: flex; align-items: center; min-height: 36px; border: 1px solid var(--line); background: var(--panel); }
+.ronin-studio__input-line:focus-within { border-color: #ff8297; }
+.ronin-studio__input-line input { width: 100%; min-width: 0; padding: 7px; border: 0; background: transparent; color: var(--ink); font: 14px/1.3 ui-monospace, monospace; }
+.ronin-studio .ronin-studio__input-line input:focus-visible { outline: 0; }
+.ronin-studio__input-line small { padding-right: 6px; color: var(--dim); }
+.ronin-studio__number small[role="alert"] { color: #ff8998; font-size: 11px; }
+.ronin-studio__mirror { display: flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; font-size: 12px; }
+.ronin-studio__mirror input { width: 16px; height: 16px; margin: 0; accent-color: var(--key); }
+.ronin-studio__content-fields { display: grid; gap: 8px; margin-top: 8px; }
+.ronin-studio__text-field { display: grid; gap: 4px; color: var(--dim); font-size: 12px; }
+.ronin-studio__text-field input { min-height: 36px; min-width: 0; width: 100%; padding: 5px 7px; border: 1px solid var(--line); border-radius: 0; background: var(--panel); color: var(--ink); }
+.ronin-studio__text-field [role="alert"] { color: #ff8998; font-size: 11px; }
+.ronin-studio__object-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.ronin-studio .ronin-studio__object-tools button { padding: 5px; font-size: 12px; }
+.ronin-studio .ronin-studio__object-tools .ronin-studio__delete { color: #ff9ca9; }
+.ronin-studio__footer {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 22px; padding-top: 12px; border-top: 1px solid var(--line);
+  color: var(--dim); font-size: 12px;
+}
+.ronin-studio__footer [role="status"] { color: #ded4d8; overflow-wrap: anywhere; }
+.ronin-studio__footer :is(button,a) {
+  padding: 0; border: 0; background: transparent; color: var(--dim); text-decoration: underline; text-underline-offset: 3px;
+}
+.ronin-studio__footer :is(button,a):hover { color: var(--ink); }
+@media (max-width: 1040px) {
+  .ronin-studio__jumps {
+    position: sticky; top: 0; z-index: 8; display: flex; flex-wrap: wrap; gap: 4px 14px; background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
+  .ronin-studio__jumps a { display: inline-flex; align-items: center; min-height: 38px; color: var(--dim); text-decoration: none; font-size: 12px; }
+  .ronin-studio__jumps a:hover, .ronin-studio__jumps a:focus-visible { color: var(--ink); text-decoration: underline; }
+  .ronin-studio :is(#ronin-artboard,#ronin-library,#ronin-layers,#ronin-properties,#ronin-search) { scroll-margin-block-start: 45px; }
+  .ronin-studio__workspace { grid-template-columns: minmax(0,1fr) minmax(0,1fr); grid-template-areas: "artboard artboard" "library inspector"; }
+  .ronin-studio__catalog { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .ronin-studio__inspector { padding-inline-start: 16px; border-inline-start: 1px solid var(--line); }
+}
+@media (max-width: 620px) {
+  .ronin-studio { padding-inline: 12px; }
+  .ronin-studio__header { align-items: flex-start; flex-direction: column; gap: 12px; padding-block: 16px; }
+  .ronin-studio__file-actions { width: 100%; gap: 5px; justify-content: flex-start; }
+  .ronin-studio .ronin-studio__file-actions button { padding: 5px 7px; gap: 4px; font-size: 12px; }
+  .ronin-studio__workspace { gap: 18px; padding-block: 14px; grid-template-columns: minmax(0,1fr); grid-template-areas: "artboard" "inspector" "library"; }
+  .ronin-studio__inspector { padding: 0; border: 0; }
+  .ronin-studio__properties { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 12px; align-items: start; }
+  .ronin-studio__properties h3, .ronin-studio__content-fields, .ronin-studio__object-tools { grid-column: 1/-1; }
+  .ronin-studio__properties .ronin-studio__fields { grid-column: 2; grid-row: 2 / span 3; margin: 0; }
+  .ronin-studio__catalog-scroll { max-height: 320px; }
+  .ronin-studio__mirror { grid-column: 1; }
+  .ronin-studio__object-tools { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .ronin-studio__library { padding-top: 14px; border-top: 1px solid var(--line); }
+  .ronin-studio__stage { min-height: 140px; }
+  .ronin-studio__toolbar span { display: none; }
+  .ronin-studio__layers ol { max-height: 250px; }
+}
+@media (min-width: 800px) and (max-width: 1040px) {
+  .ronin-studio__workspace {
+    grid-template-columns: minmax(184px, 23%) minmax(0,1fr);
+    grid-template-areas: "library artboard" "library inspector";
+  }
+  .ronin-studio__inspector { padding-inline: 0; border-inline-start: 0; }
+}
+@media (min-width: 800px) {
+  .ronin-studio[data-workspace="atlas"] .ronin-studio__workspace {
+    grid-template-areas: "artboard inspector" "artboard library";
+    grid-template-columns: minmax(0,1fr) clamp(206px,18vw,270px);
+    grid-template-rows: auto 1fr;
+  }
+  .ronin-studio[data-workspace="atlas"] .ronin-studio__layers { margin-top: 10px; }
+}
+@media (max-width: 620px) {
+  .ronin-studio__first-step { gap: 4px; }
+  .ronin-studio__first-step p { font-size: 12px; }
+  .ronin-studio__workspace:has(.ronin-studio__first-step) { grid-template-areas: "artboard" "library" "inspector"; }
+  .ronin-studio__properties .ronin-studio__precision { grid-column: 1 / -1; }
+  .ronin-studio__properties .ronin-studio__precision .ronin-studio__fields { margin-block: 8px; }
+  .ronin-studio__workspace-link { min-height: 40px; padding-inline: 9px; font-size: 13px; }
+}
+@media (max-width: 400px) {
+  .ronin-studio__object-tools { grid-template-columns: 1fr 1fr; }
+  .ronin-studio__anchor-row { flex-wrap: wrap; gap: 4px 8px; }
+}
+@media (pointer: coarse) {
+  .ronin-studio :is(.ronin-studio__file-actions,.ronin-studio__toolbar,.ronin-studio__object-tools,.ronin-studio__layers) button,
+  .ronin-studio__add-svg,.ronin-studio__input-line,.ronin-studio__mirror { min-height: 44px; }
+  .ronin-studio__anchor-map label { width: 44px; height: 36px; }
+  .ronin-studio__text-field input, .ronin-studio__search input, .ronin-studio__category select { min-height: 42px; }
+  .ronin-studio .ronin-studio__toolbar button { min-width: 44px; }
+}

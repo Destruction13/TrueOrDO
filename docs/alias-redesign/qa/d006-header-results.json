@@ -1,0 +1,49 @@
+{
+  "origin": "http://127.0.0.1:3768",
+  "utc": "2026-11-22T00:18:40.398682+00:00",
+  "browser": "157.0.8103.79",
+  "views": [
+    "guest entry",
+    "guest room",
+    "authenticated room"
+  ],
+  "widths": [
+    320,
+    360,
+    390,
+    520,
+    720,
+    768,
+    900,
+    960,
+    1000,
+    1258,
+    1440,
+    1920
+  ],
+  "minimumButtonTargetPx": 44,
+  "overlappingControls": false,
+  "pointerHitAtFourCorners": true,
+  "themeButtons": [
+    "Дневная тема сайта",
+    "Ночная тема сайта"
+  ],
+  "mutuallyExclusivePressedStates": true,
+  "roomExitInHeader": true,
+  "keyboardCopyThenTabToExit": true,
+  "realPasswordLogin": true,
+  "wideCodeOn320": {
+    "displayCode": "WWWWWW",
+    "textRightPx": 164,
+    "copyTargetLeftPx": 167
+  },
+  "syntheticScreenshotCode": "D006QA",
+  "screens": [
+    "d006/header-connected-320.png",
+    "d006/header-connected-390.png",
+    "d006/header-connected-1258.png"
+  ],
+  "comparison": "screens/d006-header-comparison.webp",
+  "workflow": "account.py",
+  "accountResults": "account-results.json"
+}

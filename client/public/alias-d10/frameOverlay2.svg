@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="960" height="110" viewBox="0 0 960 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Frame overlay">
+<path id="role_line__base___0" d="M3 108V60L47 16H250.8L264.8 2H360L376 18H630.4L654.4 42H704.4L713.4 33H798L808 23H910L928 41H942L957 56V107" stroke="#77787B"/>
+<path id="role_line__highlight___1" d="M17 108V66L57 26H246.8M269.8 18H356L370 32H635.4M663.4 50H912L940 78V99" stroke="#B0AFAC"/>
+<path id="role_line__dim___2" d="M24 74L64 34H236.8L246.8 24H354M411 27H614.4L623.4 36M723.4 39H780" stroke="#35373C"/>
+<path id="role_accent__default___3" d="M31 110V76L52 51H380M48 100H364" stroke="#C52843"/>
+<path id="role_accent__default___4" d="M364 100L396 44H630L647 61H630L583 100H364Z" stroke="#C52843"/>
+<path id="role_line__highlight___5" d="M649 61H893" stroke="#B0AFAC"/>
+<path id="role_accent__default___6" d="M20 53L54 19H88L83 24H58L25 57L20 53Z" fill="#C52843"/>
+<path id="role_line__highlight___7" d="M226.8 24H268.8L276.8 16H298.8L294.8 20H279.8L271.8 28H232.8L226.8 24Z" fill="#B0AFAC"/>
+<path id="role_accent__default___8" d="M359 13H370L379 22H367L359 13Z" fill="#C52843"/>
+<path id="role_accent__default___9" d="M922 32H934L953 51V67H949V53L932 36H925L922 32Z" fill="#C52843"/>
+<path id="role_line__base___10" d="M842 44L850 36H854L846 44H842ZM851 44L859 36H863L855 44H851ZM860 44L868 36H872L864 44H860Z" fill="#77787B"/>
+<path id="role_accent__default___11" d="M322 77L329 70H333L326 77H322ZM331 77L338 70H342L335 77H331ZM340 77L347 70H351L344 77H340Z" fill="#C52843"/>
+</g>
+</svg>

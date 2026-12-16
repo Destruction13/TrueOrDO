@@ -1,0 +1,601 @@
+{
+  "origin": "http://127.0.0.1:3769",
+  "startedUTC": "2026-11-22T02:16:00.573175+00:00",
+  "browser": "157.0.8103.79",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "transport": "Four separate guest browser contexts on a disposable loopback server. Actions through UI.",
+  "checks": [
+    {
+      "id": "creation",
+      "evidence": "Clean menu has two primary actions. Validated empty name, created a real room, then selected hard by keyboard in the lobby and copied its invite."
+    },
+    {
+      "id": "room-navigation",
+      "evidence": "Roster invite copies the real URL. The settings are editable in the lobby. An invalid duration was rejected, Escape restored the invalid field. Enter and leaving the field committed valid durations directly. Cancelling the header exit preserves the team and restores focus."
+    },
+    {
+      "id": "invitation-auth",
+      "evidence": "The team invitation survived login cancellation and code corrections. Acceptance placed the guest directly into the inviting team on both devices."
+    },
+    {
+      "id": "inline-team-name",
+      "evidence": "Typing updates the team name on another participant's screen without a dialog. Enter commits immediately."
+    },
+    {
+      "id": "lobby-permissions",
+      "evidence": "Two teams of two observed on all clients. Guest settings read-only, host set target 10, turn 120s and -1 for skipping."
+    },
+    {
+      "id": "roles",
+      "evidence": "Only explainer received the word and answer actions. Teammate saw guessing task; opposing team saw waiting state."
+    },
+    {
+      "id": "recovery",
+      "evidence": "Reloaded paused explainer retained word and membership. A disconnected opponent recovered to the same round and four-person roster."
+    },
+    {
+      "id": "turn-score",
+      "evidence": "1 skip at -1 and 11 correct gave +10. One corrected answer changed the report to +8 and back to +10; persisted in scoreboard."
+    },
+    {
+      "id": "finish-replay",
+      "evidence": "All four clients finished after both turns, 10:1. Host reset; room, teams, four members and settings survived. Both scores reset to zero."
+    },
+    {
+      "id": "shuffle",
+      "evidence": "Host cancelled and then confirmed a redraw. All four clients saw matching two-person teams with different partners. Guests had no shuffle control."
+    },
+    {
+      "id": "replay-playable",
+      "evidence": "A new turn started after reset, accepted an easy dictionary word, advanced to review and then to the next team."
+    },
+    {
+      "id": "leave",
+      "evidence": "All four clients confirmed their exits and reached the entry screen without uncaught browser errors."
+    }
+  ],
+  "screens": {
+    "entry-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "entry-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "entry-320.webp": {
+      "viewport": [
+        320,
+        800
+      ],
+      "capture": [
+        320,
+        800
+      ]
+    },
+    "entry-360.webp": {
+      "viewport": [
+        360,
+        800
+      ],
+      "capture": [
+        360,
+        800
+      ]
+    },
+    "entry-768.webp": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "capture": [
+        768,
+        1024
+      ]
+    },
+    "entry-1024.webp": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "capture": [
+        1024,
+        768
+      ]
+    },
+    "entry-1920.webp": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "capture": [
+        1920,
+        1080
+      ]
+    },
+    "create-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "create-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "lobby-empty-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        949
+      ]
+    },
+    "lobby-empty-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1233
+      ]
+    },
+    "difficulty-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "difficulty-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "difficulty-320.webp": {
+      "viewport": [
+        320,
+        800
+      ],
+      "capture": [
+        320,
+        800
+      ]
+    },
+    "difficulty-768.webp": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "capture": [
+        768,
+        1024
+      ]
+    },
+    "lobby-vector-1258.png": {
+      "viewport": [
+        1258,
+        893
+      ],
+      "capture": [
+        1258,
+        893
+      ]
+    },
+    "lobby-vector-320.png": {
+      "viewport": [
+        320,
+        800
+      ],
+      "capture": [
+        320,
+        1270
+      ]
+    },
+    "login-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "login-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "invitation-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "invitation-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "invalid-invitation-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "invalid-invitation-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        844
+      ]
+    },
+    "rules-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        900
+      ]
+    },
+    "rules-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        886
+      ]
+    },
+    "rules-320.webp": {
+      "viewport": [
+        320,
+        800
+      ],
+      "capture": [
+        320,
+        925
+      ]
+    },
+    "settings-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        922
+      ]
+    },
+    "settings-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1505
+      ]
+    },
+    "settings-320.webp": {
+      "viewport": [
+        320,
+        800
+      ],
+      "capture": [
+        320,
+        1535
+      ]
+    },
+    "settings-768.webp": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "capture": [
+        768,
+        1475
+      ]
+    },
+    "lobby-teams-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        922
+      ]
+    },
+    "lobby-teams-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1505
+      ]
+    },
+    "lobby-teams-768.webp": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "capture": [
+        768,
+        1475
+      ]
+    },
+    "active-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        977
+      ]
+    },
+    "active-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1340
+      ]
+    },
+    "active-320.webp": {
+      "viewport": [
+        320,
+        800
+      ],
+      "capture": [
+        320,
+        1340
+      ]
+    },
+    "active-768.webp": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "capture": [
+        768,
+        1381
+      ]
+    },
+    "active-812.webp": {
+      "viewport": [
+        812,
+        375
+      ],
+      "capture": [
+        812,
+        1398
+      ]
+    },
+    "round-vector-1258.png": {
+      "viewport": [
+        1258,
+        893
+      ],
+      "capture": [
+        1258,
+        919
+      ]
+    },
+    "guessing-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        952
+      ]
+    },
+    "guessing-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1252
+      ]
+    },
+    "waiting-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        1008
+      ]
+    },
+    "waiting-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1308
+      ]
+    },
+    "pause-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        977
+      ]
+    },
+    "pause-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1340
+      ]
+    },
+    "connection-lost-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        1099
+      ]
+    },
+    "connection-lost-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1476
+      ]
+    },
+    "review-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        1712
+      ]
+    },
+    "review-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        2141
+      ]
+    },
+    "finished-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        1039
+      ]
+    },
+    "finished-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1331
+      ]
+    },
+    "replay-1440.webp": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "capture": [
+        1440,
+        922
+      ]
+    },
+    "replay-390.webp": {
+      "viewport": [
+        390,
+        844
+      ],
+      "capture": [
+        390,
+        1505
+      ]
+    }
+  },
+  "observedDictionaryWords": {
+    "hard": 12,
+    "normal": 1,
+    "easy": 1
+  },
+  "passed": true,
+  "pageErrors": [],
+  "finalScore": [
+    10,
+    1
+  ],
+  "finishedUTC": "2026-11-22T02:16:31.455811+00:00"
+}

@@ -1,0 +1,262 @@
+body:has(.alias-page[data-alias-theme]) .auth-modal-route__panel {
+  border-radius: var(--alias-frame-radius);
+  scrollbar-color: var(--alias-line-strong) var(--alias-surface);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-screen--light {
+  --text: var(--alias-ink);
+  --muted: var(--alias-muted);
+  --accent: var(--alias-accent);
+  color: var(--alias-ink);
+  color-scheme: inherit;
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-card {
+  border: 1px solid var(--alias-line);
+  border-radius: var(--alias-frame-radius);
+  background: var(--alias-surface);
+  box-shadow: var(--alias-shadow);
+}
+
+body:has(.alias-page[data-alias-theme="day"]) .auth-modal-route__backdrop {
+  background: rgb(25 22 20 / 46%);
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__backdrop {
+  background: rgb(0 0 0 / 78%);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-tabs {
+  gap: 3px;
+  padding: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--alias-line);
+  background: var(--alias-surface);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-tab {
+  border-radius: var(--alias-frame-radius) var(--alias-frame-radius) 0 0;
+  color: var(--alias-muted);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-tab.active {
+  background: var(--alias-surface-soft);
+  color: var(--alias-accent);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-tab.active::after {
+  display: block;
+  inset: auto 27% 0;
+  background: var(--alias-ornament);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-form h2 {
+  color: var(--alias-ink);
+  font-family: var(--alias-display-font);
+  font-size: clamp(1.5rem, 4.2vw, 2.125rem);
+  font-weight: 600;
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route :is(.auth-form .field, .auth-close-btn, .auth-legal a, .auth-subtitle, .auth-oauth__divider span) {
+  color: var(--alias-muted);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-link {
+  color: var(--alias-accent);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-oauth__divider::before,
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-oauth__divider::after {
+  background: var(--alias-line);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route :is(.field input, .oauth-btn) {
+  border-color: var(--alias-line-strong);
+  border-radius: var(--alias-frame-radius);
+  background: var(--alias-surface);
+  color: var(--alias-ink);
+  caret-color: var(--alias-accent);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route :is(.auth-tab, .auth-close-btn, .oauth-btn):hover:not(:disabled) {
+  background: var(--alias-surface-soft);
+  color: var(--alias-ink);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .field input::placeholder {
+  color: var(--alias-muted);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .field input:autofill {
+  -webkit-text-fill-color: var(--alias-ink);
+  box-shadow: 0 0 0 1000px var(--alias-surface-soft) inset;
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route :is(.field input, .oauth-btn, .auth-close-btn, .auth-tab, .auth-link, .auth-form .btn-ds, .auth-legal a):focus-visible {
+  outline: 2px solid var(--alias-focus);
+  outline-offset: 2px;
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-form .btn-ds {
+  border-radius: var(--alias-frame-radius);
+  background: var(--alias-highlight);
+  color: var(--alias-on-highlight);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-form .btn-ds:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--alias-highlight), var(--alias-surface) 12%);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-error {
+  border-color: var(--alias-line);
+  background: var(--alias-danger-bg);
+  color: var(--alias-danger);
+}
+
+body:has(.alias-page[data-alias-theme]) .auth-modal-route .auth-message {
+  border-color: var(--alias-line);
+  background: var(--alias-success-bg);
+  color: var(--alias-success);
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route :is(.auth-modal-route__panel, .auth-card) {
+  border-radius: 0;
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel {
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: visible;
+  margin: 6px;
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__content {
+  display: block;
+  min-height: 0;
+  padding-block: 4px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--alias-line-strong) transparent;
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route .auth-card {
+  overflow: visible;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel::before,
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel::after {
+  position: absolute;
+  pointer-events: none;
+  content: "";
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel::before {
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 180px 135px at right top, #38203e, transparent),
+    linear-gradient(145deg, #211628, transparent 64%),
+    var(--alias-surface);
+  clip-path: polygon(
+    14px 0, calc(100% - 24px) 0, 100% 24px,
+    100% 32%, calc(100% - 7px) calc(32% + 7px), calc(100% - 7px) 46%,
+    100% calc(46% + 7px), 100% calc(100% - 17px), calc(100% - 17px) 100%,
+    17px 100%, 0 calc(100% - 17px), 0 14px
+  );
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel::after {
+  z-index: 2;
+  inset: -6px;
+  border: 1px solid transparent;
+  border-image: url("/illustrations/alias/japan/dialog-rail.svg") 38 44 34 44 / 38px 44px 34px 44px stretch;
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route .auth-tabs {
+  gap: 4px;
+  background: var(--alias-paper);
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route .auth-tab {
+  border-radius: 0;
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route .auth-tab:is(.active, .active:hover:not(:disabled)) {
+  background: linear-gradient(112deg, color-mix(in srgb, var(--alias-signal-purple, #c47cf9) 17%, var(--alias-surface-soft)), var(--alias-surface));
+  color: var(--alias-signal-yellow, #ffd466);
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route .auth-tab.active::after {
+  inset-inline: 0 17%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--alias-signal-yellow, #ffd466) 44%, var(--alias-signal-purple, #c47cf9));
+  clip-path: polygon(0 75%, 66% 75%, 71% 0, 96% 0, 100% 25%, 73% 25%, 68% 100%, 0 100%);
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route :is(.auth-close-btn, .field input, .oauth-btn, .auth-form .btn-ds) {
+  border-radius: 0;
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route :is(.auth-close-btn, .oauth-btn) {
+  border: 1px solid var(--alias-line);
+  border-inline-start-color: transparent;
+  border-block-start-color: var(--alias-line-strong);
+}
+
+body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route .field input:not(:autofill) {
+  border-color: var(--alias-line) var(--alias-line) var(--alias-line-strong) transparent;
+  background: linear-gradient(90deg, var(--alias-line-strong), transparent 43%) top / 100% 1px no-repeat, var(--alias-paper);
+}
+
+@media (forced-colors: active) {
+  body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel {
+    border: 2px solid CanvasText;
+    background: Canvas;
+  }
+
+  body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel::before,
+  body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route__panel::after {
+    display: none;
+  }
+
+  body:has(.alias-page[data-alias-theme="night"]) .auth-modal-route .auth-tab.active {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+body:has(.alias-page.alias-d10[data-alias-theme="night"]) .auth-modal-route__panel::before,
+body:has(.alias-page.alias-d10[data-alias-theme="night"]) .auth-modal-route__panel::after {
+  inset: 0;
+  clip-path: none;
+  background: none;
+  border-image: url("/alias-d10/body6.svg") 32 36 34 36 fill / 32px 36px 34px 36px stretch;
+}
+
+body:has(.alias-page.alias-d10[data-alias-theme="night"]) .auth-modal-route__panel::after {
+  border-image-source: url("/alias-d10/frameOverlay6.svg");
+}
+
+body:has(.alias-page.alias-d10[data-alias-theme="night"]) .auth-modal-route .auth-card {
+  font-family: var(--alias-body-font);
+}
+
+body:has(.alias-page.alias-d10[data-alias-theme="night"]) .auth-modal-route :is(button, input) {
+  font-family: inherit;
+}
+
+body:has(.alias-page.alias-d10[data-alias-theme="night"]) .auth-modal-route .auth-tab:is(.active, .active:hover:not(:disabled)) {
+  background: var(--alias-surface-soft);
+  color: var(--alias-ink);
+}
+
+body:has(.alias-page.alias-d10[data-alias-theme="night"]) .auth-modal-route .auth-tab.active::after {
+  inset-inline: 10px;
+  height: 2px;
+  background: var(--alias-ornament);
+  clip-path: none;
+}

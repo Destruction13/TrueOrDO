@@ -1,0 +1,79 @@
+.ronin-studio-stage {
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  width: 100%;
+  min-width: 0;
+}
+
+.ronin-studio-stage__board { position: relative; }
+.ronin-studio-stage__drop {
+  position: absolute;
+  z-index: 9;
+  inset: 0;
+  outline: 1px dashed #b46b7b;
+  outline-offset: -1px;
+}
+.ronin-studio-stage__drop[data-over] { outline: 2px solid #fa526d; outline-offset: -2px; }
+.ronin-studio-stage__drop[data-over]::after {
+  content: "+";
+  position: absolute;
+  left: var(--drop-x);
+  top: var(--drop-y);
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid #f4b8bc;
+  color: #fff;
+  background: #5c2432;
+  font: 16px/1 sans-serif;
+  pointer-events: none;
+}
+.ronin-studio-stage__frame {
+  position: absolute;
+  inset: 0 auto auto 0;
+  display: block;
+  max-width: none;
+  box-sizing: border-box;
+  border: 0;
+  transform-origin: top left;
+}
+
+html.ronin-studio-document,
+html.ronin-studio-document body {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+}
+
+.alias-page.alias-d10.ronin-studio-lobby {
+  display: block;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+}
+
+.workshop-page-plane {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b1016;
+}
+.workshop-page-plane > svg { display: block; width: 100%; height: 100%; }
+.workshop-page-plane[data-show-grid="true"]::after,
+.ronin-studio-lobby[data-show-grid="true"] .d10-game__field::after {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background-image: linear-gradient(to right, rgb(180 194 214 / 13%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(180 194 214 / 13%) 1px, transparent 1px);
+  background-size: 20px 20px;
+}

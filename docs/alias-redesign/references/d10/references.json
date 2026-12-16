@@ -1,0 +1,42 @@
+{
+  "purpose": "User-selected geometry references",
+  "colorRule": "Use the current D10 colors from tokens.json. The D08/D09 dusty-rose palette is superseded; source crops are geometry references.",
+  "references": [
+    {
+      "file": "references/01-right-spine.png",
+      "sourceFile": "{B615C093-BDFA-44DF-ADF8-33FE0BBD966D}.png",
+      "direction": "Ночной Токио",
+      "usedFor": "Правая сегментированная шина с отдельными креплениями"
+    },
+    {
+      "file": "references/02-game-top.png",
+      "sourceFile": "{7D846B74-038F-4816-A8FE-3F5FDE03BE2E}.png",
+      "direction": "Точный HUD",
+      "usedFor": "Верх игрового поля, плашки раунда и команды"
+    },
+    {
+      "file": "references/03-site-header.png",
+      "sourceFile": "{85E78184-8231-49EA-9D76-4C8CF525218B}.png",
+      "direction": "Красный Ронин",
+      "usedFor": "Шапка сайта, ALIAS и код комнаты"
+    },
+    {
+      "file": "references/04-actions.png",
+      "sourceFile": "{B97A396D-B73C-4E4F-BFEA-BF7011EA9FD4}.png",
+      "direction": "Красный Ронин",
+      "usedFor": "Угадано сохраняется по форме; Пропустить переработана"
+    },
+    {
+      "file": "references/05-game-bottom.png",
+      "sourceFile": "{F7544B5E-4C91-4BDE-B894-B96EAF0AE267}.png",
+      "direction": "Точный HUD",
+      "usedFor": "Нижняя составная направляющая"
+    },
+    {
+      "file": "references/06-word-module.png",
+      "sourceFile": "{F96660D0-B02F-44A1-BC2F-988AD360408F}.png",
+      "direction": "Точный HUD",
+      "usedFor": "Карточка слова с небольшим таймером сверху справа"
+    }
+  ]
+}

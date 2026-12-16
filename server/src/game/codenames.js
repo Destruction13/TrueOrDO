@@ -1608,7 +1608,8 @@ function buildRoomState(room, forPlayerId = null) {
         team: p.team,
         role: p.role,
         connectionStatus: p.connectionStatus,
-        visitorId: p.visitorId || null
+        visitorId: p.visitorId || null,
+        profileUserId: p.profileUserId || null
       })),
     hintHistory: room.hintHistory || [],
     log: room.log.slice(-20) // Последние 20 записей

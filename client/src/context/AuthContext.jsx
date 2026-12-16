@@ -37,11 +37,14 @@ export function AuthProvider({ children }) {
   const [purchases, setPurchases] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [authConfig, setAuthConfig] = useState(null);
   
   // Очередь уведомлений о достижениях
   const [achievementQueue, setAchievementQueue] = useState([]);
   const [currentAchievement, setCurrentAchievement] = useState(null);
   const achievementTimeoutRef = useRef(null);
+  const achievementUserRef = useRef(user);
+  achievementUserRef.current = user;
   
   // Состояние блокировки профиля (из-за жалоб)
   const [profileBlocked, setProfileBlocked] = useState(false);
@@ -49,13 +52,18 @@ export function AuthProvider({ children }) {
   // Загрузка пользователя при старте
   useEffect(() => {
     checkAuth();
+    let active = true;
+    authApi.getAuthConfig().then(config => {
+      if (active) setAuthConfig(config);
+    }).catch(() => {});
+    return () => { active = false; };
   }, []);
 
   // Слушаем обновления профиля и кастомизации через socket
   useEffect(() => {
     const handleProfileUpdate = (updatedUser) => {
       console.log("Profile updated via socket:", updatedUser);
-      setUser(updatedUser);
+      setUser(previous => previous ? { ...previous, ...updatedUser } : updatedUser);
     };
 
     const handleCustomizationUpdate = (updatedCustomization) => {
@@ -64,9 +72,11 @@ export function AuthProvider({ children }) {
     };
 
     const handleAchievementUnlocked = (data) => {
-      console.log("Achievement unlocked via socket:", data);
+      const authenticatedUser = achievementUserRef.current;
+      if (!authenticatedUser || !data?.userId || data.userId !== authenticatedUser.id) return;
       if (data.achievement) {
         setAchievementQueue(prev => [...prev, data.achievement]);
+        window.dispatchEvent(new CustomEvent("pc:achievement-unlocked", { detail: { userId: data.userId } }));
       }
     };
 
@@ -95,7 +105,12 @@ export function AuthProvider({ children }) {
     setCurrentAchievement(next);
     setAchievementQueue(prev => prev.slice(1));
 
-    // Автоматически скрываем через 5 секунд
+  }, [currentAchievement, achievementQueue]);
+
+  // Keep the lifetime separate from queue changes: another unlock must not
+  // cancel the timer of the notification currently on screen.
+  useEffect(() => {
+    if (!currentAchievement) return;
     achievementTimeoutRef.current = setTimeout(() => {
       setCurrentAchievement(null);
     }, 5000);
@@ -105,7 +120,12 @@ export function AuthProvider({ children }) {
         clearTimeout(achievementTimeoutRef.current);
       }
     };
-  }, [currentAchievement, achievementQueue]);
+  }, [currentAchievement]);
+
+  useEffect(() => {
+    setAchievementQueue([]);
+    setCurrentAchievement(null);
+  }, [user?.id]);
 
   const dismissAchievement = useCallback(() => {
     if (achievementTimeoutRef.current) {
@@ -169,24 +189,29 @@ export function AuthProvider({ children }) {
     try {
       const data = await authApi.register({ email, password, nickname });
       setUser(data.user);
+      socket.disconnect().connect();
+      await checkAuth();
       return data;
     } catch (err) {
       setError(err.message);
       throw err;
     }
-  }, []);
+  }, [checkAuth]);
 
   const login = useCallback(async ({ email, password }) => {
     setError(null);
     try {
       const data = await authApi.login({ email, password });
+      if (data.mfaRequired) return data;
       setUser(data.user);
+      socket.disconnect().connect();
+      await checkAuth();
       return data;
     } catch (err) {
       setError(err.message);
       throw err;
     }
-  }, []);
+  }, [checkAuth]);
 
   const logout = useCallback(async () => {
     try {
@@ -195,6 +220,10 @@ export function AuthProvider({ children }) {
       console.error("Logout error:", err);
     } finally {
       setUser(null);
+      setCustomization(null);
+      setSubscription(null);
+      setPurchases([]);
+      socket.disconnect().connect();
     }
   }, []);
 
@@ -215,23 +244,23 @@ export function AuthProvider({ children }) {
     return authApi.forgotPassword(email);
   }, []);
 
-  const resetPassword = useCallback(async ({ token, password }) => {
-    const data = await authApi.resetPassword({ token, password });
+  const resetPassword = useCallback(async ({ token, password, code }) => {
+    const data = await authApi.resetPassword({ token, password, code });
     // После сброса пароля сессия инвалидируется
     setUser(null);
     return data;
   }, []);
 
-  const updateProfile = useCallback(async ({ nickname, bio }) => {
-    const data = await authApi.updateProfile({ nickname, bio });
-    setUser(data.user);
+  const updateProfile = useCallback(async (updates) => {
+    const data = await authApi.updateProfile(updates);
+    setUser(previous => ({ ...previous, ...data.user }));
     return data;
   }, []);
 
   const uploadAvatar = useCallback(async (file) => {
     const data = await authApi.uploadAvatar(file);
     if (user && data.avatarUrl) {
-      setUser({ ...user, avatarUrl: data.avatarUrl });
+      setUser(previous => previous ? { ...previous, avatarUrl: data.avatarUrl } : previous);
     }
     return data;
   }, [user]);
@@ -249,6 +278,7 @@ export function AuthProvider({ children }) {
 
   const value = {
     user,
+    authConfig,
     customization,
     subscription,
     purchases,

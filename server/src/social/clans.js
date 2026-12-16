@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════════════════════════════════════
 
 const { toPublicUser } = require("./userPublic");
+const { roomLink, hydrateMessages, validReply } = require("./chat-message-model");
 
 const MAX_CLAN_NAME_LENGTH = 30;
 const MIN_CLAN_NAME_LENGTH = 3;
@@ -528,7 +529,6 @@ async function searchClans(prisma, query, options = {}) {
       ? {
           OR: [
             { name: { contains: query } },
-            { tag: { contains: query } },
           ],
         }
       : {};
@@ -536,7 +536,7 @@ async function searchClans(prisma, query, options = {}) {
     const clans = await prisma.clan.findMany({
       where: whereClause,
       include: {
-        leader: {
+        owner: {
           select: {
             id: true,
             nickname: true,
@@ -572,7 +572,7 @@ async function getPopularClans(prisma, limit = 10) {
   try {
     const clans = await prisma.clan.findMany({
       include: {
-        leader: {
+        owner: {
           select: {
             id: true,
             nickname: true,
@@ -609,7 +609,7 @@ async function getUserClan(prisma, userId) {
       include: {
         clan: {
           include: {
-            leader: {
+            owner: {
               select: {
                 id: true,
                 nickname: true,
@@ -674,7 +674,7 @@ async function joinClan(prisma, userId, clanId) {
     }
 
     // Проверяем тип клана
-    if (clan.type === "closed") {
+    if (!clan.isOpen) {
       return { success: false, error: "Это закрытый клан. Подайте заявку на вступление." };
     }
 
@@ -690,7 +690,6 @@ async function joinClan(prisma, userId, clanId) {
           select: {
             id: true,
             name: true,
-            tag: true,
             avatarUrl: true,
           },
         },
@@ -924,7 +923,7 @@ async function requestJoinClan(prisma, userId, clanId, message = "") {
     }
 
     // Если клан открытый — сразу вступаем
-    if (clan.type === "open") {
+    if (clan.isOpen) {
       return joinClan(prisma, userId, clanId);
     }
 
@@ -971,7 +970,6 @@ async function requestJoinClan(prisma, userId, clanId, message = "") {
           select: {
             id: true,
             name: true,
-            tag: true,
           },
         },
       },
@@ -1561,10 +1559,10 @@ async function transferLeadership(prisma, currentLeaderId, newLeaderId, clanId) 
  * @param {string} content - Текст сообщения
  * @returns {Promise<{success: boolean, message?: object, error?: string}>}
  */
-async function sendClanMessage(prisma, userId, clanId, content) {
+async function sendClanMessage(prisma, userId, clanId, content, context = {}) {
   try {
     // Валидация
-    if (!content || content.trim().length === 0) {
+    if (typeof content !== "string" || content.trim().length === 0) {
       return { success: false, error: "Сообщение не может быть пустым" };
     }
 
@@ -1590,16 +1588,22 @@ async function sendClanMessage(prisma, userId, clanId, content) {
     }
 
     // Проверяем ссылки
-    if (!areLinksAllowed(content)) {
+    const link = roomLink(content);
+    if (!link && !areLinksAllowed(content)) {
       return { success: false, error: "Сообщение содержит недопустимые ссылки" };
     }
 
+    if (!await validReply(prisma, "clan", clanId, context.replyToId)) return { success: false, error: "Сообщение для ответа недоступно в этой группе." };
     // Создаём сообщение
     const message = await prisma.clanMessage.create({
       data: {
         clanId,
         senderId: userId,
         content: content.trim(),
+        type: link ? "game_invite" : context.type || "text",
+        metadata: link || context.metadata ? JSON.stringify(link || context.metadata) : null,
+        replyToId: context.replyToId || null,
+        forwardedFrom: context.forwardedFrom || null,
       },
       include: {
         sender: {
@@ -1628,7 +1632,7 @@ async function sendClanMessage(prisma, userId, clanId, content) {
     };
 
     messageWithRole.sender = toPublicUser(messageWithRole.sender);
-    return { success: true, message: messageWithRole };
+    return { success: true, message: (await hydrateMessages(prisma, "clan", [messageWithRole]))[0] };
   } catch (error) {
     console.error("[clans] sendClanMessage error:", error);
     return { success: false, error: "Ошибка при отправке сообщения" };
@@ -1736,7 +1740,7 @@ async function getClanMessages(prisma, userId, clanId, options = {}) {
     }));
 
     const mapped = messagesWithRoles.map((m) => ({ ...m, sender: toPublicUser(m.sender) }));
-    return { success: true, messages: mapped, hasMore };
+    return { success: true, messages: await hydrateMessages(prisma, "clan", mapped), hasMore };
   } catch (error) {
     console.error("[clans] getClanMessages error:", error);
     return { success: false, error: "Ошибка при загрузке сообщений" };
@@ -2031,6 +2035,8 @@ async function resolveReport(prisma, adminId, reportId, newStatus, adminNotes = 
 // ═══════════════════════════════════════════════════════════════════════════
 
 module.exports = {
+  isContentClean,
+  areLinksAllowed,
   // Управление кланом
   createClan,
   deleteClan,

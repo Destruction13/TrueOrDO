@@ -1,174 +1,153 @@
-import { useState, useRef, useCallback } from "react";
-import { MiniProfile, MiniProfileMoreMenu, FullProfileModal } from "../profile";
+import { useState, useRef, useCallback, useEffect } from "react";
+import { MiniProfile, FullProfileModal } from "../profile";
 import "./ClickablePlayer.css";
 
-/**
- * Обёртка для никнеймов игроков, делающая их кликабельными
- * При клике открывается MiniProfile (Discord-style popup)
- * 
- * @param {string} odlerId - ID пользователя
- * @param {string} odlerNickname - никнейм пользователя
- * @param {string} avatar - URL аватара
- * @param {string} frameSlug - рамка аватара
- * @param {string} onlineStatus - статус онлайн (online/offline/in_game/idle)
- * @param {string} currentGameType - тип текущей игры
- * @param {string} currentRoomCode - код текущей комнаты
- * @param {object} nicknameStyle - стиль никнейма
- * @param {string} relationshipStatus - статус отношений (none/friends/pending_sent/pending_received/blocked/self)
- * @param {object} socket - Socket.IO instance
- * @param {string} currentUserId - ID текущего пользователя (для определения "свой профиль")
- * @param {function} onOpenProfile - callback при открытии полного профиля
- * @param {function} onInviteToGame - callback при приглашении в игру
- * @param {ReactNode} children - содержимое (никнейм)
- * @param {boolean} disabled - отключить кликабельность
- * @param {string} className - дополнительный класс
- */
 export default function ClickablePlayer({
   odlerId,
   odlerNickname,
-  avatar,
-  frameSlug,
-  onlineStatus,
-  currentGameType,
-  currentRoomCode,
-  nicknameStyle,
   relationshipStatus = "none",
   socket,
   currentUserId,
   onOpenProfile,
-  onInviteToGame,
   onMessageSent,
   children,
   disabled = false,
   className = "",
 }) {
-  const [miniProfileOpen, setMiniProfileOpen] = useState(false);
-  const [miniProfilePosition, setMiniProfilePosition] = useState({ x: 0, y: 0 });
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const [moreMenuPosition, setMoreMenuPosition] = useState({ x: 0, y: 0 });
-  const [moreMenuProfile, setMoreMenuProfile] = useState(null);
-  const [fullProfileOpen, setFullProfileOpen] = useState(false);
-  const triggerRef = useRef(null);
-
-  // Обработчик открытия полного профиля
-  const handleOpenFullProfile = useCallback((userId) => {
-    if (onOpenProfile) {
-      onOpenProfile(userId);
-    } else {
-      // Открываем свой внутренний FullProfileModal
-      setFullProfileOpen(true);
-    }
-    // Закрываем MiniProfile и MoreMenu
-    setMiniProfileOpen(false);
-    setMoreMenuOpen(false);
-  }, [onOpenProfile]);
-
-  // Обработчик клика — открывает MiniProfile
-  const handleClick = useCallback((e) => {
-    if (disabled) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-
-    // Позиция справа от элемента
-    setMiniProfilePosition({
-      x: rect.right,
-      y: rect.top,
-    });
-    setMiniProfileOpen(true);
-  }, [disabled]);
-
-  // Обработчик контекстного меню — также открывает MiniProfile
-  const handleContextMenu = useCallback((e) => {
-    if (disabled) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    setMiniProfilePosition({
-      x: e.clientX,
-      y: e.clientY,
-    });
-    setMiniProfileOpen(true);
-  }, [disabled]);
-
-  // Закрытие MiniProfile
-  const handleCloseMiniProfile = useCallback(() => {
+  const [miniProfileOpen, setMiniProfileOpen] = useState(false),
+    [position, setPosition] = useState({ x: 0, y: 0 });
+  const [pinned, setPinned] = useState(false),
+    [autoFocus, setAutoFocus] = useState(true);
+  const [fullOpen, setFullOpen] = useState(false),
+    [fullTab, setFullTab] = useState("board");
+  const triggerRef = useRef(null),
+    timers = useRef({ open: null, close: null }),
+    pinnedRef = useRef(false);
+  const canOpenProfile = !disabled && Boolean(odlerId);
+  const clearTimers = () => {
+    clearTimeout(timers.current.open);
+    clearTimeout(timers.current.close);
+  };
+  useEffect(
+    () => () => {
+      clearTimeout(timers.current.open);
+      clearTimeout(timers.current.close);
+    },
+    [odlerId],
+  );
+  const close = useCallback(() => {
+    clearTimers();
+    pinnedRef.current = false;
+    setPinned(false);
     setMiniProfileOpen(false);
   }, []);
-
-  // Открытие меню "ещё" (⋮)
-  const handleMoreMenu = useCallback((targetUserId, profile, event) => {
-    setMoreMenuProfile(profile);
-    setMoreMenuPosition({
-      x: event.clientX,
-      y: event.clientY,
-    });
-    setMoreMenuOpen(true);
-  }, []);
-
-  // Закрытие меню "ещё"
-  const handleCloseMoreMenu = useCallback(() => {
-    setMoreMenuOpen(false);
-    setMoreMenuProfile(null);
-  }, []);
-
-  const isSelf = relationshipStatus === "self" || String(currentUserId) === String(odlerId);
-
+  const open = useCallback(
+    (event) => {
+      if (!canOpenProfile) return;
+      event.preventDefault();
+      event.stopPropagation();
+      clearTimers();
+      const box = triggerRef.current?.getBoundingClientRect();
+      if (!box) return;
+      pinnedRef.current = true;
+      setPinned(true);
+      setAutoFocus(true);
+      setPosition({ x: box.right, y: box.top });
+      setMiniProfileOpen(true);
+    },
+    [canOpenProfile],
+  );
+  const enter = (event) => {
+    if (!canOpenProfile || event.pointerType !== "mouse") return;
+    clearTimeout(timers.current.close);
+    if (miniProfileOpen || pinnedRef.current) return;
+    clearTimeout(timers.current.open);
+    timers.current.open = setTimeout(() => {
+      const box = triggerRef.current?.getBoundingClientRect();
+      if (!box) return;
+      setPosition({ x: box.right, y: box.top });
+      setAutoFocus(false);
+      setPinned(false);
+      setMiniProfileOpen(true);
+    }, 300);
+  };
+  const leave = () => {
+    if (!canOpenProfile) return;
+    clearTimeout(timers.current.open);
+    clearTimeout(timers.current.close);
+    if (!pinnedRef.current)
+      timers.current.close = setTimeout(() => {
+        if (!pinnedRef.current) setMiniProfileOpen(false);
+      }, 220);
+  };
+  const pin = () => {
+    clearTimers();
+    if (!pinnedRef.current) setAutoFocus(false);
+    pinnedRef.current = true;
+    setPinned(true);
+  };
+  const full = useCallback(
+    (userId, tab = "board") => {
+      close();
+      if (onOpenProfile) onOpenProfile(userId);
+      else {
+        setFullTab(tab);
+        setFullOpen(true);
+      }
+    },
+    [onOpenProfile, close],
+  );
+  const isSelf =
+    relationshipStatus === "self" ||
+    Boolean(currentUserId && String(currentUserId) === String(odlerId));
   return (
     <>
       <span
         ref={triggerRef}
-        className={`clickable-player ${className} ${disabled ? "clickable-player--disabled" : ""}`}
-        onClick={handleClick}
-        onContextMenu={handleContextMenu}
-        role={disabled ? undefined : "button"}
-        tabIndex={disabled ? undefined : 0}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            handleClick(e);
-          }
+        className={`clickable-player ${className} ${canOpenProfile ? "" : "clickable-player--disabled"}`}
+        role={canOpenProfile ? "button" : undefined}
+        tabIndex={canOpenProfile ? 0 : undefined}
+        aria-label={
+          canOpenProfile
+            ? `Открыть профиль ${odlerNickname || "игрока"}`
+            : undefined
+        }
+        aria-haspopup={canOpenProfile ? "dialog" : undefined}
+        aria-expanded={canOpenProfile ? miniProfileOpen : undefined}
+        onClick={open}
+        onContextMenu={open}
+        onPointerEnter={enter}
+        onPointerLeave={leave}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") open(event);
         }}
       >
         {children}
       </span>
-
-      {/* MiniProfile - Discord-style popup */}
-      {miniProfileOpen && (
+      {canOpenProfile && miniProfileOpen && (
         <MiniProfile
           targetUserId={odlerId}
           socket={socket}
           currentUserId={currentUserId}
-          position={miniProfilePosition}
-          onClose={handleCloseMiniProfile}
-          onOpenFullProfile={handleOpenFullProfile}
-          onMoreMenu={handleMoreMenu}
+          position={position}
+          opener={triggerRef.current}
+          onClose={close}
+          onOpenFullProfile={full}
           onMessageSent={onMessageSent}
+          interactive={pinned}
+          autoFocus={autoFocus}
+          onPointerEnter={() => clearTimeout(timers.current.close)}
+          onPointerLeave={leave}
+          onInteract={pin}
         />
       )}
-
-      {/* More Menu - выпадающее меню с доп. действиями */}
-      {moreMenuOpen && (
-        <MiniProfileMoreMenu
-          targetUserId={odlerId}
-          profile={moreMenuProfile}
-          socket={socket}
-          position={moreMenuPosition}
-          onClose={handleCloseMoreMenu}
-          onOpenFullProfile={handleOpenFullProfile}
-        />
-      )}
-
-      {/* Полный профиль (модальное окно) */}
       <FullProfileModal
-        isOpen={fullProfileOpen}
+        isOpen={canOpenProfile && fullOpen}
         userId={odlerId}
         isSelf={isSelf}
+        initialTab={fullTab}
         socket={socket}
-        onClose={() => setFullProfileOpen(false)}
+        onClose={() => setFullOpen(false)}
       />
     </>
   );

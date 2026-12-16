@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 125 124" fill="#f0f1ef">
+<defs>
+    <g id="triad-sector">
+      <path d="M164 85 177 60Q255 27 333 47C383 60 424 95 450 143l22 10c13 19 22 42 26 66l-18 32-28 4-27-23c-11-61-52-104-114-123l-23 18-21-3-9 7-18-4-10 7-15-5-9 5-24-14Z"/>
+      <path d="M152 75l10-22c8-8 20-12 32-16m3-3 13-11 12-4-4 7Zm29-15 11-1-4 5-12 3Zm17-1c34-6 68-5 91 1l26 14-36-9-59-2-25 4ZM363 34c14 2 25 11 30 23l-5-2c-6-9-15-14-27-16Z" fill="#dbe0e2"/>
+      <path d="M154 76l10-23q12-10 29-14m73 80-17-18-18 .5-45 15M447 148c17 31 27 66 29 97" fill="none" stroke="#a4afb5" stroke-width="3.2"/>
+      <path d="M307 108c60 16 109 64 125 123l-4-2c-18-57-61-100-122-117Z" fill="#a4afb5"/>
+      <path d="m186 109 4-9 9-4-3 6Zm15-6 4-7 5-2 6 5Zm15-9 4-5 10 3-7 4Zm18-8 6-3 4 4-1 3-8-1Z" fill="#67747d"/>
+      <path d="m297 126 7-8 6 1-6 7Zm11 3 7-8 6 2-6 7Zm11 4 7-8 6 3-7 7Zm11 5 7-8 6 3-7 7Zm11 5 7-8 6 3-6 6Z"/>
+      <circle cx="476" cy="187" r="3.5" fill="#65717a"/>
+    </g>
+  </defs>
+  <g transform="translate(-2 -2) scale(.249 .249)">
+    <use href="#triad-sector"/>
+    <use href="#triad-sector" transform="rotate(120 258 261)"/>
+    <use href="#triad-sector" transform="rotate(240 258 261)"/>
+  </g>
+</svg>

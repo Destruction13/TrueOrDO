@@ -1,16 +1,9 @@
 import { motion } from "framer-motion";
+import { SocialIcon } from "../social/SocialPrimitives";
 import "./ToastNotification.css";
 
 export default function ToastNotification({ notification, onClose }) {
   const { type = "info", title, message, avatar, actions } = notification;
-
-  const icons = {
-    info: "ℹ️",
-    success: "✅",
-    warning: "⚠️",
-    error: "❌",
-    social: "👤",
-  };
 
   return (
     <motion.div
@@ -24,7 +17,7 @@ export default function ToastNotification({ notification, onClose }) {
         {avatar ? (
           <img src={avatar} alt="" className="toast-notification__avatar" />
         ) : (
-          <span className="toast-notification__icon">{icons[type]}</span>
+          <span className="toast-notification__icon"><SocialIcon name={type === "social" ? "friends" : type === "success" ? "check" : "chat"}/></span>
         )}
         
         <div className="toast-notification__text">
@@ -32,7 +25,7 @@ export default function ToastNotification({ notification, onClose }) {
           {message && <div className="toast-notification__message">{message}</div>}
         </div>
         
-        <button className="toast-notification__close" onClick={onClose}>×</button>
+        <button type="button" aria-label="Закрыть уведомление" className="toast-notification__close" onClick={onClose}><SocialIcon name="close" size={17}/></button>
       </div>
       
       {actions && actions.length > 0 && (

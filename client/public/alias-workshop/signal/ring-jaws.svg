@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 113 113" fill="#f0f1ef">
+<defs>
+    <g id="jaw-sector">
+      <path d="M230 25 220 16l-16-4-8 3C110 26 41 87 17 168l-4 15 1 9-4 22 4 12 11 5 13-7 11 2 7-2 9 7 9 3 10-6 3-17 5-13-11-14c22-51 47-77 81-92l9 2 16-5 23-3-1-9-6-6 4-8 12-11 2-8 7-8Z"/>
+      <path d="M17 177C35 93 112 22 197 18" fill="none" stroke="#a9b3b9" stroke-width="2.1"/>
+      <path d="m82 204-13 9-5 8m100-133 16-8 24-4" fill="none" stroke="#8b979f" stroke-width="2.1"/>
+      <g fill="#67747d">
+        <path d="m64 172 4-11 2-3 3 .7-5 14Zm4-16 7-16 3 1.1-6.7 16Z"/>
+        <path d="m146 87 .1-8 6 1 1.5 4Zm9-9 .5-8 5.1-1.6 3.2 7.1Zm12-4-1.4-7.7 4.1-1.8 3.6 7Zm9.7-4.8-1.4-6.8 3.5-1 2.5 6.6Zm8.3-2-1.1-7 5.3-1 2.6 6Zm8.5-1.5-.9-6.5 2.7-.8 2 6Z"/>
+        <path d="m19 202 2-4 2 1-1 5Zm2-8 .8-4.2 2.5-.8-.7 4.8Zm2.1-9 .9-5 2.8-1-.7 5.7Zm2.6-10.2 1.2-5.3 2-1.7-.6 5.9Zm2.4-9.5 1.2-6.1 1.7-.9-.9 5.6Z"/>
+      </g>
+    </g>
+  </defs>
+  <g transform="translate(-1 -1.4) scale(.253)">
+    <use href="#jaw-sector"/><use href="#jaw-sector" transform="rotate(90 227 229)"/>
+    <use href="#jaw-sector" transform="rotate(180 227 229)"/><use href="#jaw-sector" transform="rotate(270 227 229)"/>
+  </g>
+</svg>

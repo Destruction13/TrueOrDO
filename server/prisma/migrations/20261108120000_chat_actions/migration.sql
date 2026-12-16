@@ -1,0 +1,11 @@
+ALTER TABLE "Message" ADD COLUMN "editedAt" DATETIME;
+ALTER TABLE "Message" ADD COLUMN "deletedAt" DATETIME;
+ALTER TABLE "Message" ADD COLUMN "replyToId" TEXT;
+ALTER TABLE "Message" ADD COLUMN "forwardedFrom" TEXT;
+ALTER TABLE "ClanMessage" ADD COLUMN "type" TEXT NOT NULL DEFAULT 'text';
+ALTER TABLE "ClanMessage" ADD COLUMN "metadata" TEXT;
+ALTER TABLE "ClanMessage" ADD COLUMN "editedAt" DATETIME;
+ALTER TABLE "ClanMessage" ADD COLUMN "deletedAt" DATETIME;
+ALTER TABLE "ClanMessage" ADD COLUMN "replyToId" TEXT;
+ALTER TABLE "ClanMessage" ADD COLUMN "forwardedFrom" TEXT;
+ALTER TABLE "ClanMember" ADD COLUMN "lastReadAt" DATETIME;

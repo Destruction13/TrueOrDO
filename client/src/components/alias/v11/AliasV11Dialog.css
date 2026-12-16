@@ -1,0 +1,103 @@
+.alias-page.alias-v11 .v11-dialog.alias-dialog {
+  --alias-ink: #f0ede9;
+  --alias-muted: #bdb9b6;
+  --alias-focus: #fff4d9;
+  --alias-surface: #141517;
+  --alias-line: #424346;
+  --alias-line-strong: #79797a;
+  --d10-font-body: "Alias Manrope", sans-serif;
+  --d10-font-display: "Alias Roboto Condensed", sans-serif;
+  border: 1px solid #666669;
+  border-top-color: #a8a5a1;
+  border-bottom-color: #434446;
+  background: #111214;
+  color: var(--alias-ink);
+  box-shadow: 0 20px 65px #0009;
+  font-family: var(--d10-font-body);
+}
+.alias-page.alias-v11 .v11-dialog::backdrop { background: rgb(0 0 3 / 79%); }
+.alias-page.alias-v11 .v11-dialog .alias-dialog__head {
+  background: linear-gradient(155deg, #242528, #151619 66%);
+  border-bottom: 1px solid #48484a;
+}
+.alias-page.alias-v11 .v11-dialog .alias-dialog__head::after {
+  inset: auto auto -1px 0; width: 67px; height: 2px;
+  background: #b61332; clip-path: polygon(0 0,100% 0,calc(100% - 2px) 100%,0 100%);
+}
+.alias-page.alias-v11 .v11-dialog .alias-dialog__head h2 { color: #f3eee9; font-family: var(--d10-font-display); font-weight: 650; }
+.alias-page.alias-v11 .v11-dialog .alias-dialog__body { background: #131417; }
+.alias-page.alias-v11 .v11-dialog .alias-dialog__foot { background: #101113; border-color: #414144; }
+.alias-page.alias-v11 .v11-dialog .alias-dialog__foot :is(.alias-button--primary,.alias-button--danger) {
+  color: #fff1e8; border: 1px solid #ac5360; background: linear-gradient(155deg,#712036,#481825);
+}
+.alias-page.alias-v11 .v11-dialog .alias-dialog__foot :is(.alias-button--primary,.alias-button--danger):enabled:hover {
+  background: #7b2036; border-color: #d88a95;
+}
+.alias-page.alias-v11 .v11-dialog :is(button,input,select,summary):focus-visible { outline: 2px solid #fff4d9; outline-offset: 2px; }
+.v11-settings__group + .v11-settings__group { margin-top: 24px; }
+.v11-settings__group h3 {
+  margin: 0 0 8px; color: #f0eeeb;
+  font: 650 1.25rem/1.2 "Alias Roboto Condensed",sans-serif; letter-spacing: .01em;
+}
+.v11-settings__group :is(input,select,button) { font-family: "Alias Manrope",sans-serif; }
+.v11-settings__fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 7px 14px; }
+.v11-settings__fields label { display: grid; gap: 4px; font-size: .875rem; color: #d3cfcb; }
+.v11-settings__fields label:last-child { grid-column: 1 / -1; }
+.v11-settings__fields :is(input,select) {
+  width: 100%; min-width: 0; min-height: 44px; padding: 7px 10px; border: 1px solid #626165;
+  background: #0b0c0e; color: #f1efec; color-scheme: dark; border-radius: 2px;
+  font-size: 1rem; font-variant-numeric: tabular-nums;
+}
+.v11-settings__values { margin: 0; }
+.v11-settings__values > div, .v11-settings__line, .v11-settings__toggle, .v11-settings__identity {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px;
+  min-height: 44px; padding-block: 4px; border-block-end: 1px solid #3d3e42;
+  font-size: .9375rem; color: #e4dfda;
+}
+.v11-settings__difficulty { margin-block-start: 8px; }
+.v11-settings__values dd, .v11-settings__line strong { margin: 0; text-align: right; font-weight: 650; }
+.v11-settings__toggle, .v11-settings__identity {
+  width: 100%; padding-inline: 0; border: 0; border-bottom: 1px solid #3d3e42; border-radius: 0;
+  text-align: left; background: transparent;
+}
+.v11-settings__toggle span:last-child { font-size: .8125rem; color: #bcb9b5; }
+.v11-settings__toggle[aria-pressed=true] span:last-child { color: #f1e7dd; }
+.v11-settings__toggle[aria-pressed=true] span:last-child::before {
+  content: ""; display: inline-block; margin: 0 7px 2px 0; width: 6px; height: 6px; background: #e34b62;
+}
+.v11-settings__choices, .v11-settings__commands { display: flex; flex-wrap: wrap; gap: 6px; }
+.v11-settings__commands { margin: 0; padding: 0; border: 0; }
+.v11-settings__commands button, .v11-settings__choices button, .v11-settings__difficulty button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; border: 1px solid #555659; border-radius: 2px; padding: 4px 12px;
+  color: #dedbd6; background: #17181b; font-size: .875rem;
+}
+.v11-settings__choices [aria-pressed=true] { background: #303033; border-color: #a9a6a2; color: #fff; }
+.v11-settings__difficulty button { padding: 3px; border-color: transparent; background: transparent; }
+.v11-settings__group button:enabled:hover { color: white; border-color: #a9a6a2; }
+.v11-settings__identity span { overflow-wrap: anywhere; }
+.v11-settings__identity svg { flex: none; }
+.v11-settings__group .v11-settings__note, .v11-settings__group .v11-settings__error { font-size: .875rem; }
+.v11-settings__note { color: #c1bcb8; }
+.v11-settings__error { color: #ffa4ad; }
+body:has(.alias-page.alias-d10.alias-v11[data-alias-theme="night"]) .auth-modal-route__panel::before,
+body:has(.alias-page.alias-d10.alias-v11[data-alias-theme="night"]) .auth-modal-route__panel::after { border-image: none; }
+body:has(.alias-page.alias-d10.alias-v11[data-alias-theme="night"]) .auth-modal-route__panel {
+  background: #141517; border: 1px solid #757478; border-top-color: #b1aba8; box-shadow: 0 20px 65px #0009;
+}
+body:has(.alias-page.alias-d10.alias-v11[data-alias-theme]) :is(.auth-modal-route, .pc-mini--card) {
+  --alias-display-font: "Alias Roboto Condensed",sans-serif;
+  --d10-font-body: "Alias Manrope",sans-serif;
+  font-family: "Alias Manrope",sans-serif;
+}
+body:has(.alias-page.alias-d10.alias-v11[data-alias-theme="night"]) > .pc-mini--card .pc-identity .pc-cover {
+  background-image: linear-gradient(90deg,#141518,transparent 70%),url("/alias-v11/night.webp");
+  background-position: center; background-size: cover;
+}
+body:has(.alias-page.alias-d10.alias-v11[data-alias-theme="night"]) > .pc-mini--card .pc-cover::after {
+  inset: auto 0 0; width: 100%; height: 1px; background: #636267;
+}
+@media (forced-colors: active) {
+  .alias-page.alias-v11 .v11-dialog.alias-dialog, .v11-settings__choices [aria-pressed=true] { border: 2px solid Highlight; }
+  .v11-settings__group button { border: 1px solid ButtonText; }
+}

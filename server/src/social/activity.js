@@ -16,6 +16,7 @@
 
 const { PrismaClient } = require("@prisma/client");
 const prisma = new PrismaClient();
+const { GAME_METADATA, gameKey, activityGroupKey, formatActivityRecord, formatCurrentActivity } = require("./activity-model");
 
 // Импортируем in-memory хранилища из игровых модулей
 let codenamesRooms = null;
@@ -36,7 +37,8 @@ function getCodenamesRooms() {
 function getEmotionalRooms() {
   if (!emotionalRooms) {
     try {
-      emotionalRooms = require("../game/emotional").emotionalRooms;
+      const game = require("../game/emotional");
+      emotionalRooms = game.emotionalRooms || { get: game.getRoom };
     } catch (e) {
       console.error("[Activity] Failed to load emotionalRooms:", e);
     }
@@ -52,36 +54,7 @@ const ACTIVITY_DAYS_LIMIT = 30; // История за 30 дней
 const MAX_ACTIVITIES_PER_PAGE = 20;
 
 // Игры PartyChaos
-const GAMES_MAP = {
-  "tod": { 
-    name: "Правда или действие", 
-    icon: "🎯", 
-    color: "#e74c3c", 
-    path: "/truth-or-dare",
-    coverUrl: "/covers/TruthOrDare.jpg"
-  },
-  "alias": { 
-    name: "Alias", 
-    icon: "🎭", 
-    color: "#9b59b6", 
-    path: "/alias",
-    coverUrl: "/covers/Alias.jpg"
-  },
-  "codenames": { 
-    name: "Codenames", 
-    icon: "🕵️", 
-    color: "#3498db", 
-    path: "/codenames",
-    coverUrl: "/covers/Codenames.jpg"
-  },
-  "emotional": { 
-    name: "Emotional", 
-    icon: "🧠", 
-    color: "#e91e63", 
-    path: "/emotional",
-    coverUrl: "/covers/Emotional.jpg"
-  },
-};
+const GAMES_MAP = GAME_METADATA;
 
 // In-memory хранилище активных сессий для быстрого доступа
 // Map<visitorId, { sessionId, gameType, roomCode, startedAt, players }>
@@ -114,11 +87,21 @@ async function resolveUserId(targetId) {
   return user?.id || null;
 }
 
+async function readableUserId(targetId, viewerId = null) {
+  const userId = await resolveUserId(targetId);
+  if (!userId) return null;
+  if (viewerId && viewerId !== userId && prisma.blockedUser?.findFirst) {
+    const blocked = await prisma.blockedUser.findFirst({where:{OR:[{userId:viewerId,blockedId:userId},{userId,blockedId:viewerId}]}});
+    if (blocked) return null;
+  }
+  return userId;
+}
+
 /**
  * Получить информацию об игре по типу
  */
 function getGameInfo(gameType) {
-  return GAMES_MAP[gameType] || {
+  return GAMES_MAP[gameKey(gameType)] || {
     name: gameType,
     icon: "🎮",
     color: "#7c3aed",
@@ -353,6 +336,9 @@ async function endSession(userId, recordActivity = true) {
           details: JSON.stringify({
             icon: gameInfo.icon,
             color: gameInfo.color,
+            startedAt: session.startedAt.toISOString(),
+            endedAt: now.toISOString(),
+            durationSeconds: duration,
             playersCount: activeSession?.players?.length || 0
           })
         }
@@ -406,9 +392,11 @@ async function endSession(userId, recordActivity = true) {
  * @param {string} targetUserId - ID пользователя
  * @returns Данные текущей активности или null
  */
-async function getCurrentActivity(targetUserId) {
+async function getCurrentActivity(targetUserId, currentUserId = null) {
   if (!targetUserId) return null;
-  
+  const readableId = await readableUserId(targetUserId,currentUserId);
+  if (!readableId) return null;
+
   try {
     // Резолвим userId (может быть передан visitorId)
     let resolvedUserId = targetUserId;
@@ -444,7 +432,7 @@ async function getCurrentActivity(targetUserId) {
     const activeSession = activeSessions.get(resolvedUserId);
     
     // Показываем активность если есть currentGameType (независимо от onlineStatus)
-    if (!user?.currentGameType) {
+    if (!user?.currentGameType || user.onlineStatus === "offline" || (user.onlineStatus === "invisible" && currentUserId !== user.id)) {
       return null;
     }
     
@@ -468,32 +456,26 @@ async function getCurrentActivity(targetUserId) {
       players = await getPlayersInRoom(user.currentGameType, user.currentRoomCode);
     }
     
-    return {
-      type: "game",
-      gameType: user.currentGameType,
-      title: gameInfo.name,
-      subtitle: user.currentRoomCode ? `Комната: ${user.currentRoomCode}` : null,
-      icon: gameInfo.icon,
-      color: gameInfo.color,
-      path: gameInfo.path,
-      isLive: true,
-      roomCode: user.currentRoomCode,
-      startedAt: startedAt?.toISOString(),
-      elapsedMinutes: startedAt 
-        ? Math.floor((Date.now() - new Date(startedAt).getTime()) / 60000)
-        : null,
-      players: players.slice(0, 5).map(p => ({
-        id: p.id,
-        visitorId: p.visitorId,
-        nickname: p.name || p.nickname,
-        avatar: p.avatarUrl || p.avatar
-      })),
-      canJoin: !!user.currentRoomCode // Можно присоединиться если есть код комнаты
-    };
+    const canJoin = await roomCanJoin(user.currentGameType,user.currentRoomCode);
+    const result = formatCurrentActivity(user,{startedAt,canJoin,players:players.slice(0,5).map(p=>({id:p.id,nickname:p.name||p.nickname,avatar:p.avatarUrl||p.avatar}))});
+    return result;
   } catch (error) {
     console.error("[Activity] Error getting current activity:", error);
     return null;
   }
+}
+
+async function roomCanJoin(gameType,roomCode) {
+  if (!roomCode) return false;
+  const key=gameKey(gameType);
+  try {
+    let room=null;
+    if (key==="tod") room=await prisma.room.findUnique({where:{code:roomCode},select:{id:true,status:true}});
+    else if(key==="alias") room=await prisma.aliasRoom.findUnique({where:{code:roomCode},select:{id:true,status:true}});
+    else if(key==="codenames") room=getCodenamesRooms()?.get(roomCode.toUpperCase());
+    else if(key==="emotional") room=getEmotionalRooms()?.get(roomCode.toUpperCase());
+    return !!room && room.isOpen !== false && !(key==="codenames" && room.status!=="lobby" && !room.isRoomOpen) && !["finished","ended","closed"].includes(room.status);
+  } catch { return false; }
 }
 
 /**
@@ -533,7 +515,7 @@ async function getPlayersInRoom(gameType, roomCode) {
         if (!room?.players) return [];
         // Codenames хранит игроков как массив объектов
         return room.players.map(p => ({
-          id: p.odId || p.visitorId,
+          id: p.id || p.odId || p.visitorId,
           visitorId: p.visitorId,
           name: p.name || p.nickname,
           avatarUrl: p.avatarUrl || p.avatar
@@ -546,7 +528,7 @@ async function getPlayersInRoom(gameType, roomCode) {
         if (!room?.players) return [];
         // Emotional хранит игроков как массив объектов
         return room.players.map(p => ({
-          id: p.odId || p.visitorId,
+          id: p.id || p.odId || p.visitorId,
           visitorId: p.visitorId,
           name: p.name || p.nickname,
           avatarUrl: p.avatarUrl || p.avatar
@@ -567,11 +549,13 @@ async function getPlayersInRoom(gameType, roomCode) {
  * @param {number} limit - Максимальное количество записей
  * @param {number} offset - Смещение для пагинации
  */
-async function getActivityHistory(targetUserId, limit = 20, offset = 0, uniqueByGame = true) {
+async function getActivityHistory(targetUserId, limit = 20, offset = 0, uniqueByGame = true, currentUserId = null) {
   if (!targetUserId) return { activities: [], hasMore: false };
   
   // Резолвим userId
-  const resolvedUserId = await resolveUserId(targetUserId);
+  const resolvedUserId = await readableUserId(targetUserId,currentUserId);
+  limit = Number.isInteger(limit) ? Math.max(1,Math.min(MAX_ACTIVITIES_PER_PAGE,limit)) : MAX_ACTIVITIES_PER_PAGE;
+  offset = Number.isInteger(offset) ? Math.max(0,offset) : 0;
   if (!resolvedUserId) return { activities: [], hasMore: false };
   
   const thirtyDaysAgo = new Date();
@@ -593,10 +577,9 @@ async function getActivityHistory(targetUserId, limit = 20, offset = 0, uniqueBy
     if (uniqueByGame) {
       const seenGames = new Set();
       activities = allActivities.filter(activity => {
-        if (!activity.gameType || seenGames.has(activity.gameType)) {
-          return false;
-        }
-        seenGames.add(activity.gameType);
+        const key=activityGroupKey(activity);
+        if (seenGames.has(key)) return false;
+        seenGames.add(key);
         return true;
       });
     }
@@ -608,24 +591,11 @@ async function getActivityHistory(targetUserId, limit = 20, offset = 0, uniqueBy
     
     return {
       activities: result.map(activity => {
-        const details = JSON.parse(activity.details || "{}");
-        const gameInfo = activity.gameType ? getGameInfo(activity.gameType) : {};
-        
-        return {
-          id: activity.id,
-          activityType: activity.activityType,
-          gameType: activity.gameType,
-          name: activity.gameName || gameInfo.name,
-          icon: details.icon || gameInfo.icon || "🎮",
-          color: details.color || gameInfo.color || "#7c3aed",
-          coverUrl: gameInfo.coverUrl,
-          playedAt: activity.createdAt.toISOString(),
-          duration: activity.duration,
-          durationFormatted: formatDuration(activity.duration ? activity.duration * 60 : null),
-          playersCount: details.playersCount,
-          roomCode: activity.roomCode,
-          scheduledEvent: activity.scheduledEvent
-        };
+        const normalized=formatActivityRecord(activity);
+        if (!uniqueByGame) return normalized;
+        const key=activityGroupKey(activity);
+        const sessions=allActivities.filter(row=>activityGroupKey(row)===key);
+        return {...normalized,sessionsCount:sessions.length,totalDurationSeconds:sessions.reduce((sum,row)=>sum+(formatActivityRecord(row).durationSeconds||0),0),historyDays:ACTIVITY_DAYS_LIMIT};
       }),
       hasMore
     };
@@ -638,11 +608,11 @@ async function getActivityHistory(targetUserId, limit = 20, offset = 0, uniqueBy
 /**
  * Получить статистику активности пользователя
  */
-async function getActivityStats(targetUserId) {
+async function getActivityStats(targetUserId, currentUserId = null) {
   if (!targetUserId) return null;
   
   // Резолвим userId
-  const resolvedUserId = await resolveUserId(targetUserId);
+  const resolvedUserId = await readableUserId(targetUserId,currentUserId);
   if (!resolvedUserId) return null;
   
   try {
@@ -691,8 +661,8 @@ async function getActivityStats(targetUserId) {
       currentStreak: user.activityStreakDays,
       maxStreak: user.maxActivityStreak,
       lastActivityDate: user.lastActivityDate?.toISOString(),
-      lastSeenAt: user.lastSeenAt?.toISOString(),
-      onlineStatus: user.onlineStatus,
+      lastSeenAt: user.onlineStatus === "invisible" && currentUserId !== resolvedUserId ? null : user.lastSeenAt?.toISOString(),
+      onlineStatus: user.onlineStatus === "invisible" && currentUserId !== resolvedUserId ? "offline" : user.onlineStatus,
       sessionsThisWeek: recentSessionsCount,
       avgSessionDuration: sessionsAgg._avg?.duration 
         ? Math.floor(sessionsAgg._avg.duration / 60) 
@@ -734,20 +704,12 @@ async function hideActivity(userId, activityId) {
  * Получить полные данные активности для профиля
  */
 async function getFullActivityData(targetUserId, currentUserId = null) {
-  const [currentActivity, historyData, stats] = await Promise.all([
-    getCurrentActivity(targetUserId),
-    getActivityHistory(targetUserId, 10),
-    getActivityStats(targetUserId)
+  const userId = await readableUserId(targetUserId,currentUserId);
+  if (!userId) return {success:false,error:"Профиль недоступен",currentActivity:null,recentActivities:[],stats:null};
+  const [currentActivity,historyData,stats]=await Promise.all([
+    getCurrentActivity(userId,currentUserId),getActivityHistory(userId,10,0,true,currentUserId),getActivityStats(userId,currentUserId)
   ]);
-  
-  return {
-    success: true,
-    currentActivity,
-    recentActivities: historyData.activities,
-    hasMoreActivities: historyData.hasMore,
-    stats,
-    isSelf: currentUserId === targetUserId
-  };
+  return {success:true,currentActivity,recentActivities:historyData.activities,hasMoreActivities:historyData.hasMore,stats,isSelf:currentUserId===userId};
 }
 
 // ============================================
@@ -773,19 +735,19 @@ function registerActivityHandlers(socket, io) {
   
   // Получить текущую активность (в какой игре)
   socket.on("profile:activity:current", async ({ userId }, ack) => {
-    const activity = await getCurrentActivity(userId);
+    const activity = await getCurrentActivity(userId,getUserId());
     if (typeof ack === "function") ack({ success: true, currentActivity: activity });
   });
   
   // Получить историю активности с пагинацией
   socket.on("profile:activity:history", async ({ userId, limit, offset }, ack) => {
-    const result = await getActivityHistory(userId, limit, offset);
+    const result = await getActivityHistory(userId, limit, offset, true, getUserId());
     if (typeof ack === "function") ack({ success: true, ...result });
   });
   
   // Получить статистику активности
   socket.on("profile:activity:stats", async ({ userId }, ack) => {
-    const stats = await getActivityStats(userId);
+    const stats = await getActivityStats(userId,getUserId());
     if (typeof ack === "function") ack({ success: true, stats });
   });
   

@@ -1,0 +1,464 @@
+{
+  "url": "http://127.0.0.1:3768",
+  "entry": {
+    "320": {
+      "viewport": [
+        320,
+        800
+      ],
+      "overflowX": 0,
+      "documentHeight": 809,
+      "create": [
+        10,
+        619.8,
+        300,
+        56
+      ],
+      "join": [
+        10,
+        183.2,
+        191.4,
+        48
+      ],
+      "cards": 3
+    },
+    "390": {
+      "viewport": [
+        390,
+        844
+      ],
+      "overflowX": 0,
+      "documentHeight": 844,
+      "create": [
+        10,
+        590.3,
+        370,
+        56
+      ],
+      "join": [
+        10,
+        174,
+        191.4,
+        48
+      ],
+      "cards": 3
+    },
+    "768": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "overflowX": 0,
+      "documentHeight": 1024,
+      "create": [
+        438.6,
+        555.2,
+        314,
+        56
+      ],
+      "join": [
+        506.6,
+        151.3,
+        246,
+        56
+      ],
+      "cards": 3
+    },
+    "1024": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "overflowX": 0,
+      "documentHeight": 768,
+      "create": [
+        679.3,
+        599.5,
+        314,
+        56
+      ],
+      "join": [
+        747.3,
+        150.8,
+        246,
+        56
+      ],
+      "cards": 3
+    },
+    "1440": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflowX": 0,
+      "documentHeight": 900,
+      "create": [
+        1046,
+        687.9,
+        314,
+        56
+      ],
+      "join": [
+        1114,
+        171.4,
+        246,
+        56
+      ],
+      "cards": 3
+    },
+    "1920": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "overflowX": 0,
+      "documentHeight": 1080,
+      "create": [
+        1286,
+        708,
+        314,
+        56
+      ],
+      "join": [
+        1354,
+        183.3,
+        246,
+        56
+      ],
+      "cards": 3
+    }
+  },
+  "active": {
+    "320": {
+      "viewport": [
+        320,
+        800
+      ],
+      "overflowX": 0,
+      "documentHeight": 1075,
+      "field": [
+        10,
+        146,
+        300,
+        430.5
+      ],
+      "word": [
+        43.3,
+        326.6,
+        219.0,
+        49.9
+      ],
+      "safe": [
+        43.1,
+        302.7,
+        219.5,
+        97.7
+      ],
+      "skip": [
+        19,
+        487.5,
+        127.5,
+        48
+      ],
+      "correct": [
+        151.5,
+        487.5,
+        135.1,
+        48
+      ],
+      "roster": [
+        10,
+        600.5,
+        300,
+        442
+      ],
+      "correctColor": "rgb(255, 255, 255)",
+      "phaseColor": "rgb(237, 89, 113)",
+      "fullTeamLabel": true,
+      "buttonGap": 5.0,
+      "capDelta": 0
+    },
+    "390": {
+      "viewport": [
+        390,
+        844
+      ],
+      "overflowX": 0,
+      "documentHeight": 1075,
+      "field": [
+        10,
+        146,
+        370,
+        430.5
+      ],
+      "word": [
+        59.8,
+        322.7,
+        252.7,
+        57.6
+      ],
+      "safe": [
+        50.8,
+        302.7,
+        270.6,
+        97.7
+      ],
+      "skip": [
+        21.1,
+        487.5,
+        157.9,
+        48
+      ],
+      "correct": [
+        184.0,
+        487.5,
+        167.2,
+        48
+      ],
+      "roster": [
+        10,
+        600.5,
+        370,
+        442
+      ],
+      "correctColor": "rgb(255, 255, 255)",
+      "phaseColor": "rgb(237, 89, 113)",
+      "fullTeamLabel": true,
+      "buttonGap": 5.0,
+      "capDelta": 0
+    },
+    "768": {
+      "viewport": [
+        768,
+        1024
+      ],
+      "overflowX": 0,
+      "documentHeight": 1191,
+      "field": [
+        15.4,
+        162,
+        737.3,
+        531.1
+      ],
+      "word": [
+        175.7,
+        365.2,
+        404.3,
+        92.2
+      ],
+      "safe": [
+        89.1,
+        354.2,
+        577.6,
+        114.2
+      ],
+      "skip": [
+        74.3,
+        581.3,
+        283.2,
+        56
+      ],
+      "correct": [
+        381.5,
+        581.3,
+        299.9,
+        56
+      ],
+      "roster": [
+        15.4,
+        717.1,
+        540,
+        442
+      ],
+      "correctColor": "rgb(255, 255, 255)",
+      "phaseColor": "rgb(237, 89, 113)",
+      "fullTeamLabel": true,
+      "buttonGap": 24.0,
+      "capDelta": 0
+    },
+    "1024": {
+      "viewport": [
+        1024,
+        768
+      ],
+      "overflowX": 0,
+      "documentHeight": 768,
+      "field": [
+        350.7,
+        164,
+        642.6,
+        531.1
+      ],
+      "word": [
+        490.5,
+        373.2,
+        352.3,
+        80.3
+      ],
+      "safe": [
+        415.0,
+        356.2,
+        503.4,
+        114.2
+      ],
+      "skip": [
+        402.1,
+        583.3,
+        245.3,
+        56
+      ],
+      "correct": [
+        671.4,
+        583.3,
+        259.8,
+        56
+      ],
+      "roster": [
+        30.7,
+        164,
+        296,
+        442
+      ],
+      "correctColor": "rgb(255, 255, 255)",
+      "phaseColor": "rgb(237, 89, 113)",
+      "fullTeamLabel": true,
+      "buttonGap": 24.0,
+      "capDelta": 0
+    },
+    "1440": {
+      "viewport": [
+        1440,
+        900
+      ],
+      "overflowX": 0,
+      "documentHeight": 900,
+      "field": [
+        400,
+        164,
+        960,
+        600
+      ],
+      "word": [
+        608.8,
+        393,
+        526.4,
+        120
+      ],
+      "safe": [
+        496.0,
+        388,
+        752.0,
+        130
+      ],
+      "skip": [
+        506,
+        642,
+        340,
+        56
+      ],
+      "correct": [
+        878,
+        642,
+        360,
+        56
+      ],
+      "roster": [
+        80,
+        164,
+        296,
+        442
+      ],
+      "correctColor": "rgb(242, 234, 227)",
+      "phaseColor": "rgb(214, 56, 80)",
+      "fullTeamLabel": true,
+      "buttonGap": 32,
+      "capDelta": 0
+    },
+    "1920": {
+      "viewport": [
+        1920,
+        1080
+      ],
+      "overflowX": 0,
+      "documentHeight": 1080,
+      "field": [
+        640,
+        164,
+        960,
+        600
+      ],
+      "word": [
+        848.8,
+        393,
+        526.4,
+        120
+      ],
+      "safe": [
+        736.0,
+        388,
+        752.0,
+        130
+      ],
+      "skip": [
+        746,
+        642,
+        340,
+        56
+      ],
+      "correct": [
+        1118,
+        642,
+        360,
+        56
+      ],
+      "roster": [
+        320,
+        164,
+        296,
+        442
+      ],
+      "correctColor": "rgb(242, 234, 227)",
+      "phaseColor": "rgb(214, 56, 80)",
+      "fullTeamLabel": true,
+      "buttonGap": 32,
+      "capDelta": 0
+    }
+  },
+  "keyboard": {
+    "entry": "Native arrow-key radio navigation, Enter, Escape and focus restoration passed",
+    "active": "Left/Right accepted one word each, ignored while settings menu was open; Escape returned focus."
+  },
+  "desktopCase": {
+    "teams": 2,
+    "players": 4,
+    "firstWord": "небоскрёб",
+    "origin": "Live temporary room, only word order seeded in QA SQLite."
+  },
+  "longWord": {
+    "text": "достопримечательность",
+    "length": 21,
+    "font": "30.4px",
+    "word": [
+      43.1,
+      317.5,
+      219.5,
+      68.1
+    ],
+    "safe": [
+      43.1,
+      302.7,
+      219.5,
+      97.7
+    ]
+  },
+  "stress": {
+    "teams": 6,
+    "players": 12,
+    "longestPlayerName": 27,
+    "longestTeamName": 27,
+    "height320": 1875,
+    "overflowX": 0
+  },
+  "browser": "157.0.8103.79",
+  "errors": []
+}

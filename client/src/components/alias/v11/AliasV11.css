@@ -1,0 +1,63 @@
+@font-face {
+  font-family: "Alias Manrope";
+  src: url("/alias-v11/Manrope-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Alias Roboto Condensed";
+  src: url("/alias-v11/RobotoCondensed-Variable.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.alias-page.alias-d10.alias-v11 {
+  --d10-font-body: "Alias Manrope", sans-serif;
+  --d10-font-display: "Alias Roboto Condensed", sans-serif;
+  --pc-d10-bg: #08090c;
+  --pc-d10-surface-base: #111115;
+  --pc-d10-line-base: #747279;
+  --pc-d10-text-primary: #f3f1ee;
+  --pc-d10-text-secondary: #c5c1c3;
+  --pc-d10-accent-highlight: #f34565;
+  --al-focus: #fff0d6;
+  --alias-display-font: var(--d10-font-display);
+  min-height: 100svh;
+  color-scheme: dark;
+  color: var(--pc-d10-text-primary);
+  font-family: var(--d10-font-body);
+  background: #08090c;
+}
+
+.alias-page.alias-v11::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: url("/alias-v11/night.webp") center / cover no-repeat;
+}
+
+.alias-v11 .d10-entry-footer {
+  width: min(100%, 1344px);
+  border-color: #71697452;
+}
+
+.alias-v11 .alias-loading {
+  margin: auto;
+  color: var(--pc-d10-text-primary);
+}
+
+.alias-v11 .alias-loading h1 {
+  font-family: var(--d10-font-display);
+}
+
+@media (prefers-contrast: more) {
+  .alias-page.alias-v11 {
+    --pc-d10-text-secondary: #fff;
+    --pc-d10-line-base: #c6c6c6;
+  }
+}

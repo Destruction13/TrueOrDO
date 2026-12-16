@@ -1,0 +1,410 @@
+[
+  {
+    "id": "signal-visor",
+    "label": "Панель с тремя метками",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/visor.svg",
+    "width": 283,
+    "height": 48
+  },
+  {
+    "id": "signal-telemetry",
+    "label": "Диагностическая панель",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/telemetry.svg",
+    "width": 201,
+    "height": 108
+  },
+  {
+    "id": "signal-cross-tab",
+    "label": "Угловая панель с крестом",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/cross-tab.svg",
+    "width": 108,
+    "height": 87
+  },
+  {
+    "id": "signal-chevron",
+    "label": "Широкий шеврон",
+    "category": "Стрелки",
+    "src": "/alias-workshop/signal/chevron.svg",
+    "width": 122,
+    "height": 111
+  },
+  {
+    "id": "signal-folded",
+    "label": "Панель со складкой",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/folded.svg",
+    "width": 132,
+    "height": 114
+  },
+  {
+    "id": "signal-cursor",
+    "label": "Панель с курсором",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/cursor.svg",
+    "width": 198,
+    "height": 78
+  },
+  {
+    "id": "signal-terminal",
+    "label": "Вертикальный терминал",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/terminal.svg",
+    "width": 129,
+    "height": 130
+  },
+  {
+    "id": "signal-matrix",
+    "label": "Панель с матрицей точек",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/matrix.svg",
+    "width": 206,
+    "height": 58
+  },
+  {
+    "id": "signal-channels",
+    "label": "Панель с тремя каналами",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/channels.svg",
+    "width": 181,
+    "height": 65
+  },
+  {
+    "id": "signal-visor-mini",
+    "label": "Узкая панель с метками",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/visor-mini.svg",
+    "width": 160,
+    "height": 30
+  },
+  {
+    "id": "signal-telemetry-mini",
+    "label": "Узкая диагностическая панель",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/telemetry-mini.svg",
+    "width": 171,
+    "height": 52
+  },
+  {
+    "id": "signal-scanner",
+    "label": "Сканер со звёздочкой",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/scanner.svg",
+    "width": 182,
+    "height": 73
+  },
+  {
+    "id": "signal-coupler",
+    "label": "Ступенчатая муфта",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/coupler.svg",
+    "width": 168,
+    "height": 42
+  },
+  {
+    "id": "signal-test-port",
+    "label": "Тестовый модуль",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/test-port.svg",
+    "width": 183,
+    "height": 77
+  },
+  {
+    "id": "signal-receiver",
+    "label": "Панель радиоприёмника",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/receiver.svg",
+    "width": 199,
+    "height": 61
+  },
+  {
+    "id": "signal-ring-armor",
+    "label": "Бронекольцо",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-armor.svg",
+    "width": 119,
+    "height": 115
+  },
+  {
+    "id": "signal-ring-triad",
+    "label": "Трёхсекционное кольцо",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-triad.svg",
+    "width": 125,
+    "height": 124
+  },
+  {
+    "id": "signal-ring-split",
+    "label": "Кольцо с тремя пазами",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-split.svg",
+    "width": 116,
+    "height": 115
+  },
+  {
+    "id": "signal-ring-lattice",
+    "label": "Кольцо с обрешёткой",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-lattice.svg",
+    "width": 117,
+    "height": 118
+  },
+  {
+    "id": "signal-ring-jaws",
+    "label": "Четыре кулачка",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-jaws.svg",
+    "width": 113,
+    "height": 113
+  },
+  {
+    "id": "signal-ring-locks",
+    "label": "Три замка",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-locks.svg",
+    "width": 121,
+    "height": 121
+  },
+  {
+    "id": "signal-ring-buses",
+    "label": "Три шины",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-buses.svg",
+    "width": 118,
+    "height": 119
+  },
+  {
+    "id": "signal-ring-race",
+    "label": "Узкий венец",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-race.svg",
+    "width": 119,
+    "height": 107
+  },
+  {
+    "id": "signal-ring-dial",
+    "label": "Двойной лимб",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-dial.svg",
+    "width": 119,
+    "height": 111
+  },
+  {
+    "id": "signal-ring-slanted",
+    "label": "Наклонные риски",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-slanted.svg",
+    "width": 117,
+    "height": 117
+  },
+  {
+    "id": "signal-ring-dotted",
+    "label": "Точечная шкала",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-dotted.svg",
+    "width": 115,
+    "height": 113
+  },
+  {
+    "id": "signal-ring-contact",
+    "label": "Разомкнутый контакт",
+    "category": "Кольца",
+    "src": "/alias-workshop/signal/ring-contact.svg",
+    "width": 115,
+    "height": 113
+  },
+  {
+    "id": "signal-rail-signal",
+    "label": "Сигнальная линия",
+    "category": "Линии",
+    "src": "/alias-workshop/signal/rail-signal.svg",
+    "width": 328,
+    "height": 21
+  },
+  {
+    "id": "signal-rail-address",
+    "label": "Адресная линия",
+    "category": "Линии",
+    "src": "/alias-workshop/signal/rail-address.svg",
+    "width": 327,
+    "height": 26
+  },
+  {
+    "id": "signal-rail-contacts",
+    "label": "Контактная линия",
+    "category": "Линии",
+    "src": "/alias-workshop/signal/rail-contacts.svg",
+    "width": 325,
+    "height": 32
+  },
+  {
+    "id": "signal-rail-bus",
+    "label": "Линия шины",
+    "category": "Линии",
+    "src": "/alias-workshop/signal/rail-bus.svg",
+    "width": 322,
+    "height": 28
+  },
+  {
+    "id": "signal-rail-teeth",
+    "label": "Зубчатая направляющая",
+    "category": "Линии",
+    "src": "/alias-workshop/signal/rail-teeth.svg",
+    "width": 322,
+    "height": 28
+  },
+  {
+    "id": "signal-rail-ribs",
+    "label": "Ребристая направляющая",
+    "category": "Линии",
+    "src": "/alias-workshop/signal/rail-ribs.svg",
+    "width": 325,
+    "height": 46
+  },
+  {
+    "id": "signal-hex",
+    "label": "Шестигранный знак",
+    "category": "Знаки",
+    "src": "/alias-workshop/signal/hex.svg",
+    "width": 55,
+    "height": 63
+  },
+  {
+    "id": "signal-lozenge",
+    "label": "Шестигранная кнопка",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/lozenge.svg",
+    "width": 141,
+    "height": 48
+  },
+  {
+    "id": "signal-socket",
+    "label": "Контактное гнездо",
+    "category": "Знаки",
+    "src": "/alias-workshop/signal/socket.svg",
+    "width": 56,
+    "height": 54
+  },
+  {
+    "id": "signal-triangle-frame",
+    "label": "Рамка с треугольником",
+    "category": "Рамки",
+    "src": "/alias-workshop/signal/triangle-frame.svg",
+    "width": 184,
+    "height": 58
+  },
+  {
+    "id": "signal-notched-frame",
+    "label": "Рамка со срезом",
+    "category": "Рамки",
+    "src": "/alias-workshop/signal/notched-frame.svg",
+    "width": 86,
+    "height": 68
+  },
+  {
+    "id": "signal-dual-lamp",
+    "label": "Две лампы",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/signal/dual-lamp.svg",
+    "width": 180,
+    "height": 49
+  },
+  {
+    "id": "signal-hatch-warning",
+    "label": "Полоса аварии",
+    "category": "Знаки",
+    "src": "/alias-workshop/signal/hatch-warning.svg",
+    "width": 85,
+    "height": 138
+  },
+  {
+    "id": "signal-corner-frame",
+    "label": "Рамка с уголками",
+    "category": "Рамки",
+    "src": "/alias-workshop/signal/corner-frame.svg",
+    "width": 163,
+    "height": 72
+  },
+  {
+    "id": "signal-loading-hatch",
+    "label": "Загрузка со штриховкой",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/signal/loading-hatch.svg",
+    "width": 282,
+    "height": 49
+  },
+  {
+    "id": "signal-loading-lines",
+    "label": "Загрузка со шкалой",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/signal/loading-lines.svg",
+    "width": 286,
+    "height": 43
+  },
+  {
+    "id": "signal-progress-cells",
+    "label": "Сегментная шкала",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/signal/progress-cells.svg",
+    "width": 285,
+    "height": 24
+  },
+  {
+    "id": "signal-barcode-tab",
+    "label": "Штрихкод с накладкой",
+    "category": "Панели",
+    "src": "/alias-workshop/signal/barcode-tab.svg",
+    "width": 289,
+    "height": 43
+  },
+  {
+    "id": "signal-loading-cursor",
+    "label": "Загрузка с шевронами",
+    "category": "Индикаторы",
+    "src": "/alias-workshop/signal/loading-cursor.svg",
+    "width": 285,
+    "height": 70
+  },
+  {
+    "id": "signal-close",
+    "label": "Знак закрытия",
+    "category": "Знаки",
+    "src": "/alias-workshop/signal/close.svg",
+    "width": 20,
+    "height": 20
+  },
+  {
+    "id": "signal-asterisk",
+    "label": "Звёздочка сканера",
+    "category": "Знаки",
+    "src": "/alias-workshop/signal/asterisk.svg",
+    "width": 17,
+    "height": 16
+  },
+  {
+    "id": "signal-warning",
+    "label": "Предупреждение",
+    "category": "Знаки",
+    "src": "/alias-workshop/signal/warning.svg",
+    "width": 13,
+    "height": 13
+  },
+  {
+    "id": "signal-beacon",
+    "label": "Радиометка",
+    "category": "Знаки",
+    "src": "/alias-workshop/signal/beacon.svg",
+    "width": 20,
+    "height": 20
+  },
+  {
+    "id": "signal-down-marks",
+    "label": "Три метки вниз",
+    "category": "Стрелки",
+    "src": "/alias-workshop/signal/down-marks.svg",
+    "width": 27,
+    "height": 7
+  }
+]

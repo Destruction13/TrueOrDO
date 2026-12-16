@@ -1,0 +1,59 @@
+{
+  "targets320": [
+    {
+      "name": "PartyChaos — главная",
+      "width": 81,
+      "height": 44
+    },
+    {
+      "name": "Настройки",
+      "width": 68,
+      "height": 44
+    },
+    {
+      "name": "Включить ночную тему сайта",
+      "width": 44,
+      "height": 44
+    },
+    {
+      "name": "Войти в аккаунт",
+      "width": 92,
+      "height": 44
+    },
+    {
+      "name": "Войти по коду",
+      "width": 191,
+      "height": 48
+    },
+    {
+      "name": "ЛёгкийЗнакомые предметы ",
+      "width": 300,
+      "height": 92
+    },
+    {
+      "name": "СреднийБольше понятий и ",
+      "width": 300,
+      "height": 112
+    },
+    {
+      "name": "СложныйРедкие слова и сп",
+      "width": 300,
+      "height": 92
+    },
+    {
+      "name": "Создать комнату",
+      "width": 300,
+      "height": 56
+    }
+  ],
+  "skipLink": 1,
+  "firstFocus": "К игре",
+  "reducedMotion": "static",
+  "entryJoinRoom": {
+    "width": 246,
+    "textWidth": 160.125,
+    "labelRight": 203.0625,
+    "textBottom": 42.125,
+    "rightMargin": 42.9375
+  }
+}

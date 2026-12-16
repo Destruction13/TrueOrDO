@@ -5,6 +5,10 @@
 
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
+export function getOAuthStartUrl(provider) {
+  return `${API_BASE.replace(/\/$/, "")}/api/auth/${provider}`;
+}
+
 async function request(endpoint, options = {}) {
   const url = `${API_BASE}/api${endpoint}`;
   
@@ -95,6 +99,10 @@ export async function getMe() {
   return request("/auth/me");
 }
 
+export async function getAuthConfig() {
+  return request("/auth/config");
+}
+
 export async function verifyEmail(token) {
   return request(`/auth/verify-email?token=${encodeURIComponent(token)}`);
 }
@@ -112,12 +120,18 @@ export async function forgotPassword(email) {
   });
 }
 
-export async function resetPassword({ token, password }) {
+export async function resetPassword({ token, password, code }) {
   return request("/auth/reset-password", {
     method: "POST",
-    body: { token, password }
+    body: { token, password, code }
   });
 }
+
+export const accountSecurity = () => request('/me/security');
+export const securityAction = (action, body) => request(`/me/security/${action}`, { method: 'POST', body });
+export const completeMfa = code => request('/auth/mfa/complete', { method: 'POST', body: { code } });
+export const getCosmeticWishlist = userId => request(`/profiles/${encodeURIComponent(userId)}/wishlist`);
+export const saveCosmeticWish = (itemType, itemId, saved) => request('/me/wishlist', { method: 'PATCH', body: { itemType, itemId, saved } });
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PROFILE API
@@ -127,10 +141,10 @@ export async function getProfile() {
   return request("/me");
 }
 
-export async function updateProfile({ nickname, bio }) {
+export async function updateProfile({ nickname, bio, biography, discordUsername }) {
   return request("/me", {
     method: "PATCH",
-    body: { nickname, bio }
+    body: { nickname, bio, biography, discordUsername }
   });
 }
 
@@ -246,7 +260,7 @@ export async function getAllAchievements() {
 
 /**
  * Установить избранные достижения (витрина профиля)
- * @param {string[]} achievementIds - Массив ID достижений (максимум 6)
+ * @param {string[]} achievementIds - До 9 полученных достижений; первые 3 показываются в мини-профиле
  */
 export async function setFeaturedAchievements(achievementIds) {
   return request("/me/achievements/featured", {

@@ -144,6 +144,25 @@
   text-align: center;
 }
 
+.auth-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+  margin-top: 24px;
+  font-size: 0.875rem;
+}
+
+.auth-legal a {
+  color: #c7b1ff;
+  text-underline-offset: 3px;
+}
+
+.auth-legal a:focus-visible {
+  outline: 2px solid #c7b1ff;
+  outline-offset: 4px;
+}
+
 .auth-link {
   background: none;
   border: none;
@@ -220,7 +239,7 @@
 .oauth-btn--discord {
   background: rgba(88, 101, 242, 0.15);
   border-color: rgba(88, 101, 242, 0.4);
-  color: #5865F2;
+  color: #a6adff;
 }
 
 .oauth-btn--discord:hover {
@@ -256,10 +275,6 @@
 @media (max-width: 400px) {
   .auth-oauth__buttons {
     flex-direction: column;
-  }
-  
-  .oauth-btn span {
-    display: none;
   }
   
   .oauth-btn {

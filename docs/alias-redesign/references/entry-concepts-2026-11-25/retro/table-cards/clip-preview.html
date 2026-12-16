@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Alias · PartyChaos</title>
+  <style>
+    :root {
+      --night: #161318;
+      --paper: #f7ecd8;
+      --muted: #c1b3ae;
+      --signal: #ffab73;
+      color-scheme: dark;
+      font-family: "Trebuchet MS", Arial, sans-serif;
+      color: var(--paper);
+      background: var(--night);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, input { font: inherit; }
+    button { color: inherit; cursor: pointer; }
+    button:focus-visible, input:focus-visible {
+      outline: 3px solid var(--signal);
+      outline-offset: 4px;
+    }
+    [hidden] { display: none !important; }
+    .shell {
+      width: min(100%, 96rem, max(35rem, calc((100svh - 3.5rem) * 1.7768)));
+      margin-inline: auto;
+    }
+    header {
+      min-height: 3.5rem;
+      padding: 0 clamp(1rem, 3vw, 2.75rem);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .brand { font-size: 1.12rem; font-weight: 800; letter-spacing: -.055em; }
+    .link {
+      min-height: 44px;
+      background: none;
+      border: 0;
+      padding: .45rem .25rem;
+      text-decoration: underline;
+      text-decoration-color: #ad978a;
+      text-underline-offset: .25em;
+    }
+    .link:hover { color: var(--signal); }
+    .poster { position: relative; isolation: isolate; }
+    picture, .poster img { display: block; width: 100%; }
+    .poster img { height: auto; }
+    .hotspot {
+      position: absolute;
+      appearance: none;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .hotspot:focus-visible { outline: 0; }
+    .hotspot svg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: block;
+      pointer-events: none;
+    }
+    .hotspot polygon {
+      fill: transparent;
+      stroke: transparent;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+    @media (hover: hover) {
+      .hotspot:hover .card-edge { fill: rgb(255 244 211 / .12); stroke: var(--paper); stroke-width: 4; }
+    }
+    .hotspot:active .card-edge { fill: rgb(60 20 45 / .26); stroke: var(--paper); stroke-width: 5; }
+    .hotspot:focus-visible .focus-edge { stroke: #23151f; stroke-width: 15; }
+    .hotspot:focus-visible .card-edge { stroke: #fff3c6; stroke-width: 8; }
+    @media (forced-colors: active) {
+      .hotspot:focus-visible polygon { forced-color-adjust: none; }
+      .hotspot:focus-visible .card-edge { stroke: Highlight; }
+      .hotspot:focus-visible .focus-edge { stroke: Canvas; }
+    }
+    @media (max-aspect-ratio: 9/10) and (max-width: 1000px) {
+      .shell { width: min(100%, max(74vw, calc((100svh - 3.5rem) * .5628))); }
+    }
+    @media (orientation: landscape) and (max-height: 420px) {
+      .shell { width: min(100%, max(25rem, calc((100svh - 3.5rem) * 1.7768))); }
+    }
+    dialog {
+      width: min(28rem, calc(100% - 2rem));
+      max-height: calc(100dvh - 2rem);
+      overflow: auto;
+      padding: clamp(1.3rem, 4vw, 2rem);
+      border: 1px solid #765e63;
+      border-radius: .35rem;
+      color: var(--paper);
+      background: #251c24;
+      box-shadow: 0 1.25rem 6rem #080508aa;
+    }
+    dialog::backdrop { background: rgb(12 9 13 / .82); }
+    .dialog-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+    h2 {
+      margin: .2rem 0 1.2rem;
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+      line-height: 1.06;
+      letter-spacing: -.045em;
+      text-wrap: balance;
+    }
+    .back { margin-top: -.22rem; }
+    dialog p { margin: 0 0 .9rem; line-height: 1.5; }
+    dialog p:last-child { margin-bottom: 0; }
+    form { display: grid; gap: 1rem; }
+    label { display: grid; gap: .45rem; font-weight: 700; }
+    input {
+      border: 1px solid #9e858a;
+      border-radius: .25rem;
+      min-width: 0;
+      width: 100%;
+      height: 46px;
+      background: #1a131b;
+      color: var(--paper);
+      padding-inline: .7rem;
+    }
+    input::placeholder, .hint { color: var(--muted); }
+    .hint { font-size: .9rem; line-height: 1.45; font-weight: 400; }
+    #room-code { letter-spacing: .18em; }
+    .submit {
+      min-height: 46px;
+      border: 1px solid #786069;
+      border-radius: .25rem;
+      background: #43343c;
+      color: #c9bcc0;
+      font-weight: 700;
+      cursor: default;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <span class="brand">PartyChaos</span>
+      <button class="link" type="button" data-view="rules" aria-haspopup="dialog">Правила Alias</button>
+    </header>
+    <main>
+      <h1 class="sr-only">Alias</h1>
+      <div class="poster">
+        <picture>
+          <source id="portrait-art" media="(max-aspect-ratio: 9/10) and (max-width: 1000px)" srcset="./mobile.webp" width="941" height="1672">
+          <img src="./desktop.webp" width="1672" height="941" alt="За игровым столом девушка даёт подсказку «Светит кораблям в тумане», и напарник отвечает «Маяк!».">
+        </picture>
+        <button class="hotspot" data-view="create" type="button" aria-label="Создать комнату" aria-haspopup="dialog">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="focus-edge"/><polygon class="card-edge"/></svg>
+        </button>
+        <button class="hotspot" data-view="join" type="button" aria-label="Войти по коду" aria-haspopup="dialog">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="focus-edge"/><polygon class="card-edge"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+  <dialog aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <h2 id="dialog-title"></h2>
+      <button class="link back" type="button">Назад</button>
+    </div>
+    <div id="rules" hidden>
+      <p>Объясняйте слово своими словами, чтобы ваша команда успела его угадать. Можно описать предмет, привести пример или подобрать синоним.</p>
+      <p>Само слово и однокоренные слова произносить нельзя. После верного ответа переходите к следующему слову. Постарайтесь угадать как можно больше до конца хода.</p>
+    </div>
+    <form autocomplete="off" hidden>
+      <label id="code-field" hidden>
+        Код комнаты
+        <input id="room-code" type="text" maxlength="6" pattern="[A-Z0-9]{6}" autocapitalize="characters" spellcheck="false" placeholder="ABC123" aria-describedby="code-hint">
+        <span class="hint" id="code-hint">6 букв и цифр из приглашения</span>
+      </label>
+      <label>Ваше имя
+        <input id="guest-name" type="text" maxlength="30" placeholder="Как вас называть?" required>
+      </label>
+      <p class="hint">Это предпросмотр формы. Введённые данные остаются на этой странице.</p>
+      <button class="submit" type="submit" disabled></button>
+    </form>
+  </dialog>
+  <script>
+    // Вершины каждой карты по часовой стрелке, в процентах ширины и высоты всей картинки.
+    const CARD_CORNERS = {
+      desktop: {
+        create: [[24.1, 77.5], [42.2, 72.4], [47.0, 88.8], [26.6, 95.5]],
+        join:   [[58.0, 71.8], [74.7, 71.2], [76.0, 85.4], [56.0, 83.8]]
+      },
+      mobile: {
+        create: [[9.2, 75.6], [47.4, 72.8], [52.4, 85.0], [13.3, 87.9]],
+        join:   [[56.9, 79.0], [94.8, 81.5], [90.9, 93.5], [49.8, 90.9]]
+      }
+    };
+
+    const portrait = matchMedia(document.querySelector('#portrait-art').media);
+    const poster = document.querySelector('.poster');
+    const cards = [...poster.querySelectorAll('.hotspot')];
+    function alignCards() {
+      const artwork = portrait.matches ? CARD_CORNERS.mobile : CARD_CORNERS.desktop;
+      const posterBox = poster.getBoundingClientRect();
+      if (!posterBox.width || !posterBox.height) return;
+      for (const button of cards) {
+        const corners = artwork[button.dataset.view];
+        const xs = corners.map(([x]) => x);
+        const ys = corners.map(([, y]) => y);
+        const left = Math.min(...xs);
+        const top = Math.min(...ys);
+        const width = Math.max(...xs) - left;
+        const height = Math.max(...ys) - top;
+        const points = corners.map(([x, y]) => [(x - left) / width * 100, (y - top) / height * 100]);
+        // На маленьком экране расширяем область касания вокруг карты. Контур рисуем по самой карте.
+        const targetWidth = Math.max(width, 60 / posterBox.width * 100);
+        const targetHeight = Math.max(height, 60 / posterBox.height * 100);
+        Object.assign(button.style, {
+          left: (left - (targetWidth - width) / 2) + '%',
+          top: (top - (targetHeight - height) / 2) + '%',
+          width: targetWidth + '%', height: targetHeight + '%',
+          clipPath: 'polygon(' + points.map(([x, y]) => x + '% ' + y + '%').join(', ') + ')'
+        });
+        const outline = button.querySelector('svg');
+        outline.style.width = (width / targetWidth * 100) + '%';
+        outline.style.height = (height / targetHeight * 100) + '%';
+        for (const polygon of button.querySelectorAll('polygon')) {
+          polygon.setAttribute('points', points.map(point => point.join(',')).join(' '));
+        }
+      }
+    }
+    alignCards();
+    portrait.addEventListener('change', alignCards);
+    new ResizeObserver(alignCards).observe(poster);
+
+    const dialog = document.querySelector('dialog');
+    const form = dialog.querySelector('form');
+    const codeField = document.querySelector('#code-field');
+    const code = document.querySelector('#room-code');
+    const guestName = document.querySelector('#guest-name');
+    const back = dialog.querySelector('.back');
+    const titles = { rules: 'Правила Alias', create: 'Новая комната', join: 'Вход по коду' };
+    let opener;
+
+    function openView(event) {
+      opener = event.currentTarget;
+      const view = opener.dataset.view;
+      const isJoin = view === 'join';
+      document.querySelector('#dialog-title').textContent = titles[view];
+      document.querySelector('#rules').hidden = view !== 'rules';
+      form.hidden = view === 'rules';
+      codeField.hidden = !isJoin;
+      code.disabled = !isJoin;
+      code.required = isJoin;
+      form.querySelector('.submit').textContent = isJoin ? 'Войти в комнату' : 'Открыть комнату';
+      dialog.showModal();
+      const firstControl = view === 'rules' ? back : isJoin ? code : guestName;
+      firstControl.focus();
+    }
+    document.querySelectorAll('[data-view]').forEach(button => button.addEventListener('click', openView));
+    back.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => opener?.focus());
+    code.addEventListener('input', () => {
+      code.value = code.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    });
+    form.addEventListener('submit', event => event.preventDefault());
+  </script>
+</body>
+</html>

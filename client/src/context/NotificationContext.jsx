@@ -1,6 +1,8 @@
 import { createContext, useContext, useState, useCallback, useEffect } from "react";
 import { AnimatePresence } from "framer-motion";
+import { useNavigate } from "react-router-dom";
 import ToastNotification from "../components/ui/ToastNotification";
+import { socialGamePath, SOCIAL_GAMES } from "../components/social/socialModel";
 
 // ═══════════════════════════════════════════════════════════════════════════
 // NOTIFICATION CONTEXT
@@ -20,7 +22,8 @@ export function useNotification() {
 // NOTIFICATION PROVIDER
 // ═══════════════════════════════════════════════════════════════════════════
 
-export function NotificationProvider({ children, socket, isChatOpen, activeChatPartnerId }) {
+export function NotificationProvider({ children, socket, isChatOpen, activeChatPartnerId, onOpenChat }) {
+  const navigate = useNavigate();
   const [notifications, setNotifications] = useState([]);
   const [history, setHistory] = useState([]);
 
@@ -75,20 +78,22 @@ export function NotificationProvider({ children, socket, isChatOpen, activeChatP
     if (!socket) return;
 
     const handleFriendRequest = (data) => {
+      const sender = data.request?.sender;
+      const requestId = data.request?.id || data.requestId;
       addNotification({
         type: "social",
         title: "Заявка в друзья",
-        message: `${data.fromNickname || "Игрок"} хочет добавить вас в друзья`,
-        avatar: data.fromAvatar,
+        message: `${sender?.nickname || data.fromNickname || "Игрок"} хочет добавить вас в друзья`,
+        avatar: sender?.avatarUrl || data.fromAvatar,
         actions: [
           {
             label: "Принять",
-            onClick: () => socket.emit("social:friends:accept", { requestId: data.requestId }),
+            onClick: () => socket.emit("social:friends:accept", { requestId }),
             variant: "primary",
           },
           {
             label: "Отклонить",
-            onClick: () => socket.emit("social:friends:reject", { requestId: data.requestId }),
+            onClick: () => socket.emit("social:friends:reject", { requestId }),
           },
         ],
       });
@@ -98,8 +103,8 @@ export function NotificationProvider({ children, socket, isChatOpen, activeChatP
       addNotification({
         type: "success",
         title: "Заявка принята",
-        message: `${data.nickname || "Игрок"} принял вашу заявку в друзья`,
-        avatar: data.avatar,
+        message: `${data.friend?.nickname || data.nickname || "Игрок"} принял вашу заявку в друзья`,
+        avatar: data.friend?.avatarUrl || data.avatar,
       });
     };
 
@@ -110,19 +115,20 @@ export function NotificationProvider({ children, socket, isChatOpen, activeChatP
         emotional: "Крокодил Эмоций",
         codenames: "Codenames"
       };
-      const readableGameName = data.gameName || GAME_CONFIG[data.gameType] || data.gameType;
+      const readableGameName = SOCIAL_GAMES[data.gameType]?.name || data.gameName || GAME_CONFIG[data.gameType] || data.gameType;
 
       addNotification({
         type: "social",
         title: "Приглашение в игру",
-        message: `${data.fromNickname || "Игрок"} приглашает в ${readableGameName}`,
-        avatar: data.fromAvatar,
+        message: `${data.fromNickname || data.message?.sender?.nickname || "Игрок"} приглашает в ${readableGameName}`,
+        avatar: data.fromAvatar || data.message?.sender?.avatarUrl,
         duration: 30000,
         actions: [
           {
             label: "Присоединиться",
             onClick: () => {
-              window.location.href = `/${data.gameType}/${data.roomCode}`;
+              const path = socialGamePath(data.gameType, data.roomCode);
+              if (path) navigate(path);
             },
             variant: "primary",
           },
@@ -143,6 +149,7 @@ export function NotificationProvider({ children, socket, isChatOpen, activeChatP
       if (msg?.isIgnored) {
         return;
       }
+      if (msg?.type === "game_invite") return;
 
       // Не показываем toast, если чат сейчас открыт и это сообщение от активного собеседника
       if (isChatOpen && activeChatPartnerId && senderId && String(activeChatPartnerId) === String(senderId)) {
@@ -161,6 +168,7 @@ export function NotificationProvider({ children, socket, isChatOpen, activeChatP
         message: `${senderNickname}${preview ? `: ${preview}` : ""}`,
         avatar: senderAvatar,
         duration: 3000,
+        actions: onOpenChat ? [{ label: "Ответить", variant: "primary", onClick: () => onOpenChat(senderId, senderNickname, senderAvatar) }] : undefined,
       });
     };
 
@@ -175,7 +183,7 @@ export function NotificationProvider({ children, socket, isChatOpen, activeChatP
       socket.off("game:invite:received", handleGameInvite);
       socket.off("messages:received", handleNewMessage);
     };
-  }, [socket, addNotification, isChatOpen, activeChatPartnerId]);
+  }, [socket, addNotification, isChatOpen, activeChatPartnerId, onOpenChat, navigate]);
 
   const value = {
     notifications,

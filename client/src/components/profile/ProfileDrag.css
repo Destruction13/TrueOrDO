@@ -1,0 +1,252 @@
+.pc-profile .pc-drag-handle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #fffefa;
+  color: #53645e;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pc-profile .pc-drag-handle:hover:not([aria-disabled="true"]),
+.pc-profile .pc-drag-handle:focus-visible {
+  background: #d4e1cf;
+  color: #354a41;
+}
+.pc-profile .pc-drag-handle[aria-disabled="true"] {
+  cursor: wait;
+  opacity: .5;
+}
+.pc-profile .pc-drag-handle:active,
+.pc-sortable-item--dragging .pc-drag-handle {
+  cursor: grabbing;
+}
+.pc-profile .pc-sortable-item {
+  position: relative;
+}
+.pc-profile .pc-sortable-item--dragging {
+  opacity: .35;
+  outline: 2px dashed #53645e;
+  outline-offset: 4px;
+  border-radius: 10px;
+  z-index: 1;
+}
+.pc-profile .pc-widget__arrange {
+  position: absolute;
+  top: 8px;
+  left: -24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 24px;
+  z-index: 5;
+}
+.pc-profile .pc-widget::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -28px;
+  width: 28px;
+}
+.pc-profile .pc-widget__arrange:has(.pc-widget-menu) { z-index: 6; }
+.pc-widget-menu {
+  position: absolute;
+  top: 0;
+  left: 28px;
+  width: max-content;
+  min-width: 180px;
+  max-width: calc(100vw - 80px);
+  padding: 6px;
+  border-radius: 10px;
+  background: #fffefa;
+  box-shadow: 0 8px 28px rgb(38 49 71 / 20%);
+}
+.pc-widget-menu > button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a33d32;
+  font-size: 13px;
+  font-weight: 700;
+}
+.pc-widget-menu > button:hover:not(:disabled),
+.pc-widget-menu > button:focus-visible { background: #fbe4dc; }
+.pc-profile .pc-widget__arrange > .pc-drag-handle,
+.pc-profile .pc-widget__arrange > .pc-icon {
+  width: 24px;
+  min-width: 24px;
+  background: transparent;
+  border-radius: 6px;
+}
+.pc-profile .pc-widget__arrange > .pc-icon {
+  height: 32px;
+}
+.pc-profile .pc-widget__arrange > button:hover:not([aria-disabled="true"]):not(:disabled),
+.pc-profile .pc-widget__arrange > button:focus-visible {
+  background: #d4e1cf;
+  color: #354a41;
+}
+.pc-profile .pc-board-game > .pc-drag-handle {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 28px;
+  border-radius: 0;
+  background: transparent;
+  color: #fffefa;
+  filter: drop-shadow(0 1px 2px rgb(38 49 71 / 85%));
+  z-index: 1;
+}
+.pc-profile .pc-board-game > .pc-drag-handle:hover,
+.pc-profile .pc-board-game > .pc-drag-handle:focus-visible {
+  background: transparent;
+  color: #fffefa;
+}
+.pc-profile .pc-board-game > .pc-drag-handle > svg {
+  width: 14px;
+  height: 14px;
+}
+.pc-profile .pc-board-game > .pc-board-game__tools .pc-icon {
+  width: 24px;
+  height: 28px;
+  background: #263147;
+  color: #fffefa;
+  filter: none;
+}
+.pc-profile .pc-board-game:has(> .pc-drag-handle) > .pc-board-game__tools {
+  top: 3px;
+}
+.pc-profile .pc-board-current__title > .pc-board-game__tools {
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.pc-profile .pc-board-current__title .pc-drag-handle,
+.pc-profile .pc-board-current__title .pc-icon {
+  background: transparent;
+  width: 28px;
+  height: 32px;
+}
+.pc-drag-preview.pc-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #e2eae0;
+  color: #263147;
+  box-shadow: 0 18px 38px rgba(38, 49, 71, .22);
+  cursor: grabbing;
+  overflow-wrap: anywhere;
+}
+.pc-drag-preview.pc-drag-preview--grid {
+  display: block;
+  padding: 6px;
+}
+.pc-drag-preview--grid > strong {
+  display: block;
+  padding: 6px;
+  font-size: 11px;
+}
+.pc-drag-preview--vertical > .pc-board-cover {
+  flex-shrink: 0;
+  width: 52px;
+}
+.pc-drag-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .pc-profile .pc-widget__arrange { opacity: 0; visibility: hidden; transition: opacity 100ms ease, visibility 0ms linear 180ms; }
+  .pc-profile .pc-widget:hover > .pc-widget__arrange,
+  .pc-profile .pc-widget:focus-within > .pc-widget__arrange,
+  .pc-profile .pc-widget.pc-sortable-item--dragging > .pc-widget__arrange,
+  .pc-profile .pc-widget > .pc-widget__arrange--open,
+  .pc-profile .pc-widget__arrange:hover { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: 0ms; }
+  .pc-profile .pc-board-current__title > .pc-board-game__tools {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pc-profile .pc-board-current__item:hover .pc-board-game__tools,
+  .pc-profile .pc-board-current__item:focus-within .pc-board-game__tools {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .pc-profile .pc-board-game > .pc-drag-handle {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pc-profile .pc-board-game:hover > .pc-drag-handle,
+  .pc-profile .pc-board-game:focus-within > .pc-drag-handle,
+  .pc-profile .pc-board-game.pc-sortable-item--dragging > .pc-drag-handle {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media (pointer: coarse) {
+  .pc-profile .pc-drag-handle,
+  .pc-profile .pc-board-game > .pc-drag-handle {
+    width: 44px;
+    height: 44px;
+  }
+  .pc-profile .pc-board-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pc-profile .pc-board-game:has(> .pc-drag-handle) > .pc-board-game__tools {
+    top: 3px;
+  }
+  .pc-profile .pc-widget__arrange {
+    left: -32px;
+    width: 44px;
+  }
+  .pc-profile .pc-widget__arrange > .pc-drag-handle,
+  .pc-profile .pc-widget__arrange > .pc-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .pc-profile .pc-board-current__title .pc-drag-handle,
+  .pc-profile .pc-board-current__title .pc-icon,
+  .pc-profile .pc-board-game > .pc-board-game__tools .pc-icon {
+    width: 44px;
+    height: 44px;
+  }
+  .pc-tag-options > button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 700px) {
+  .pc-board__widgets:has(.pc-widget__arrange) {
+    margin-left: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pc-profile .pc-sortable-item {
+    transition: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .pc-profile .pc-drag-handle,
+  .pc-drag-preview.pc-profile {
+    border: 1px solid CanvasText;
+  }
+}

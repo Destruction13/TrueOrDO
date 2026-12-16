@@ -1,0 +1,35 @@
+/* Light moves over the original material. The painted silhouette stays registered
+   to the game artwork, including its nine-slice mobile version. */
+.alias-fx-layer,
+.alias-fx-pass,
+.alias-fx-counter,
+.alias-fx-ink {
+  position: absolute;
+  inset: 0;
+  display: block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+}
+.alias-fx-layer {
+  overflow: hidden;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+.alias-fx-pass {
+  /* A broad skylight, a narrow hot edge, then two much fainter coatings. */
+  -webkit-mask-image: linear-gradient(107deg, transparent 17%, #0001 30%, #0005 42%, #000c 48%, #000 49.1%, #0005 51%, #0001 53%, #0005 55%, transparent 58%, #0002 62%, transparent 70%);
+  mask-image: linear-gradient(107deg, transparent 17%, #0001 30%, #0005 42%, #000c 48%, #000 49.1%, #0005 51%, #0001 53%, #0005 55%, transparent 58%, #0002 62%, transparent 70%);
+}
+.alias-fx-ink { background-repeat: no-repeat; }
+.alias-fx-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .alias-fx-layer { display: none; }
+}

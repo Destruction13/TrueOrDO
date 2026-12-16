@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 12 296 61">
+  <defs>
+    <g id="ronin-top">
+      <g fill="none" stroke-linejoin="miter">
+        <path stroke="#78636b" d="m18 34 9-8h61l8-7h20m2-.5h11l4 4"/>
+        <path stroke="#5d454e" d="m149 23 3-3h15l-4 4m56-7h43l6 6"/>
+      </g>
+      <path fill="#6b2035" d="m11 38 3-3h10l4-5h60l10-10h26l3 4h-24L89 38Z"/>
+      <path fill="#ca304c" d="m12 37 2-2h10l4-4h60l10-10h25l2 2h-23L88 37Z"/>
+      <path fill="#ec5168" d="m95 24 3-3h25l1 1h-25l-2 2Z"/>
+      <path fill="#7d7578" d="m99 32 5-5h40l6-6h12l-2 3h-8l-7 8Z"/>
+      <path fill="#9f8b90" d="m94 37 4-4h6l-4 4Zm9.4 0 4-4h6l-4 4Zm9.4 0 4-4h6l-4 4Zm9.4 0 4-4h6l-4 4Zm9.4 0 4-4h6l-4 4Z"/>
+      <path fill="#b62a46" d="m142 37 9-10h46l6 5h23l2 3h-67l-4 3Z"/>
+      <path fill="#e34c65" d="m151 27 46 0 2 2h-49Z"/>
+      <path fill="#9b8a8e" d="M10 39h146l-2 3H12Z"/>
+      <path fill="#b8a8a6" d="M12 39h144l-1 1H12Z"/>
+      <path fill="#9f283f" d="m196 21 24 0 4 4h48l5 4h-73Z"/>
+      <path fill="#d53250" d="M221 18h6l6 6h-6Zm8 0h6l6 6h-6Zm8 0h6l6 6h-6Zm8 0h6l6 6h-6Zm8 0h6l6 6h-6Zm8 0h5l6 6h-5Z"/>
+    </g>
+    <g id="ronin-wing">
+      <path fill="#73666c" d="m19 25 2-3h46l3-2h62l1 2H77l-5 6h-9l2-3Z"/>
+      <path fill="#b3a0a2" d="m21 22 46 0 3-2h62v1H71l-3 2H21Z"/>
+      <path fill="#6a2639" d="m18 32 51 0 8-8h55l2 2H79l-8 8H14Z"/>
+      <path fill="#8c757e" d="M22 33h29l-2 2H21Z"/>
+      <path fill="#972840" d="m72 35 6-7 5 7Z"/>
+      <path fill="#b35268" d="M80 27h4.2l5 8h-4.2Zm6.8 0H91l5 8h-4.2Zm6.8 0h4.2l5 8h-4.2Zm6.8 0h4.2l5 8h-4.2Zm6.8 0h4.2l5 8h-4.2Zm6.8 0h4.2l5 8h-4.2Zm6.8 0h4.2l5 8h-4.2Zm6.8 0h4.2l5 8h-4.2Z"/>
+    </g>
+    <g id="ronin-bottom">
+      <use href="#ronin-wing"/>
+      <use href="#ronin-wing" transform="translate(296) scale(-1 1)"/>
+      <path d="m136 27 4.5 8.5h15L160 27" fill="none" stroke="#83777c" stroke-width="1.25"/>
+      <circle cx="148" cy="26" r="3.1" fill="#e94463"/>
+    </g>
+  </defs>
+  <use href="#ronin-top"/>
+  <use href="#ronin-bottom" transform="translate(0 35)"/>
+</svg>
